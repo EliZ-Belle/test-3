@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Student Dashboard</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f4f6f8;
+      margin: 0;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem 2rem;
+      background: white;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+
+    .header .search {
+      flex: 1;
+      margin: 0 1rem;
+    }
+
+    .header input {
+      width: 100%;
+      padding: 8px;
+      border-radius: 20px;
+      border: 1px solid #ccc;
+    }
+
+    .header-icons {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .main {
+      max-width: 1200px;
+      margin: 2rem auto;
+      padding: 0 1rem;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 1rem;
+      margin-top: 2rem;
+    }
+
+    .stat {
+      background: rgba(255,255,255,0.1);
+      padding: 1rem;
+      border-radius: 8px;
+      text-align: center;
+    }
+
+    .stat i {
+      font-size: 24px;
+      display: block;
+      margin-bottom: 0.5rem;
+    }
+
+    .section {
+      background: white;
+      border-radius: 12px;
+      padding: 1rem 1.5rem;
+      margin-top: 2rem;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+
+    .class-item {
+      border-bottom: 1px solid #eee;
+      padding: 0.75rem 0;
+    }
+
+    .class-item small {
+      display: block;
+      color: #666;
+    }
+
+    .badge {
+      background: #e7f1ff;
+      color: #2f56f7;
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-size: 12px;
+      margin-left: 8px;
+    }
+
+    a.view-schedule {
+      display: inline-block;
+      margin-top: 1rem;
+      font-size: 14px;
+      color: #2f56f7;
+      text-decoration: none;
+    }
+
+  </style>
+</head>
+<body>
+
+  <div class="main">
+   
+      <h2></h2>
+
+      <div class="stats">
+        <div class="stat">
+          <i>📅</i>
+          <div>3<br><small>Today's Classes</small></div>
+        </div>
+        <div class="stat">
+          <i>📚</i>
+          <div>8<br><small>Active Courses</small></div>
+        </div>
+        <div class="stat">
+          <i>📝</i>
+          <div>5<br><small>Due Assignments</small></div>
+        </div>
+        <div class="stat">
+          <i>🎯</i>
+          <div>92%<br><small>Average Grade</small></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <h3>Upcoming Classes</h3>
+      <div class="class-item">
+        <strong>Math</strong>
+        <small>Today at 12:00 PM • Room 612 <span class="badge">Today</span></small>
+      </div>
+      <div class="class-item">
+        <strong>Information Systems</strong>
+        <small>Today at 14:00 PM • Room 105 <span class="badge">Today</span></small>
+      </div>
+      <div class="class-item">
+        <strong>Calculus</strong>
+        <small>Tomorrow at 16:00 PM • Room 754 <span class="badge">Tomorrow</span></small>
+      </div>
+      <a href="#" class="view-schedule">View full schedule →</a>
+    </div>
+
+    <div class="section">
+      <h3>Assignments</h3>
+      <p>No assignments due soon.</p>
+    </div>
+  </div>
+
+  <button class="signout-btn" onclick="confirmSignOut()">Sign Out</button>
+  
+  <script>
+    const name = localStorage.getItem('studentName') || 'Student';
+    document.querySelector('h2').textContent = `Good evening, ${name}`;
+  </script>
+  
+  <script>
+    function confirmSignOut() {
+      if (confirm("Are you sure you want to sign out?")) {
+        window.location.href = "index.html";
+      }
+    }
+  </script>
+
+<script>
+  fetch('/api/users')
+  .then(res => res.json())
+  .then(data => {
+    console.log(data); // Shows users in console
+    // TODO: dynamically display them on page
+  });
+
+</script>
+
+</body>
+</html>
+
+
+

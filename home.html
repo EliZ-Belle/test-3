@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YRZ Academy - Home</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" i        .hero-banner::before { /* Video overlay for better text readability */
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.3);
+            z-index: 1;sha512-SnH5WK+bZxgPHs44uWIX+LLJAJ9/2PkPKZ5QiAj6Ta86w+fsb2TkcmfRyVX3pBnMFcV7oQPJkl9QevSCWr3W6A==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- CSS Variables --- */
+        :root {
+            --primary-color: #57b5a8;     /* Teal - your main brand color */
+            --secondary-color: #bbc4c2;   /* Light gray - for secondary elements/backgrounds */
+            --accent-color: #c476ff;      /* Purple for specific emphasis/links */
+            --danger-color: #F47174;      /* Softer coral-red for delete/danger actions */
+            --success-color: #57b5a8;     /* Teal - same as primary for success, as per your request */
+            --survey-color: #6f3eac;      /* Darker purple for survey specific background */
+
+            --dark-bg: #343a40;           /* Dark Gray for header/footer (unchanged for contrast) */
+            --light-bg: #f8f9fa;          /* Light Gray background (unchanged for overall lightness) */
+            --white: #ffffff;
+            --text-color: #343a40;        /* Dark gray text (unchanged for readability) */
+            --muted-text: #6c757d;        /* Lighter gray for secondary text (unchanged) */
+
+            --spacing-sm: 10px;
+            --spacing-md: 20px;
+            --spacing-lg: 30px;
+            --spacing-xl: 50px;
+
+            --border-radius: 8px;
+            --shadow-light: rgba(0, 0, 0, 0.08);
+            --shadow-medium: rgba(0, 0, 0, 0.15);
+            
+            --font-heading: 'Poppins', sans-serif;
+            --font-body: 'Inter', sans-serif;
+
+            --transition-speed: 0.3s ease-out;
+        }
+                /* --- Background Video Styles --- */
+                #bg-video {
+                    display: none;
+                }
+                .video-overlay {
+                    display: none;
+                }
+                body > *:not(#bg-video):not(.video-overlay) {
+                    position: relative;
+                    z-index: 1;
+                }
+
+        /* --- General Styles --- */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-body);
+            line-height: 1.6;
+            color: var(--text-color);
+            background-color: var(--light-bg);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        h1, h2, h3, h4, h5, h6 {
+            font-family: var(--font-heading);
+            color: var(--text-color);
+            line-height: 1.2;
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 var(--spacing-md);
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        .margin-top-md { margin-top: var(--spacing-md); }
+        .margin-top-lg { margin-top: var(--spacing-lg); }
+        .margin-bottom-lg { margin-bottom: var(--spacing-lg); }
+
+        /* --- Buttons --- */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px 25px;
+            border: none;
+            border-radius: var(--border-radius);
+            font-family: var(--font-body);
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all var(--transition-speed);
+            gap: 8px; /* Space between icon and text */
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: var(--white);
+            box-shadow: 0 4px 12px rgba(87, 181, 168, 0.3); /* Adjusted shadow to primary color */
+        }
+        .btn-primary:hover {
+            background-color: #4a9e91; /* Slightly darker teal */
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(87, 181, 168, 0.4);
+        }
+
+        .btn-secondary {
+            background-color: var(--secondary-color);
+            color: var(--text-color); /* Dark text on light gray */
+            box-shadow: 0 4px 12px rgba(187, 196, 194, 0.3); /* Adjusted shadow to secondary color */
+        }
+        .btn-secondary:hover {
+            background-color: #aeb9b7; /* Slightly darker light gray */
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(187, 196, 194, 0.4);
+        }
+
+        .btn-primary-outline {
+            background: none;
+            border: 2px solid var(--primary-color);
+            color: var(--primary-color);
+            padding: 10px 23px; /* Adjust padding for border */
+        }
+        .btn-primary-outline:hover {
+            background-color: var(--primary-color);
+            color: var(--white);
+            transform: translateY(-2px);
+        }
+        
+        .btn-icon {
+            background: none;
+            border: none;
+            color: var(--white);
+            font-size: 1.2rem;
+            cursor: pointer;
+            padding: 8px;
+            transition: color var(--transition-speed);
+        }
+        .btn-icon:hover {
+            color: var(--accent-color);
+        }
+
+        /* --- Header --- */
+        .main-header {
+            background-color: var(--dark-bg);
+            color: var(--white);
+            padding: 15px var(--spacing-md);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px var(--shadow-medium);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+        }
+
+        .logo-area a {
+            display: flex;
+            align-items: center;
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .header-logo {
+            height: 40px; /* Adjust as needed */
+            margin-right: 10px;
+            border-radius: 50%; /* Make it round if it's square */
+        }
+
+        .site-title {
+            font-family: var(--font-heading);
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--white);
+        }
+
+        .main-nav a {
+            color: var(--white);
+            text-decoration: none;
+            padding: 8px 15px;
+            margin: 0 5px;
+            border-radius: var(--border-radius);
+            transition: background-color var(--transition-speed), color var(--transition-speed);
+            font-weight: 600;
+        }
+
+        .main-nav a:hover,
+        .main-nav a.active {
+            background-color: rgba(255, 255, 255, 0.1);
+            color: var(--accent-color);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .user-info span {
+            color: var(--white);
+            font-weight: 400;
+        }
+        .user-info span a {
+            color: var(--accent-color); /* Link color for role, using accent color */
+            text-decoration: underline;
+        }
+        .user-info span a:hover {
+            color: var(--primary-color);
+        }
+
+        .mobile-nav-toggle {
+            display: none; /* Hidden on desktop */
+            background: none;
+            border: none;
+            color: var(--white);
+            font-size: 1.8rem;
+            cursor: pointer;
+        }
+
+        /* --- Main Content Sections --- */
+        .main-content {
+            flex-grow: 1;
+            padding-bottom: var(--spacing-xl); /* Padding before footer */
+        }
+
+        .section {
+            padding: var(--spacing-xl) 0;
+            margin-bottom: var(--spacing-lg);
+            position: relative; /* For background effects */
+        }
+
+        .section h2 {
+            font-size: 2.5rem;
+            margin-bottom: var(--spacing-sm);
+            position: relative;
+            padding-bottom: var(--spacing-sm);
+        }
+        .section h2::after {
+            content: '';
+            position: absolute;
+            left: 50%;
+            bottom: 0;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 3px;
+            background-color: var(--accent-color); /* Using accent color for underline */
+            border-radius: 2px;
+        }
+        .section p {
+            font-size: 1.1rem;
+            color: var(--muted-text);
+            max-width: 800px;
+            margin: 0 auto var(--spacing-lg);
+        }
+
+
+        /* --- Hero Banner --- */
+        .hero-banner {
+            background: linear-gradient(135deg, var(--primary-color) 0%, #7fd3c6 100%); /* Teal gradient */
+            color: var(--white);
+            text-align: center;
+            padding: 60px var(--spacing-md); /* Reduced padding for smaller height */
+            border-bottom-left-radius: calc(var(--border-radius) * 2); /* Larger radius */
+            border-bottom-right-radius: calc(var(--border-radius) * 2);
+            overflow: hidden;
+            position: relative;
+            box-shadow: 0 8px 25px var(--shadow-medium);
+        }
+        
+        .hero-video {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: 0;
+        }
+        
+        .hero-banner::before { /* Video overlay for better text readability */
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.3);
+            z-index: 1;
+        }
+        .hero-banner .container {
+            position: relative;
+            z-index: 2;
+        }
+        .hero-banner h1 {
+            font-size: 3rem; /* Slightly reduced font size for h1 */
+            color: var(--white);
+            margin-bottom: var(--spacing-sm); /* Reduced margin */
+            text-shadow: 2px 2px 5px rgba(0,0,0,0.2);
+            max-width: 650px; /* Further reduced max-width for the heading */
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .hero-banner p {
+            font-size: 1.15rem; /* Slightly reduced font size for p */
+            color: rgba(255, 255, 255, 0.9);
+            max-width: 550px; /* Further reduced max-width for the paragraph */
+            margin: 0 auto var(--spacing-md); /* Reduced margin below paragraph */
+            font-weight: 300;
+        }
+
+        /* --- Features Grid (Cards) --- */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: var(--spacing-lg);
+            margin-top: var(--spacing-lg);
+        }
+
+        .card.feature {
+            background-color: var(--white);
+            padding: var(--spacing-lg);
+            border-radius: var(--border-radius);
+            box-shadow: 0 4px 15px var(--shadow-light);
+            text-align: center;
+            transition: transform var(--transition-speed), box-shadow var(--transition-speed);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        .card.feature:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 8px 20px var(--shadow-medium);
+        }
+        .card.feature i {
+            font-size: 3rem; /* Slightly larger icons */
+            color: var(--primary-color); /* Primary color for icons */
+            margin-bottom: var(--spacing-sm);
+        }
+        .card.feature h3 {
+            font-size: 1.6rem;
+            color: var(--text-color);
+            margin-bottom: var(--spacing-sm);
+        }
+        .card.feature p {
+            font-size: 1rem;
+            color: var(--muted-text);
+            margin-bottom: 0;
+        }
+
+        /* --- Specific Section Styles (Survey Section Example) --- */
+        .section.hero-banner[style*="linear-gradient"] { /* This targets the survey section's specific gradient */
+            padding: 50px var(--spacing-md); /* Reduced padding for smaller height */
+            margin-top: var(--spacing-xl);
+            margin-bottom: var(--spacing-xl);
+            border-radius: calc(var(--border-radius) * 2);
+            background: linear-gradient(135deg, var(--survey-color) 0%, var(--accent-color) 100%) !important; /* Specific gradient using survey-color and accent */
+            color: var(--white); /* Text color for this banner */
+        }
+        .section.hero-banner[style*="linear-gradient"] h2,
+        .section.hero-banner[style*="linear-gradient"] p {
+            color: var(--white);
+        }
+        .section.hero-banner[style*="linear-gradient"] h2::after { /* Adjust line color for contrast */
+            background-color: var(--primary-color); /* Using primary color for contrast */
+        }
+        .section.hero-banner[style*="linear-gradient"] .btn-primary {
+            background-color: var(--primary-color); /* Primary button on survey background */
+            box-shadow: 0 4px 12px rgba(87, 181, 168, 0.3);
+        }
+        .section.hero-banner[style*="linear-gradient"] .btn-primary:hover {
+            background-color: #4a9e91;
+            box-shadow: 0 6px 16px rgba(87, 181, 168, 0.4);
+        }
+
+        /* --- Footer --- */
+        .main-footer {
+            background-color: var(--dark-bg);
+            color: var(--white);
+            padding: var(--spacing-xl) var(--spacing-md);
+            text-align: center;
+            border-top-left-radius: calc(var(--border-radius) * 2);
+            border-top-right-radius: calc(var(--border-radius) * 2);
+            margin-top: auto; /* Pushes footer to bottom */
+            box-shadow: 0 -2px 10px var(--shadow-medium);
+        }
+        .main-footer p {
+            margin-bottom: var(--spacing-sm);
+        }
+        .main-footer .btn {
+            margin-top: var(--spacing-md);
+        }
+
+        /* --- Responsive Design --- */
+        @media (max-width: 992px) {
+            .main-nav {
+                display: none; /* Hide desktop nav */
+            }
+            .mobile-nav-toggle {
+                display: block; /* Show mobile toggle */
+            }
+            .main-nav.open {
+                display: flex;
+                flex-direction: column;
+                position: absolute;
+                top: 70px; /* Below header */
+                left: 0;
+                width: 100%;
+                background-color: var(--dark-bg);
+                box-shadow: 0 8px 15px rgba(0,0,0,0.2);
+                padding-bottom: var(--spacing-md);
+            }
+            .main-nav.open a {
+                padding: 12px var(--spacing-md);
+                margin: 5px 0;
+                text-align: center;
+            }
+            .hero-banner {
+                padding: 60px var(--spacing-md);
+            }
+            .hero-banner h1 {
+                font-size: 2.5rem; /* Further reduced for smaller screens */
+                max-width: 90%; 
+            }
+            .hero-banner p {
+                font-size: 1.05rem; /* Further reduced for smaller screens */
+                max-width: 90%; 
+            }
+            .section h2 {
+                font-size: 2rem;
+            }
+            .card.feature i {
+                font-size: 2.5rem;
+            }
+            .card.feature h3 {
+                font-size: 1.4rem;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .main-header {
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: var(--spacing-sm);
+                padding: 10px var(--spacing-sm);
+            }
+            .logo-area {
+                flex-grow: 1; /* Allow logo to take more space */
+                justify-content: center;
+                margin-bottom: var(--spacing-sm);
+            }
+            .user-info {
+                width: 100%; /* Full width below logo */
+                justify-content: center;
+            }
+            .mobile-nav-toggle {
+                order: -1; /* Move toggle to front for mobile */
+                margin-right: var(--spacing-sm);
+            }
+            .hero-banner {
+                padding: 40px var(--spacing-sm); /* Even smaller padding on very small screens */
+            }
+            .hero-banner h1 {
+                font-size: 1.8rem; /* Significantly reduced for tiny screens */
+                max-width: 100%;
+            }
+            .hero-banner p {
+                font-size: 0.9rem; /* Significantly reduced for tiny screens */
+                max-width: 100%;
+            }
+            .section {
+                padding: var(--spacing-lg) 0;
+            }
+            .section h2 {
+                font-size: 1.8rem;
+            }
+            .section p {
+                font-size: 0.95rem;
+            }
+            .features-grid {
+                gap: var(--spacing-md);
+            }
+            .card.feature {
+                padding: var(--spacing-md);
+            }
+        }
+
+        /* --- Accessibility / Focus States --- */
+        *:focus-visible {
+            outline: 2px solid var(--accent-color);
+            outline-offset: 3px;
+            border-radius: var(--border-radius);
+        }
+    </style>
+</head>
+<body>
+    <!-- Background Video -->
+    <video id="bg-video" autoplay loop muted playsinline preload="auto">
+        <source src="/course-bg.mp4" type="video/mp4">
+        <source src="course-bg.mp4" type="video/mp4">
+        <source src="../course-bg.mp4" type="video/mp4">
+        <source src="../public/course-bg.mp4" type="video/mp4">
+        Your browser does not support the video tag.
+    </video>
+    <div class="video-overlay"></div>
+    <header class="main-header">
+        <div class="logo-area">
+            <a href="home.html">
+                <img src="yrz-logo.png" alt="YRZ Academy Logo" class="header-logo">
+                <span class="site-title">YRZ Academy</span>
+            </a>
+        </div>
+        <nav class="main-nav" id="mainNav">
+            <a href="home.html" class="active">Home</a>
+            <a href="course.html">Courses</a>
+            <a href="survey.html">Survey</a>
+        </nav>
+        <div class="user-info">
+            <span id="userText">Guest</span>
+            <button class="btn-icon" id="signOutBtn" title="Sign Out" style="display:none;"><i class="fas fa-sign-out-alt"></i></button>
+            <button class="btn-icon" id="dashboardBtn" title="My Dashboard" style="display:none;"><i class="fas fa-tachometer-alt"></i></button>
+            <a href="login.html" class="btn btn-primary-outline" id="signInNavLink">Sign In</a>
+        </div>
+        <button class="mobile-nav-toggle" id="mobileNavToggle"><i class="fas fa-bars"></i></button>
+    </header>
+
+    <div class="main-content">
+        <section class="hero-banner">
+            <video class="hero-video" autoplay muted loop playsinline>
+                <source src="/course-bg.mp4" type="video/mp4">
+                <source src="course-bg.mp4" type="video/mp4">
+                Your browser does not support the video tag.
+            </video>
+            <div class="container">
+                <h1>Reimagine Education with YRZ Academy</h1>
+                <p>Unlock your potential with our cutting-edge courses and dedicated instructors. Experience a new way of learning designed for the modern world.</p>
+                <a href="login.html" class="btn btn-primary margin-top-md" id="heroSignInButton">Sign In to Get Started</a>
+            </div>
+        </section>
+
+        <div class="container">
+            <section class="section text-center">
+                <h2>A Better Way to Teach & Learn</h2>
+                <p>YRZ Academy provides an intuitive platform for both teachers and students.</p>
+                <div class="features-grid">
+                    <div class="card feature">
+                        <i class="fas fa-chalkboard-teacher"></i>
+                        <h3>For Teachers</h3>
+                        <p>Manage your courses, track attendance, and connect with your students effortlessly.</p>
+                    </div>
+                    <div class="card feature">
+                        <i class="fas fa-graduation-cap"></i>
+                        <h3>For Students</h3>
+                        <p>Access course materials, submit assignments, and view your progress in one place.</p>
+                    </div>
+                    <div class="card feature">
+                        <i class="fas fa-university"></i>
+                        <h3>For School Administrators</h3>
+                        <p>Oversee users, manage courses, and gain insights with powerful dashboard tools.</p>
+                    </div>
+                </div>
+            </section>
+
+            <section class="section text-center">
+                <h2>Explore Our Diverse Course Catalog</h2>
+                <p>Find the perfect course to match your ambitions and unlock new opportunities.</p>
+                <a href="course.html" class="btn btn-primary margin-top-md"><i class="fas fa-book-open"></i> Browse Courses</a>
+            </section>
+
+            <section class="section hero-banner" style="background: linear-gradient(135deg, var(--survey-color) 0%, var(--accent-color) 100%);">
+                <div class="container">
+                    <h2>Not sure what to study?</h2>
+                    <p>Take our quick personality survey and get personalized course recommendations to guide your learning journey!</p>
+                    <a href="survey.html" class="btn btn-primary margin-top-md"><i class="fas fa-question-circle"></i> Take the Survey Now!</a>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <footer class="main-footer">
+        <div class="container">
+            <p>Ready to elevate your learning experience?</p>
+            <a href="signup.html" class="btn btn-primary"><i class="fas fa-user-plus"></i> Sign Up for Free</a>
+            <p>&copy; 2025 YRZ Academy. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Video debugging
+            const video = document.getElementById('bg-video');
+            if (video) {
+                video.addEventListener('loadstart', () => console.log('Video: loadstart'));
+                video.addEventListener('loadeddata', () => console.log('Video: loadeddata'));
+                video.addEventListener('canplay', () => console.log('Video: canplay'));
+                video.addEventListener('playing', () => console.log('Video: playing'));
+                video.addEventListener('error', (e) => {
+                    console.error('Video error:', e);
+                    console.error('Video error details:', video.error);
+                });
+                
+                // Force play if needed
+                setTimeout(() => {
+                    if (video.paused) {
+                        video.play().catch(e => console.error('Video play failed:', e));
+                    }
+                }, 1000);
+            }
+            
+            const mobileNavToggle = document.getElementById('mobileNavToggle');
+            const mainNav = document.getElementById('mainNav');
+            const userText = document.getElementById('userText');
+            const heroSignInButton = document.getElementById('heroSignInButton');
+            const signInNavLink = document.getElementById('signInNavLink');
+            const signOutBtn = document.getElementById('signOutBtn');
+            const dashboardBtn = document.getElementById('dashboardBtn');
+
+            if (mobileNavToggle && mainNav) {
+                mobileNavToggle.addEventListener('click', () => {
+                    mainNav.classList.toggle('open');
+                });
+            }
+
+            // Function to update UI based on login status
+            const updateUI = (user) => {
+                if (user && user.name) {
+                    userText.innerHTML = `${user.name} (<a href="#" id="roleLinkHeader">${user.role}</a>)`;
+                    document.getElementById('roleLinkHeader').onclick = (e) => {
+                        e.preventDefault();
+                        goToDashboard(user.role);
+                    };
+                    heroSignInButton.style.display = 'none'; // Hide sign-in in hero
+                    signInNavLink.style.display = 'none'; // Hide sign-in in nav
+                    signOutBtn.style.display = 'inline-flex'; // Show sign-out
+                    dashboardBtn.style.display = 'inline-flex'; // Show dashboard
+                } else {
+                    userText.textContent = 'Guest';
+                    heroSignInButton.style.display = 'inline-flex'; // Show sign-in in hero
+                    signInNavLink.style.display = 'inline-flex'; // Show sign-in in nav
+                    signOutBtn.style.display = 'none'; // Hide sign-out
+                    dashboardBtn.style.display = 'none'; // Hide dashboard
+                }
+            };
+
+            // Fetch user info
+            fetch('/api/current-user')
+                .then(res => res.ok ? res.json() : Promise.reject('Not logged in'))
+                .then(updateUI)
+                .catch(() => updateUI(null)); // If fetch fails or not ok, assume guest
+
+            // Event listeners for buttons
+            signOutBtn.onclick = signOut;
+            dashboardBtn.onclick = () => goToDashboard(null); // Role will be fetched inside goToDashboard if not provided
+
+            function signOut() {
+                fetch('/api/logout', { method: 'POST' })
+                    .then(res => res.ok ? window.location.href = 'login.html' : alert('Sign out failed'))
+                    .catch(err => alert('Error signing out: ' + err.message));
+            }
+
+            function goToDashboard(role = null) {
+                if (role) { // If role is already known
+                    if (role === 'manager') window.location.href = 'manager.html';
+                    else if (role === 'teacher') window.location.href = 'teacher.html';
+                    else if (role === 'school_representative') window.location.href = 'school-representative.html';
+                    else if (role === 'student') window.location.href = 'home.html'; // Or student dashboard if exists
+                } else { // If role is not known, fetch it
+                    fetch('/api/current-user')
+                        .then(res => res.ok ? res.json() : Promise.reject())
+                        .then(user => {
+                            if (user.role === 'manager') window.location.href = 'manager.html';
+                            else if (user.role === 'teacher') window.location.href = 'teacher.html';
+                            else if (user.role === 'school_representative') window.location.href = 'school-representative.html';
+                            else if (user.role === 'student') window.location.href = 'home.html'; // Or student dashboard
+                        })
+                        .catch(() => {
+                            // Not logged in - show message instead of redirecting
+                            alert('Please sign in first to access your dashboard');
+                        });
+                }
+            }
+        });
+
+        // Video loading optimization
+        document.addEventListener('DOMContentLoaded', function() {
+            const bgVideo = document.getElementById('bg-video');
+            const heroVideo = document.querySelector('.hero-video');
+            
+            // For background video (if it exists)
+            if (bgVideo) {
+                bgVideo.load();
+                bgVideo.play().catch(e => console.log('Background video autoplay failed:', e));
+            }
+            
+            // For hero video
+            if (heroVideo) {
+                heroVideo.load();
+                heroVideo.play().catch(e => console.log('Hero video autoplay failed:', e));
+            }
+        });
+    </script>
+</body>
+</html>

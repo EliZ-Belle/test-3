@@ -1,0 +1,1958 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Teacher Dashboard</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#4a9e91">
+  <link rel="manifest" href="manifest.json">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;700&display=swap" rel="stylesheet">
+  <style>
+.btn-view { background: #dbeafe; color: #1e40af; }
+.btn-view:hover { background: #bfdbfe; }
+.btn-template { background: #dcfce7; color: #166534; }
+.btn-template:hover { background: #bbf7d0; }
+.btn-delete { background: #fecaca; color: #dc2626; }
+.btn-delete:hover { background: #fca5a5; }
+.tag-chip {
+  padding: 4px 10px; background: #f1f5f9; color: #475569; border-radius: 12px;
+  font-size: 12px; font-weight: 500; cursor: pointer; transition: all 0.2s;
+  border: 1px solid #e2e8f0; user-select: none; display: inline-block;
+}
+.tag-chip.active {
+  background: linear-gradient(135deg, #4299e1, #63b3ed); color: white;
+  border-color: #3182ce; box-shadow: 0 2px 8px rgba(66, 153, 225, 0.3);
+}
+.tag-chip:hover:not(.active) { background: #e2e8f0; }
+.tag-count { margin-left: auto; opacity: 0.7; font-size: 11px; }
+
+#tagSearch, #itemSearch {
+  padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px;
+  font-size: 14px; width: 100%; box-sizing: border-box;
+}
+#tagSearch:focus, #itemSearch:focus {
+  outline: none; border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59,130,246,0.1);
+}
+
+/* Modal styling for full view */
+.modal { display: none; position: fixed; z-index: 1001; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.5); }
+.modal.active { display: flex; align-items: center; justify-content: center; }
+.modal-backdrop { position: absolute; width: 100%; height: 100%; }
+.modal-content { background-color: white; padding: 20px; border-radius: 8px; max-width: 90%; max-height: 90%; overflow-y: auto; position: relative; }
+.modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+.modal-actions { display: flex; gap: 10px; }
+.close-modal { background: none; border: none; font-size: 20px; cursor: pointer; padding: 5px; }
+.full-view-content { max-width: 95%; width: 800px; }
+.full-view-content-area { max-height: 60vh; overflow-y: auto; padding: 20px; border: 1px solid #e5e5e5; border-radius: 8px; background: #fafafa; }
+
+/* Button styling for history modal */
+.btn-view { background: #dbeafe; color: #1e40af; }
+.btn-view:hover { background: #bfdbfe; }
+.btn-template { background: #dcfce7; color: #166534; }
+.btn-template:hover { background: #bbf7d0; }
+.btn-delete { background: #fecaca; color: #dc2626; }
+.btn-delete:hover { background: #fca5a5; }
+.btn-primary { background: #3b82f6; color: white; }
+.btn-primary:hover { background: #2563eb; }
+.btn-secondary { background: #6b7280; color: white; }
+.btn-secondary:hover { background: #4b5563; }
+.btn-accent { background: #f59e0b; color: white; }
+.btn-accent:hover { background: #d97706; }
+.btn-danger { background: #ef4444; color: white; }
+.btn-danger:hover { background: #dc2626; }
+.btn-success { background: #10b981; color: white; }
+.btn-success:hover { background: #059669; }
+  </style>  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;700&display=swap" rel="stylesheet">
+  
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"
+        integrity="sha512-BNaLbqGkdj7cX590yxGmJhz9yu9fKaoKy1u3XeIeiSBwQJ3zlhbGfizQFJI8gICG7+Z+mlqT9/JkN2rvZPvQmA=="
+        crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"
+        integrity="sha512-T0CjVYpwaFfP2H1QWQpjSk1LbnK2gF/Tg5nRm+ElXOFZWd+kiZQ9yi6+5Osz0g41yyYWvMTRVpYBYeo74HL5Kw=="
+        crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+
+  <style>
+    /* --- CSS Variables - consistent across all pages --- */
+    :root {
+      --primary-color: #57b5a8;
+      --secondary-color: #bbc4c2;
+      --accent-color: #c476ff;
+      --danger-color: #F47174;
+      --success-color: #57b5a8;
+      --survey-color: #6f3eac;
+
+      --text-dark: #333;
+      --text-light: #ffffff;
+      --text-muted: #666;
+      --background-light: #ffffff;
+      --background-dark: #f4f6f8;
+
+      --border-color-light: #ddd;
+      --border-color-general: #eee;
+      --shadow-small: rgba(0,0,0,0.05);
+      --shadow-medium: rgba(0,0,0,0.08);
+      --shadow-large: rgba(0,0,0,0.15);
+      --shadow-heavy: rgba(0,0,0,0.2);
+
+      --border-radius-small: 5px;
+      --border-radius-medium: 8px;
+      --border-radius-large: 16px;
+      --border-radius-pill: 25px;
+
+      --transition-speed: 0.3s ease;
+      --font-family-primary: 'Roboto', sans-serif;
+    }
+
+    /* --- General Body Styles --- */
+    body {
+      font-family: var(--font-family-primary);
+      margin: 0;
+      background: var(--background-dark);
+      color: var(--text-dark);
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* --- Header Bar --- */
+    .header-bar {
+      background: var(--primary-color);
+      padding: 1rem 2rem;
+      position: sticky;
+      top: 0;
+      width: 100%;
+      box-shadow: 0 2px 6px var(--shadow-small);
+      z-index: 100;
+    }
+    .user-area {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 12px;
+      color: var(--text-light);
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+    .user-area #userText a {
+      color: var(--text-light);
+      text-decoration: underline;
+    }
+
+    /* Profile Area Styling */
+    .profile-area {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      padding: 8px 12px;
+      border-radius: var(--border-radius-pill);
+      transition: background-color var(--transition-speed);
+      position: relative;
+    }
+    .profile-area:hover {
+      background-color: rgba(255, 255, 255, 0.1);
+    }
+    .profile-picture {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--text-light);
+      background-color: rgba(255, 255, 255, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      font-weight: bold;
+    }
+    .profile-info {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    .profile-name {
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+    .profile-role {
+      font-size: 0.75rem;
+      opacity: 0.8;
+    }
+
+    /* Profile Dropdown */
+    .profile-dropdown {
+      position: absolute;
+      top: 100%;
+      right: 0;
+      background: var(--background-light);
+      border-radius: var(--border-radius-medium);
+      box-shadow: 0 8px 25px var(--shadow-large);
+      padding: 15px;
+      min-width: 280px;
+      z-index: 1001;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-10px);
+      transition: all var(--transition-speed);
+      border: 1px solid var(--border-color-light);
+    }
+    .profile-dropdown.active {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+    .profile-upload-section {
+      text-align: center;
+      margin-bottom: 15px;
+      padding-bottom: 15px;
+      border-bottom: 1px solid var(--border-color-general);
+    }
+    .profile-upload-area {
+      width: 120px;
+      height: 120px;
+      margin: 0 auto 15px;
+      position: relative;
+    }
+    .profile-preview {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid var(--primary-color);
+      background-color: var(--background-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 40px;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all var(--transition-speed);
+    }
+    .profile-preview:hover {
+      border-color: var(--accent-color);
+      transform: scale(1.05);
+    }
+    .upload-overlay {
+      position: absolute;
+      bottom: 0;
+      right: 10px;
+      background: var(--primary-color);
+      width: 35px;
+      height: 35px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all var(--transition-speed);
+      border: 2px solid var(--background-light);
+    }
+    .upload-overlay:hover {
+      background: var(--accent-color);
+      transform: scale(1.1);
+    }
+    #profileImageInput {
+      display: none;
+    }
+    .profile-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* --- Main Content Container --- */
+    .main-content-wrapper {
+      flex-grow: 1;
+      max-width: 1200px;
+      margin: 2rem auto;
+      padding: 0 1.5rem;
+    }
+
+    /* --- Dashboard Header --- */
+    .dashboard-header {
+      text-align: center;
+      margin-bottom: 2rem;
+      padding-top: 1rem;
+    }
+    .dashboard-header h2 {
+      font-size: 2.8rem;
+      color: var(--primary-color);
+      margin-bottom: 0.5rem;
+      font-weight: 700;
+    }
+    .dashboard-header p {
+      font-size: 1.2rem;
+      color: var(--text-muted);
+      margin-top: 0;
+    }
+
+    /* --- Stats Section --- */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 3rem;
+    }
+    .stat-card {
+      background: var(--background-light);
+      border-radius: var(--border-radius-large);
+      box-shadow: 0 8px 22px var(--shadow-small);
+      padding: 1.5rem 1.8rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .stat-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 12px 28px var(--shadow-medium);
+    }
+    .stat-card i {
+      font-style: normal;
+      font-size: 2.5rem;
+      color: var(--accent-color);
+      margin-bottom: 0.8rem;
+      line-height: 1;
+    }
+    .stat-card .value {
+      font-size: 2.2rem;
+      font-weight: 700;
+      color: var(--text-dark);
+      line-height: 1.1;
+    }
+    .stat-card small {
+      display: block;
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      margin-top: 0.2rem;
+      font-weight: 400;
+    }
+
+    /* --- Section Styling --- */
+    .dashboard-section {
+      background: var(--background-light);
+      border-radius: var(--border-radius-large);
+      box-shadow: 0 8px 22px var(--shadow-small);
+      padding: 2.5rem;
+      margin-bottom: 3rem;
+    }
+    .dashboard-section h3 {
+      font-size: 2rem;
+      color: var(--primary-color);
+      margin-bottom: 2rem;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    /* --- My Courses Section --- */
+    .course-list {
+      display: grid;
+      gap: 1.2rem;
+    }
+    .course-item {
+      background: var(--background-dark);
+      border: 1px solid var(--border-color-general);
+      border-radius: var(--border-radius-medium);
+      padding: 1rem 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .course-item:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 5px 15px var(--shadow-small);
+    }
+    .course-item span {
+      font-weight: 600;
+      font-size: 1.1rem;
+      color: var(--text-dark);
+    }
+    .course-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 0.5rem;
+    }
+
+    /* --- Buttons --- */
+    .btn {
+      cursor: pointer;
+      border: none;
+      border-radius: var(--border-radius-pill);
+      padding: 0.6rem 1.2rem;
+      font-weight: 600;
+      font-size: 0.85rem;
+      transition: background-color var(--transition-speed), transform 0.2s ease;
+      user-select: none;
+      white-space: nowrap;
+      display: inline-block;
+      text-decoration: none;
+    }
+    .primary-btn {
+      background: var(--primary-color);
+      color: var(--text-light);
+    }
+    .primary-btn:hover {
+      background: #4a9e91;
+      transform: translateY(-2px);
+    }
+    .secondary-btn {
+      background: var(--secondary-color);
+      color: var(--text-dark);
+    }
+    .secondary-btn:hover {
+      background: #a9b2b0;
+      transform: translateY(-2px);
+    }
+    .accent-btn {
+      background: var(--accent-color);
+      color: var(--text-light);
+    }
+    .accent-btn:hover {
+      background: #9f5ae8;
+      transform: translateY(-2px);
+    }
+    .danger-btn {
+      background: var(--danger-color);
+      color: var(--text-light);
+    }
+    .danger-btn:hover {
+      background: #dc5659;
+      transform: translateY(-2px);
+    }
+    .success-btn {
+      background: var(--success-color);
+      color: var(--text-light);
+    }
+    .success-btn:hover {
+      background: #4a9e91;
+      transform: translateY(-2px);
+    }
+    .small-btn {
+      padding: 0.5rem 0.9rem;
+      font-size: 0.8rem;
+      border-radius: var(--border-radius-small);
+    }
+
+    /* --- AI Lesson Builder Button --- */
+    .ai-builder-section {
+      text-align: center;
+      margin-bottom: 3rem;
+    }
+    .ai-builder-section .btn {
+      padding: 1rem 2rem;
+      font-size: 1.1rem;
+      border-radius: var(--border-radius-medium);
+      box-shadow: 0 4px 10px var(--shadow-small);
+    }
+
+    /* --- Preferences Form --- */
+    #teacherPrefForm {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+    #teacherPrefForm label {
+      font-weight: 600;
+      color: var(--text-dark);
+      font-size: 1.05rem;
+      margin-bottom: 0.5rem;
+      display: block;
+    }
+    .tag-container, .day-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .badge {
+      background: var(--secondary-color);
+      color: var(--text-dark);
+      padding: 8px 15px;
+      border-radius: var(--border-radius-pill);
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: background-color var(--transition-speed), color var(--transition-speed), transform 0.2s ease;
+      user-select: none;
+    }
+    .badge:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 2px 6px var(--shadow-small);
+    }
+    .badge.selected {
+      background: var(--primary-color);
+      color: var(--text-light);
+    }
+    .badge.selected:hover {
+      background: #4a9e91;
+    }
+
+    /* --- Modal Styling --- */
+    .modal {
+      position: fixed;
+      display: flex;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.6);
+      justify-content: center; align-items: center;
+      z-index: 1000;
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+    .modal.active { opacity: 1; pointer-events: auto; }
+    .modal-content {
+      background: var(--background-light);
+      padding: 2.5rem;
+      border-radius: var(--border-radius-large);
+      width: 90%; max-width: 500px;
+      box-shadow: 0 15px 30px var(--shadow-medium);
+      text-align: center;
+      transform: translateY(-20px);
+      transition: transform 0.3s ease;
+    }
+    .modal.active .modal-content { transform: translateY(0); }
+    .modal-content h3 {
+      font-size: 1.8rem;
+      color: var(--primary-color);
+      margin-bottom: 1.5rem;
+      font-weight: 700;
+    }
+    .modal-content input[type="date"], .modal-content textarea {
+      width: calc(100% - 20px);
+      padding: 12px;
+      margin: 0.75rem 0;
+      border: 1px solid var(--border-color-light);
+      border-radius: var(--border-radius-medium);
+      font-size: 0.95rem;
+      font-family: var(--font-family-primary);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .modal-content input[type="date"]:focus, .modal-content textarea:focus {
+      outline: none;
+      border-color: var(--primary-color);
+      box-shadow: 0 0 0 3px rgba(87,181,168,0.2);
+    }
+    .modal-buttons { display: flex; justify-content: center; gap: 15px; margin-top: 2rem; }
+    .modal-btn { padding: 0.8rem 1.8rem; font-size: 0.95rem; border-radius: var(--border-radius-medium); }
+    .modal-btn.cancel { background: var(--secondary-color); color: var(--text-dark); }
+    .modal-btn.submit { background: var(--primary-color); color: var(--text-light); }
+    .modal-btn:hover { transform: translateY(-2px); }
+
+    @media (max-width: 768px) {
+      .header-bar { padding: 1rem; }
+      .user-area { justify-content: center; }
+      .dashboard-header h2 { font-size: 2rem; }
+      .dashboard-header p { font-size: 1rem; }
+      .stats-grid { grid-template-columns: 1fr; }
+      .dashboard-section { padding: 1.5rem; }
+      .dashboard-section h3 { font-size: 1.5rem; margin-bottom: 1.5rem; }
+      .course-item { flex-direction: column; align-items: flex-start; }
+      .course-actions { justify-content: center; width: 100%; }
+      .btn { width: 100%; text-align: center; }
+      .modal-content { padding: 1.5rem; }
+      .modal-buttons { flex-direction: column; gap: 10px; }
+      .modal-btn { width: 100%; }
+      .badge { font-size: 0.85rem; padding: 6px 12px; }
+    }
+
+    #lessonModal .modal-content {
+  /* cap total height and switch to flex column so header/input/buttons stay fixed */
+  max-height: 80vh;
+  display: flex;
+  flex-direction: column;
+}
+
+#lessonModal #lessonResults {
+  /* allow the results area to scroll */
+  flex-grow: 1;
+  overflow-y: auto;
+  margin-bottom: 1rem;
+}
+
+#lessonModal .modal-buttons {
+  /* don’t let the buttons stretch or scroll */
+  flex-shrink: 0;
+}
+  </style>
+</head>
+<body>
+
+  <header class="header-bar">
+    <div class="user-area">
+      <div class="profile-area" id="profileArea">
+        <div class="profile-picture" id="profilePicture">👤</div>
+        <div class="profile-info">
+          <div class="profile-name" id="profileName">Loading...</div>
+          <div class="profile-role" id="profileRole">Teacher</div>
+        </div>
+        
+        <!-- Profile Dropdown -->
+        <div class="profile-dropdown" id="profileDropdown">
+          <div class="profile-upload-section">
+            <div class="profile-upload-area">
+              <div class="profile-preview" id="profilePreview" onclick="document.getElementById('profileImageInput').click()">
+                👤
+              </div>
+              <div class="upload-overlay" onclick="document.getElementById('profileImageInput').click()">
+                📷
+              </div>
+              <input type="file" id="profileImageInput" accept="image/*" onchange="handleProfileImageUpload(event)">
+            </div>
+            <p style="color: var(--text-muted); font-size: 0.8rem; margin: 0;">Click to change profile picture</p>
+          </div>
+          
+          <div class="profile-actions">
+            <button class="btn secondary-btn small-btn" onclick="removeProfilePicture()">
+              🗑️ Remove Picture
+            </button>
+            <button class="btn danger-btn small-btn" onclick="signOut()">
+              🚪 Sign Out
+            </button>
+            <button class="btn accent-btn small-btn" onclick="window.location.href='home.html'">
+              🏠 Home
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-content-wrapper">
+    <div class="dashboard-header">
+      <h2>Good evening, <span id="teacherName">Teacher</span></h2>
+      <p>Instructor Dashboard</p>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <i>👨‍🏫</i>
+        <div class="value" id="totalCourses">0</div>
+        <small>My Courses</small>
+      </div>
+    </div>
+
+    <div class="dashboard-section" id="myCoursesSection">
+      <h3>My Courses</h3>
+      <div class="course-list" id="courseList"></div>
+    </div>
+
+    <div class="dashboard-section ai-builder-section">
+      <h3>🚀 AI Lesson Builder</h3>
+      <p style="color:var(--text-muted); margin-bottom:1.5rem;">Unleash your creativity and simplify lesson planning with our intelligent AI assistant.</p>
+      <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+        <button class="btn primary-btn" onclick="window.open('/lesson-builder.html','_blank')">Open AI Lesson Builder</button>
+        <button class="btn accent-btn" onclick="openPreviousLessonsModal()" style="background:#7C3AED;color:#fff;padding:10px 14px;border:none;border-radius:10px;cursor:pointer;box-shadow:0 6px 14px rgba(124,58,237,0.25);">מערך שיעורים קודמים</button>
+      </div>
+    </div>
+
+    <div class="dashboard-section">
+      <h3>⚙️ Update Your Teaching Preferences</h3>
+      <form id="teacherPrefForm">
+        <div>
+          <label for="tagContainer">Click to Select Your Tags (Expertise Areas):</label>
+          <div id="tagContainer" class="tag-container"></div>
+          <input type="hidden" name="expertise_tags" id="selectedTags">
+        </div>
+
+        <div>
+          <label for="dayContainer">Available Days:</label>
+          <div id="dayContainer" class="day-container"></div>
+          <input type="hidden" id="selectedDays" name="available_days">
+        </div>
+
+        <button type="submit" class="btn success-btn modal-btn submit">Save Preferences</button>
+        <div id="prefResult" style="margin-top:10px;"></div>
+      </form>
+    </div>
+  </main>
+
+  <div class="modal" id="descModal">
+    <div class="modal-content">
+      <h3>Edit Course Description</h3>
+      <textarea id="descInput" rows="5" placeholder="Enter course description here..."></textarea>
+      <div class="modal-buttons">
+        <button class="btn primary-btn modal-btn submit" onclick="submitDescUpdate()">Update</button>
+        <button class="btn secondary-btn modal-btn cancel" onclick="closeModal('descModal')">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="attendanceModal">
+    <div class="modal-content">
+      <h3>Check Attendance</h3>
+      <label for="attendanceDate" style="display:block; margin-bottom: 0.5rem; text-align:left;">Select Date:</label>
+      <input type="date" id="attendanceDate">
+      <div id="attendanceResults" style="margin-top: 1rem; text-align: left;"></div>
+      <div class="modal-buttons">
+        <button class="btn secondary-btn modal-btn cancel" onclick="closeModal('attendanceModal')">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lesson Plan Modal -->
+  <div class="modal" id="lessonModal">
+    <div class="modal-content">
+      <h3>Check AI Lesson Plan</h3>
+      <label for="lessonDate" style="display:block; margin-bottom:0.5rem; text-align:left;">Select Date:</label>
+      <input type="date" id="lessonDate">
+      <div id="lessonResults" style="margin-top:1rem; text-align:left;"></div>
+      <div class="modal-buttons">
+        <button class="btn secondary-btn modal-btn cancel" onclick="closeModal('lessonModal')">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const selectedDays = new Set();
+    const selected = new Set();
+    const weekdays = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+
+    let currentEditCourseId = null;
+    let currentTeacherId = null;
+    let viewCourseId = null;
+    let viewGroupId = null;
+    let viewLessonCourseId = null;
+
+    function openModal(id) { document.getElementById(id).classList.add('active'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+    function signOut() { fetch('/api/logout',{method:'POST'}).then(r=>r.ok?location='login.html':alert('Sign out failed')); }
+
+    function editCourseDescription(id, desc) {
+      currentEditCourseId = id;
+      document.getElementById('descInput').value = desc || '';
+      openModal('descModal');
+    }
+
+    async function submitDescUpdate() {
+      const newDesc = document.getElementById('descInput').value;
+      const res = await fetch(`/api/courses/${currentEditCourseId}`,{
+        method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify({description:newDesc})
+      });
+      if(res.ok) { alert('Description updated!'); closeModal('descModal'); loadTeacherDashboardData(); }
+      else { const txt=await res.text(); alert('Failed: '+txt); }
+    }
+
+    async function promptAttendanceDate(courseId) {
+      viewCourseId=courseId;
+      document.getElementById('attendanceDate').value='';
+      document.getElementById('attendanceResults').innerHTML='';
+      openModal('attendanceModal');
+      const inp=document.getElementById('attendanceDate');
+      inp.onchange=null;
+      inp.onchange=async ()=>{
+        const date=inp.value;
+        if(!date) return;
+        try{
+          const res=await fetch(`/api/attendance/report?course_id=${viewCourseId}&date=${date}`);
+          if(!res.ok) throw new Error('Failed to fetch attendance');
+          const data=await res.json();
+          const out=data.length
+            ? `<p><strong>Attendance on ${date}:</strong></p><ul style="padding-left:0;">`+
+                data.map(e=>`<li>${e.student_name}${e.group_name ? ` (${e.group_name})` : ''} - <strong>${e.status === 'yes' ? 'Present' : 'Absent'}</strong></li>`).join('')+`</ul>`
+            : `<p style="color:var(--text-muted);">No records for <b>${date}</b>.</p>`;
+          document.getElementById('attendanceResults').innerHTML=out;
+        } catch(e){ document.getElementById('attendanceResults').innerHTML=`<p style="color:var(--danger-color);">${e.message}</p>`; }
+      }
+    }
+
+    function renderTagsAndDays(tags, currentTags, currentDays) {
+      selected.clear(); selectedDays.clear();
+      currentTags.forEach(t=>selected.add(t));
+      currentDays.forEach(d=>selectedDays.add(d));
+      const tc=document.getElementById('tagContainer'); tc.innerHTML='';
+      tags.forEach(tag=>{
+        const span=document.createElement('span'); span.textContent=tag; span.className='badge';
+        if(selected.has(tag)) span.classList.add('selected');
+        span.onclick=()=>{ selected.has(tag)?selected.delete(tag):selected.add(tag); span.classList.toggle('selected'); document.getElementById('selectedTags').value=Array.from(selected).join(','); };
+        tc.appendChild(span);
+      });
+      document.getElementById('selectedTags').value=Array.from(selected).join(',');
+      const dc=document.getElementById('dayContainer'); dc.innerHTML='';
+      weekdays.forEach(day=>{
+        const span=document.createElement('span'); span.textContent=day; span.className='badge';
+        if(selectedDays.has(day)) span.classList.add('selected');
+        span.onclick=()=>{ selectedDays.has(day)?selectedDays.delete(day):selectedDays.add(day); span.classList.toggle('selected'); document.getElementById('selectedDays').value=Array.from(selectedDays).join(','); };
+        dc.appendChild(span);
+      });
+      document.getElementById('selectedDays').value=Array.from(selectedDays).join(',');
+    }
+
+    document.getElementById('teacherPrefForm').addEventListener('submit',async e=>{
+      e.preventDefault();
+      const res=await fetch('/api/teacher/preferences',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({teacher_id:currentTeacherId,expertise_tags:document.getElementById('selectedTags').value,available_days:document.getElementById('selectedDays').value})});
+      const msg=document.getElementById('prefResult');
+      if(res.ok){ msg.textContent='✅ Preferences saved successfully!'; msg.style.color='var(--success-color)'; }
+      else{ msg.textContent='❌ Failed to save preferences.'; msg.style.color='var(--danger-color)'; }
+      setTimeout(()=>msg.textContent='',3000);
+    });
+
+    async function loadTeacherDashboardData() {
+      try {
+        const uRes=await fetch('/api/current-user'); if(!uRes.ok) throw new Error('Failed user');
+        const user=await uRes.json(); currentTeacherId=user.id;
+        
+        // Update profile information
+        document.getElementById('teacherName').textContent=user.name;
+        document.getElementById('profileName').textContent=user.name;
+        document.getElementById('profileRole').textContent=user.role || 'Teacher';
+        
+        // Set user initials as default profile picture
+        const initials = getUserInitials(user.name);
+        document.getElementById('profilePicture').textContent = initials;
+        document.getElementById('profilePreview').textContent = initials;
+        
+        // Load profile image if exists
+        await loadProfileImage(user.id);
+        
+        // Old user text for compatibility (hidden now)
+        const userTextEl = document.getElementById('userText');
+        if (userTextEl) {
+          userTextEl.innerHTML=`${user.name} (<a href="#" id="roleLink" style="color:var(--text-light);text-decoration:underline;">${user.role}</a>)`;
+          const roleLink = document.getElementById('roleLink');
+          if (roleLink) {
+            roleLink.onclick=()=>{ if(user.role==='manager') location='manager.html'; else if(user.role==='teacher') location='teacher.html'; };
+          }
+          userTextEl.style.display = 'none'; // Hide the old user text
+        }
+
+        const coursesRes=await fetch(`/api/teacher-courses/${user.id}`);
+        if(!coursesRes.ok) throw new Error('Failed courses');
+        const courses=await coursesRes.json();
+        const clist=document.getElementById('courseList'); clist.innerHTML='';
+        if(courses.length===0) clist.innerHTML='<p style="text-align:center;color:var(--text-muted);">No courses assigned.</p>';
+        else courses.forEach(course=>{
+          const safe= (course.description||'').replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/\n/g,'\\n');
+          const div=document.createElement('div'); div.className='course-item';
+          div.innerHTML=`
+            <span>${course.name} (${course.total_hours} hrs)</span>
+            <div class="course-actions">
+              <button class="btn secondary-btn small-btn" onclick="editCourseDescription(${course.course_id},'${safe}')">Edit Description</button>
+              <button class="btn primary-btn small-btn" onclick="location='attendance.html?course_id=${course.course_id}'">Update Attendance</button>
+              <button class="btn accent-btn small-btn" onclick="promptAttendanceDate(${course.course_id})">Check Attendance</button>
+              <button class="btn accent-btn small-btn" onclick="promptLessonDate(${course.course_id})">Check Lesson</button>
+            </div>`;
+          clist.appendChild(div);
+        });
+        document.getElementById('totalCourses').textContent=courses.length;
+
+        const [pRes,tRes]=await Promise.all([fetch(`/api/teacher/preferences/${user.id}`),fetch('/api/course-tags')]);
+        const prefs=pRes.ok?await pRes.json():{}, tags=tRes.ok?await tRes.json():[];
+        renderTagsAndDays(tags,(prefs.expertise_tags||'').split(',').map(s=>s.trim()).filter(s=>s), (prefs.available_days||'').split(',').map(s=>s.trim()).filter(s=>s));
+
+      } catch(err) { console.error(err); alert('Failed to load dashboard.'); }
+    }
+
+    window.onload = loadTeacherDashboardData;
+
+    // Profile functionality
+    let profileDropdownOpen = false;
+    
+    // Toggle profile dropdown
+    document.addEventListener('DOMContentLoaded', function() {
+      const profileArea = document.getElementById('profileArea');
+      const profileDropdown = document.getElementById('profileDropdown');
+      
+      if (profileArea && profileDropdown) {
+        profileArea.addEventListener('click', function(e) {
+          e.stopPropagation();
+          profileDropdownOpen = !profileDropdownOpen;
+          profileDropdown.classList.toggle('active', profileDropdownOpen);
+        });
+        
+        // Close dropdown when clicking outside
+        document.addEventListener('click', function() {
+          if (profileDropdownOpen) {
+            profileDropdownOpen = false;
+            profileDropdown.classList.remove('active');
+          }
+        });
+        
+        // Prevent dropdown from closing when clicking inside it
+        profileDropdown.addEventListener('click', function(e) {
+          e.stopPropagation();
+        });
+      }
+    });
+
+    // Handle profile image upload
+    window.handleProfileImageUpload = async function(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      
+      // Validate file type
+      if (!file.type.startsWith('image/')) {
+        alert('אנא בחר קובץ תמונה בלבד');
+        return;
+      }
+      
+      // Validate file size (max 5MB)
+      if (file.size > 5 * 1024 * 1024) {
+        alert('גודל הקובץ חייב להיות קטן מ-5MB');
+        return;
+      }
+      
+      try {
+        // Convert file to base64
+        const reader = new FileReader();
+        reader.onload = async function(e) {
+          try {
+            const imageData = e.target.result;
+            
+            const response = await fetch('/api/profile/upload-image-base64', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json'
+              },
+              body: JSON.stringify({
+                userId: currentTeacherId,
+                imageData: imageData
+              })
+            });
+            
+            if (!response.ok) {
+              console.warn('Profile upload endpoint not available, using local storage');
+              // Fallback - store in localStorage
+              localStorage.setItem(`profile_image_${currentTeacherId}`, imageData);
+              updateProfilePictures(imageData);
+              alert('✅ תמונת הפרופיל נשמרה מקומית!');
+              return;
+            }
+            
+            const result = await response.json();
+            
+            // Update profile pictures
+            updateProfilePictures(result.imageUrl);
+            
+            alert('✅ תמונת הפרופיל עודכנה בהצלחה!');
+          } catch (error) {
+            console.error('Error uploading profile image:', error);
+            // Fallback - store locally
+            try {
+              const imageData = e.target.result;
+              localStorage.setItem(`profile_image_${currentTeacherId}`, imageData);
+              updateProfilePictures(imageData);
+              alert('✅ תמונת הפרופיל נשמרה מקומית!');
+            } catch (fallbackError) {
+              alert('❌ שגיאה בהעלאת התמונה: ' + error.message);
+            }
+          }
+        };
+        
+        reader.onerror = function() {
+          alert('❌ שגיאה בקריאת הקובץ');
+        };
+        
+        reader.readAsDataURL(file);
+        
+      } catch (error) {
+        console.error('Error uploading profile image:', error);
+        alert('❌ שגיאה בהעלאת התמונה: ' + error.message);
+      }
+    };
+
+    // Remove profile picture
+    window.removeProfilePicture = async function() {
+      if (!confirm('האם אתה בטוח שברצונך למחוק את תמונת הפרופיל?')) {
+        return;
+      }
+      
+      try {
+        const response = await fetch('/api/profile/remove-image', {
+          method: 'DELETE',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ userId: currentTeacherId })
+        });
+        
+        if (!response.ok) {
+          console.warn('Profile removal endpoint not available');
+          // Just reset to default locally for now
+          updateProfilePictures(null);
+          alert('✅ תמונת הפרופיל נמחקה מקומית!');
+          return;
+        }
+        
+        const result = await response.json();
+        
+        // Reset to default avatar
+        updateProfilePictures(null);
+        
+        alert('✅ תמונת הפרופיל נמחקה בהצלחה!');
+        
+      } catch (error) {
+        console.error('Error removing profile image:', error);
+        // Fallback - just reset locally
+        updateProfilePictures(null);
+        alert('✅ תמונת הפרופיל נמחקה מקומית!');
+      }
+    };
+
+    // Update all profile picture elements
+    function updateProfilePictures(imageUrl) {
+      const profilePicture = document.getElementById('profilePicture');
+      const profilePreview = document.getElementById('profilePreview');
+      
+      if (imageUrl) {
+        // Handle both data URLs and regular URLs
+        const isDataUrl = imageUrl.startsWith('data:');
+        const imgSrc = isDataUrl ? imageUrl : imageUrl;
+        
+        const img = `<img src="${imgSrc}" alt="Profile" style="width: 100%; height: 100%; border-radius: 50%; object-fit: cover;">`;
+        if (profilePicture) profilePicture.innerHTML = img;
+        if (profilePreview) profilePreview.innerHTML = img;
+      } else {
+        const defaultAvatar = '👤';
+        if (profilePicture) profilePicture.innerHTML = defaultAvatar;
+        if (profilePreview) profilePreview.innerHTML = defaultAvatar;
+        
+        // Also clear from localStorage if removing
+        if (currentTeacherId) {
+          localStorage.removeItem(`profile_image_${currentTeacherId}`);
+        }
+      }
+    }
+
+    // Get user initials for avatar
+    function getUserInitials(name) {
+      if (!name) return '👤';
+      const names = name.split(' ');
+      if (names.length >= 2) {
+        return (names[0][0] + names[names.length - 1][0]).toUpperCase();
+      }
+      return name[0].toUpperCase();
+    }
+
+    // Load profile image on page load
+    async function loadProfileImage(userId) {
+      try {
+        // Try server first
+        const response = await fetch(`/api/profile/image/${userId}`);
+        if (response.ok) {
+          const result = await response.json();
+          if (result.imageUrl) {
+            updateProfilePictures(result.imageUrl);
+            return;
+          }
+        }
+      } catch (error) {
+        console.log('Server profile endpoint not available, checking local storage');
+      }
+      
+      // Fallback to localStorage
+      try {
+        const localImage = localStorage.getItem(`profile_image_${userId}`);
+        if (localImage) {
+          updateProfilePictures(localImage);
+        }
+      } catch (e) {
+        console.log('No local profile image found');
+      }
+    }
+
+    // Previous lessons history functionality
+    let historyState = {
+      groups: {},
+      allTags: [],
+      selectedTag: null,
+      filterText: '',
+      itemFilter: ''
+    };
+
+    // History Modal System - Copied from lesson-builder.html
+    (() => {
+      const historyState = {
+        groups: {},
+        allTags: [],
+        selectedTag: 'הכל',
+        filterText: '',
+        itemFilter: ''
+      };
+
+      const el = (id) => document.getElementById(id);
+      const historyModal = () => el('historyModal');
+      const grid = () => el('historyGrid');
+      const tagList = () => el('tagList');
+      const selectedTagLabel = () => el('selectedTagLabel');
+
+      function setModal(open) {
+        const m = historyModal(); if (!m) return;
+        if (open) { 
+          // Prevent body scrolling
+          document.body.style.overflow = 'hidden';
+          
+          // Force complete overlay styling
+          m.style.cssText = `
+            position: fixed !important;
+            top: 0 !important;
+            left: 0 !important;
+            width: 100vw !important;
+            height: 100vh !important;
+            background: rgba(0, 0, 0, 0.7) !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            z-index: 99999 !important;
+            overflow: hidden !important;
+          `;
+          
+          m.classList.add('active'); 
+          m.setAttribute('aria-hidden', 'false');
+          
+          console.log('✅ Modal opened successfully');
+        }
+        else { 
+          // Restore body scrolling
+          document.body.style.overflow = '';
+          
+          m.classList.remove('active'); 
+          m.setAttribute('aria-hidden', 'true'); 
+          m.style.display = 'none';
+          
+          console.log('✅ Modal closed successfully');
+        }
+      }
+
+      async function fetchGroups() {
+        try {
+          console.log('🔍 Fetching lesson groups...');
+          const res = await fetch('/api/lesson-plans/recent-with-tags');
+          console.log('📡 API response status:', res.status);
+          
+          if (!res.ok) throw new Error('Failed to load history');
+          
+          const data = await res.json();
+          console.log('📋 Raw API data:', data);
+          
+          const groups = {};
+          const tags = new Set();
+          
+          // Add "הכל" (All) group with all items
+          const allItems = [];
+          (data.groups || []).forEach(g => {
+            allItems.push(...(g.items || []));
+          });
+          
+          // Remove duplicates based on lesson_id
+          const uniqueItems = allItems.filter((item, index, self) => 
+            index === self.findIndex(i => i.lesson_id === item.lesson_id)
+          );
+          
+          groups['הכל'] = uniqueItems;
+          tags.add('הכל');
+          
+          // Add individual tag groups
+          (data.groups || []).forEach(g => {
+            console.log('🏷️ Processing group:', g.tag, 'with', g.items?.length || 0, 'items');
+            if (g.tag && g.tag !== 'ללא תגית') {
+              groups[g.tag || 'ללא תגית'] = g.items || [];
+              tags.add(g.tag || 'ללא תגית');
+            }
+          });
+          
+          // Add "ללא תגית" if exists
+          const noTagGroup = (data.groups || []).find(g => g.tag === 'ללא תגית');
+          if (noTagGroup && noTagGroup.items && noTagGroup.items.length > 0) {
+            groups['ללא תגית'] = noTagGroup.items;
+            tags.add('ללא תגית');
+          }
+          
+          historyState.groups = groups;
+          historyState.allTags = Array.from(tags).sort((a,b) => {
+            // Always put "הכל" first
+            if (a === 'הכל') return -1;
+            if (b === 'הכל') return 1;
+            return a.localeCompare(b);
+          });
+          console.log('🎯 Processed tags:', historyState.allTags);
+          console.log('📊 Processed groups:', historyState.groups);
+          
+          if (!historyState.selectedTag && historyState.allTags.length) {
+            historyState.selectedTag = 'הכל'; // Default to "All"
+            console.log('🎯 Selected default tag:', historyState.selectedTag);
+          }
+          
+          renderTags();
+          renderGrid();
+        } catch (e) {
+          console.error('❌ Error fetching groups:', e);
+        }
+      }
+
+      function renderTags() {
+        const tl = tagList(); if (!tl) return;
+        const q = (el('tagSearch')?.value || '').toLowerCase();
+        tl.innerHTML = '';
+        
+        const filteredTags = historyState.allTags.filter(t => t.toLowerCase().includes(q));
+        
+        // Create tag chips with enhanced styling
+        filteredTags.forEach(tag => {
+          const chip = document.createElement('div');
+          const isActive = tag === historyState.selectedTag;
+          const isAllTag = tag === 'הכל';
+          const itemCount = (historyState.groups[tag] || []).length;
+          
+          chip.className = `tag-chip ${isActive ? 'active' : ''}`;
+          
+          // Enhanced styling for different tag types
+          let chipStyle = `
+            display: inline-flex; align-items: center; justify-content: space-between;
+            padding: 8px 12px; margin: 4px; border-radius: 20px; cursor: pointer;
+            transition: all 0.2s ease; font-size: 13px; font-weight: 500;
+            border: 2px solid transparent; min-width: 60px;
+          `;
+          
+          if (isAllTag) {
+            chipStyle += isActive 
+              ? `background: linear-gradient(135deg, #4299e1, #63b3ed); color: white; border-color: #3182ce; box-shadow: 0 4px 12px rgba(66, 153, 225, 0.3);`
+              : `background: #EBF8FF; color: #3182ce; border-color: #bee3f8;`;
+          } else if (isActive) {
+            chipStyle += `background: linear-gradient(135deg, #48bb78, #68d391); color: white; border-color: #38a169; box-shadow: 0 4px 12px rgba(72, 187, 120, 0.3);`;
+          } else {
+            chipStyle += `background: #f7fafc; color: #4a5568; border-color: #e2e8f0;`;
+          }
+          
+          chip.style.cssText = chipStyle;
+          
+          // Add hover effect
+          chip.addEventListener('mouseenter', function() {
+            if (!isActive) {
+              if (isAllTag) {
+                this.style.background = '#bee3f8';
+                this.style.borderColor = '#90cdf4';
+              } else {
+                this.style.background = '#edf2f7';
+                this.style.borderColor = '#cbd5e0';
+              }
+              this.style.transform = 'translateY(-1px)';
+              this.style.boxShadow = '0 4px 8px rgba(0,0,0,0.1)';
+            }
+          });
+          
+          chip.addEventListener('mouseleave', function() {
+            if (!isActive) {
+              if (isAllTag) {
+                this.style.background = '#EBF8FF';
+                this.style.borderColor = '#bee3f8';
+              } else {
+                this.style.background = '#f7fafc';
+                this.style.borderColor = '#e2e8f0';
+              }
+              this.style.transform = 'translateY(0)';
+              this.style.boxShadow = 'none';
+            }
+          });
+          
+          // Tag content with icon and count
+          const tagContent = document.createElement('span');
+          tagContent.style.cssText = 'display: flex; align-items: center; gap: 6px;';
+          
+          // Add appropriate icon
+          const icon = document.createElement('i');
+          icon.className = isAllTag ? 'fas fa-list' : 'fas fa-tag';
+          icon.style.fontSize = '12px';
+          
+          const tagName = document.createElement('span');
+          tagName.textContent = tag;
+          
+          const count = document.createElement('span');
+          count.textContent = `(${itemCount})`;
+          count.style.cssText = `
+            font-size: 11px; opacity: 0.8; margin-right: 4px;
+            background: ${isActive ? 'rgba(255,255,255,0.2)' : 'rgba(0,0,0,0.1)'};
+            padding: 2px 6px; border-radius: 10px;
+          `;
+          
+          tagContent.appendChild(icon);
+          tagContent.appendChild(tagName);
+          
+          chip.appendChild(tagContent);
+          chip.appendChild(count);
+          
+          chip.onclick = () => { 
+            historyState.selectedTag = tag; 
+            renderTags(); 
+            renderGrid(); 
+          };
+          
+          tl.appendChild(chip);
+        });
+        
+        if (selectedTagLabel()) selectedTagLabel().textContent = historyState.selectedTag || '';
+      }
+
+      function renderGrid() {
+        const g = grid(); if (!g) return;
+        const items = historyState.groups[historyState.selectedTag] || [];
+        console.log('🎯 Rendering grid for tag:', historyState.selectedTag);
+        console.log('📋 Items for selected tag:', items);
+        
+        const f = (el('itemSearch')?.value || '').toLowerCase();
+        const filtered = items.filter(x =>
+          (x.course_name || '').toLowerCase().includes(f) ||
+          (x.lesson_date || '').toLowerCase().includes(f) ||
+          (x.preview || '').toLowerCase().includes(f)
+        );
+
+        console.log('🔍 Filtered items:', filtered);
+        
+        g.innerHTML = '';
+        if (!filtered.length) {
+          const empty = document.createElement('div');
+          empty.textContent = 'אין פריטים תואמים';
+          empty.style.color = '#64748B';
+          g.appendChild(empty);
+          console.log('❌ No items to display');
+          return;
+        }
+
+        console.log('✅ Displaying', filtered.length, 'items');
+        filtered.forEach(item => {
+          console.log('🔨 Creating card for:', item.title, item.course_name);
+          const card = document.createElement('div');
+          card.className = 'history-card';
+
+          const title = document.createElement('div');
+          title.className = 'history-title';
+          title.textContent = item.course_name || 'ללא שם קורס';
+
+          const meta = document.createElement('div');
+          meta.className = 'history-meta';
+          meta.textContent = new Date(item.lesson_date).toLocaleDateString('he-IL');
+
+          const prev = document.createElement('div');
+          prev.style.whiteSpace = 'pre-line';
+          prev.style.maxHeight = '120px';
+          prev.style.overflow = 'hidden';
+          prev.style.maskImage = 'linear-gradient(180deg, #000 70%, transparent)';
+          prev.textContent = item.preview || 'אין תצוגה מקדימה';
+
+          const actions = document.createElement('div');
+          actions.className = 'history-actions';
+
+          const useBtn = document.createElement('button');
+          useBtn.className = 'btn';
+          useBtn.style.background = '#0EA5E9';
+          useBtn.style.color = '#fff';
+          useBtn.textContent = 'השתמש כתבנית';
+          useBtn.onclick = () => alert('השתמש כתבנית: ' + (item.title || item.course_name));
+
+          const viewBtn = document.createElement('button');
+          viewBtn.className = 'btn';
+          viewBtn.textContent = 'תצוגה מלאה';
+          viewBtn.onclick = () => alert('תצוגה מלאה של מערך: ' + (item.title || item.course_name));
+
+          const deleteBtn = document.createElement('button');
+          deleteBtn.className = 'btn';
+          deleteBtn.style.background = '#E53E3E';
+          deleteBtn.style.color = '#fff';
+          deleteBtn.textContent = 'מחק';
+          deleteBtn.onclick = () => alert('מחיקה: ' + (item.title || item.course_name));
+
+          actions.appendChild(useBtn);
+          actions.appendChild(viewBtn);
+          actions.appendChild(deleteBtn);
+
+          card.appendChild(title);
+          card.appendChild(meta);
+          card.appendChild(prev);
+          card.appendChild(actions);
+
+          g.appendChild(card);
+        });
+      }
+
+      function attachEvents() {
+        const close = document.getElementById('closeHistory'); 
+        if (close) close.addEventListener('click', ()=> setModal(false));
+        
+        const m = historyModal(); 
+        if (m) m.addEventListener('click', (e)=>{ if (e.target === m) setModal(false); });
+        
+        const ts = document.getElementById('tagSearch'); 
+        if (ts) ts.addEventListener('input', renderTags);
+        
+        const is = document.getElementById('itemSearch'); 
+        if (is) is.addEventListener('input', renderGrid);
+      }
+
+      // Make fetchGroups available globally for the openPreviousLessonsModal function
+      window.historyFetchGroups = fetchGroups;
+      window.historySetModal = setModal;
+      window.historyState = historyState;
+
+      // init after DOM ready
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', attachEvents);
+      else attachEvents();
+    })();
+
+    // Simple redirect to lesson-builder where the modal works perfectly
+    window.openPreviousLessonsModal = function() {
+      // Redirect to lesson-builder.html and automatically open the history modal
+      window.location.href = '/pages/lesson-builder.html?openHistory=true';
+    };
+
+    // Function to close history modal
+    function closeHistoryModal() {
+      const modal = document.getElementById('historyModal');
+      if (modal) {
+        modal.classList.remove('active');
+        modal.setAttribute('aria-hidden', 'true');
+      }
+    }
+
+    // Add event listeners for history modal
+    document.addEventListener('DOMContentLoaded', function() {
+      // Close history modal
+      const closeBtn = document.getElementById('closeHistory');
+      if (closeBtn) {
+        closeBtn.addEventListener('click', closeHistoryModal);
+      }
+
+      // Click outside to close
+      const historyModal = document.getElementById('historyModal');
+      if (historyModal) {
+        historyModal.addEventListener('click', function(e) {
+          if (e.target === historyModal) {
+            closeHistoryModal();
+          }
+        });
+      }
+
+      // Search functionality
+      const tagSearch = document.getElementById('tagSearch');
+      if (tagSearch) {
+        tagSearch.addEventListener('input', renderTags);
+      }
+
+      const itemSearch = document.getElementById('itemSearch');
+      if (itemSearch) {
+        itemSearch.addEventListener('input', renderGrid);
+      }
+    });
+
+    // Fetch lesson groups from API
+    async function fetchGroups() {
+      try {
+        console.log('🔍 Fetching lesson groups...');
+        
+        // Get current user to filter by teacher
+        if (!currentTeacherId) {
+          console.error('No current teacher ID available');
+          const grid = document.getElementById('historyGrid');
+          if (grid) {
+            grid.innerHTML = '<div style="text-align:center;color:#e53e3e;padding:20px;">שגיאה: לא נמצא מזהה מורה</div>';
+          }
+          return;
+        }
+
+        let res;
+        try {
+          res = await fetch(`/api/lesson-plans/teacher/${currentTeacherId}`);
+        } catch (fetchError) {
+          console.warn('New endpoint not available, falling back to general endpoint');
+          // Fallback to general endpoint and filter client-side
+          res = await fetch('/api/lesson-plans/recent-with-tags');
+        }
+        
+        console.log('📡 API response status:', res.status);
+        
+        if (!res.ok) throw new Error('Failed to load history');
+        
+        const data = await res.json();
+        console.log('📋 Raw API data:', data);
+        
+        const groups = {};
+        const tags = new Set();
+        
+        let allItems = [];
+        
+        // Handle different response formats
+        if (Array.isArray(data)) {
+          // New endpoint format
+          allItems = data;
+        } else if (data.groups) {
+          // Old endpoint format - extract all items
+          data.groups.forEach(g => {
+            allItems.push(...(g.items || []));
+          });
+          // Remove duplicates based on lesson_id
+          allItems = allItems.filter((item, index, self) => 
+            index === self.findIndex(i => i.lesson_id === item.lesson_id)
+          );
+        }
+        
+        // Filter by current teacher if using fallback
+        if (data.groups) {
+          // This means we're using fallback - need to filter by teacher
+          try {
+            const coursesRes = await fetch(`/api/teacher-courses/${currentTeacherId}`);
+            if (coursesRes.ok) {
+              const teacherCourses = await coursesRes.json();
+              const teacherCourseIds = teacherCourses.map(c => c.course_id);
+              allItems = allItems.filter(item => teacherCourseIds.includes(item.course_id));
+            }
+          } catch (e) {
+            console.warn('Could not filter by teacher courses:', e);
+          }
+        }
+        
+        groups['הכל'] = allItems;
+        tags.add('הכל');
+        
+        // Group by course or other criteria if needed
+        const courseGroups = {};
+        allItems.forEach(item => {
+          const courseName = item.course_name || 'ללא קורס';
+          if (!courseGroups[courseName]) {
+            courseGroups[courseName] = [];
+            tags.add(courseName);
+          }
+          courseGroups[courseName].push(item);
+        });
+        
+        // Add course groups to main groups object
+        Object.keys(courseGroups).forEach(courseName => {
+          groups[courseName] = courseGroups[courseName];
+        });
+        
+        historyState.groups = groups;
+        historyState.allTags = Array.from(tags).sort((a,b) => {
+          // Always put "הכל" first
+          if (a === 'הכל') return -1;
+          if (b === 'הכל') return 1;
+          return a.localeCompare(b);
+        });
+        console.log('🎯 Processed tags:', historyState.allTags);
+        console.log('📊 Processed groups:', historyState.groups);
+        
+        if (!historyState.selectedTag && historyState.allTags.length) {
+          historyState.selectedTag = 'הכל'; // Default to "All"
+          console.log('🎯 Selected default tag:', historyState.selectedTag);
+        }
+        
+        renderTags();
+        renderGrid();
+      } catch (e) {
+        console.error('❌ Error fetching groups:', e);
+        const grid = document.getElementById('historyGrid');
+        if (grid) {
+          grid.innerHTML = '<div style="text-align:center;color:#e53e3e;padding:20px;">שגיאה בטעינת ההיסטוריה</div>';
+        }
+      }
+    }
+
+    // Render tag chips
+    function renderTags() {
+      const tagList = document.getElementById('tagList');
+      if (!tagList) return;
+      
+      const query = (document.getElementById('tagSearch')?.value || '').toLowerCase();
+      tagList.innerHTML = '';
+      
+      const filteredTags = historyState.allTags.filter(t => t.toLowerCase().includes(query));
+      
+      filteredTags.forEach(tag => {
+        const chip = document.createElement('div');
+        const isActive = tag === historyState.selectedTag;
+        const isAllTag = tag === 'הכל';
+        const itemCount = (historyState.groups[tag] || []).length;
+        
+        chip.className = `tag-chip ${isActive ? 'active' : ''}`;
+        chip.innerHTML = `
+          <span>${getTagDisplayName(tag)}</span>
+          <span class="tag-count">(${itemCount})</span>
+        `;
+        
+        chip.onclick = () => { 
+          historyState.selectedTag = tag; 
+          renderTags(); 
+          renderGrid(); 
+          const selectedTagLabel = document.getElementById('selectedTagLabel');
+          if (selectedTagLabel) selectedTagLabel.textContent = tag;
+        };
+        
+        tagList.appendChild(chip);
+      });
+    }
+
+    // Get display name for tags
+    function getTagDisplayName(tag) {
+      const displayMap = {
+        'הכל': 'הכל',
+        'ללא תגית': 'ללא תגית'
+      };
+      return displayMap[tag] || tag;
+    }
+
+    // Render lesson grid
+    function renderGrid() {
+      const grid = document.getElementById('historyGrid');
+      if (!grid) return;
+      
+      const items = historyState.groups[historyState.selectedTag] || [];
+      console.log('🎯 Rendering grid for tag:', historyState.selectedTag);
+      console.log('📋 Items for selected tag:', items);
+      
+      const filter = (document.getElementById('itemSearch')?.value || '').toLowerCase();
+      const filtered = items.filter(x =>
+        (x.course_name || '').toLowerCase().includes(filter) ||
+        (x.lesson_date || '').toLowerCase().includes(filter) ||
+        (x.preview || '').toLowerCase().includes(filter)
+      );
+
+      console.log('🔍 Filtered items:', filtered);
+      
+      grid.innerHTML = '';
+      if (!filtered.length) {
+        grid.innerHTML = '<div style="text-align:center;color:#64748B;padding:40px;">אין פריטים תואמים</div>';
+        console.log('❌ No items to display');
+        return;
+      }
+
+      console.log('✅ Displaying', filtered.length, 'items');
+      filtered.forEach(item => {
+        console.log('🔨 Creating card for:', item.course_name);
+        const card = document.createElement('div');
+        card.className = 'history-item';
+
+        const title = item.course_name || 'ללא שם קורס';
+        const date = new Date(item.lesson_date).toLocaleDateString('he-IL');
+        const preview = (item.preview || '').substring(0, 150) + (item.preview && item.preview.length > 150 ? '...' : '');
+
+        card.innerHTML = `
+          <h4>${title}</h4>
+          <div class="history-meta">
+            <span>${date}</span>
+          </div>
+          <div class="history-content">${preview}</div>
+          <div class="history-actions">
+            <button class="history-btn btn-view" onclick="openFullViewModal(${item.lesson_id})">תצוגה מלאה</button>
+            <button class="history-btn btn-delete" onclick="confirmDeleteLesson(${item.lesson_id}, '${title}')">מחק</button>
+          </div>
+        `;
+
+        grid.appendChild(card);
+      });
+    }
+
+    // Get full lesson content
+    async function getFull(lesson_id) {
+      try {
+        const res = await fetch(`/api/lesson-plans/${lesson_id}`);
+        if (!res.ok) throw new Error('Failed to fetch lesson');
+        return await res.json();
+      } catch (e) {
+        console.error('Error fetching lesson:', e);
+        return null;
+      }
+    }
+
+    // Open full view modal
+    window.openFullViewModal = async function(lessonId) {
+      try {
+        console.log('Opening full view modal for lesson ID:', lessonId);
+        const lesson = await getFull(lessonId);
+        console.log('Received lesson data:', lesson);
+        
+        if (!lesson || !lesson.lesson_content) {
+          console.error('No lesson content found:', lesson);
+          alert('לא נמצא תוכן למערך השיעור');
+          return;
+        }
+
+        const modal = document.getElementById('fullViewModal');
+        const content = document.getElementById('fullViewContent');
+        
+        if (!modal || !content) {
+          console.error('Modal elements not found');
+          alert('שגיאה בממשק המשתמש');
+          return;
+        }
+        
+        content.textContent = lesson.lesson_content;
+        modal.classList.add('active');
+
+        // Store current lesson for actions
+        window.currentViewedLesson = { id: lessonId, ...lesson };
+
+        // Handle PDF export
+        const exportBtn = document.getElementById('exportPdfBtn');
+        if (exportBtn) {
+          exportBtn.onclick = () => exportLessonPdf(lesson);
+        }
+
+        // Handle edit
+        const editBtn = document.getElementById('editLessonBtn2');
+        if (editBtn) {
+          editBtn.onclick = () => {
+            closeFullViewModal();
+            // For now, just show an alert - could be enhanced later
+            alert('עריכה זמינה בדף בניית השיעורים');
+          };
+        }
+
+        // Handle delete
+        const deleteBtn = document.getElementById('deleteLessonBtn2');
+        if (deleteBtn) {
+          deleteBtn.onclick = () => {
+            closeFullViewModal();
+            confirmDeleteLesson(lessonId, lesson.course_name || 'מערך ללא שם');
+          };
+        }
+
+      } catch (error) {
+        console.error('Error loading full view:', error);
+        alert('שגיאה בטעינת התצוגה המלאה: ' + error.message);
+      }
+    };
+
+    // Close full view modal
+    window.closeFullViewModal = function() {
+      const modal = document.getElementById('fullViewModal');
+      if (modal) modal.classList.remove('active');
+    };
+
+    // Confirm delete lesson
+    window.confirmDeleteLesson = function(lessonId, title) {
+      if (confirm(`האם אתה בטוח שברצונך למחוק את מערך השיעור "${title}"?\nפעולה זו בלתי הפיכה!`)) {
+        deleteLesson(lessonId);
+      }
+    };
+
+    // Delete lesson
+    async function deleteLesson(lessonId) {
+      try {
+        const response = await fetch(`/api/lesson-plans/${lessonId}`, {
+          method: 'DELETE',
+          headers: { 'Content-Type': 'application/json' }
+        });
+
+        if (!response.ok) {
+          const error = await response.json();
+          throw new Error(error.error || 'שגיאה במחיקת מערך השיעור');
+        }
+
+        alert('✅ מערך השיעור נמחק בהצלחה!');
+
+        // Close any open modals
+        closeFullViewModal();
+
+        // Refresh history if modal is open
+        const historyModal = document.getElementById('historyModal');
+        if (historyModal && historyModal.classList.contains('active')) {
+          // Refresh the history list
+          fetchGroups();
+        }
+
+      } catch (error) {
+        console.error('Error deleting lesson:', error);
+        alert('❌ שגיאה במחיקת מערך השיעור: ' + error.message);
+      }
+    }
+
+    // Export lesson as PDF (simple version)
+    async function exportLessonPdf(lesson) {
+      try {
+        // Create temporary element for PDF generation
+        const tempDiv = document.createElement('div');
+        tempDiv.style.cssText = `
+          position: absolute; top: -9999px; width: 800px; 
+          background: white; padding: 40px; font-family: Arial, sans-serif;
+          line-height: 1.6; color: #333; direction: rtl;
+        `;
+        
+        tempDiv.innerHTML = `
+          <h1 style="text-align: center; margin-bottom: 20px;">${lesson.course_name || 'מערך שיעור'}</h1>
+          <p style="text-align: center; color: #666; margin-bottom: 30px;">${new Date().toLocaleDateString('he-IL')}</p>
+          <div style="white-space: pre-wrap;">${lesson.lesson_content}</div>
+        `;
+        
+        document.body.appendChild(tempDiv);
+        
+        // Generate PDF using html2canvas and jsPDF
+        const canvas = await html2canvas(tempDiv, {
+          scale: 2,
+          backgroundColor: '#ffffff'
+        });
+
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF({ unit: 'pt', format: 'a4' });
+        const pageW = pdf.internal.pageSize.getWidth();
+        const pageH = pdf.internal.pageSize.getHeight();
+        const margin = 40;
+        
+        const imgData = canvas.toDataURL('image/png');
+        const imgProps = pdf.getImageProperties(imgData);
+        const pdfWidth = pageW - margin * 2;
+        const pdfHeight = (imgProps.height * pdfWidth) / imgProps.width;
+        
+        pdf.addImage(imgData, 'PNG', margin, margin, pdfWidth, pdfHeight);
+        
+        const filename = (lesson.course_name || 'lesson') + '.pdf';
+        pdf.save(filename);
+        
+        // Clean up
+        document.body.removeChild(tempDiv);
+        
+      } catch (error) {
+        console.error('Error exporting PDF:', error);
+        alert('שגיאה בייצוא PDF');
+      }
+    }
+
+  </script>
+
+  <!-- at the very bottom of teacher.html, just above </body> -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+function promptLessonDate(courseId) {
+  const dateInput  = document.getElementById('lessonDate');
+  const resultsDiv = document.getElementById('lessonResults');
+  dateInput.value    = '';
+  resultsDiv.innerHTML = '';
+  openModal('lessonModal');
+
+  dateInput.onchange = async () => {
+    const date = dateInput.value;
+    if (!date) return;
+
+    try {
+      // 1) fetch existing plan
+      const res = await fetch(`/api/lesson-plans?course_id=${courseId}&date=${date}`);
+      if (!res.ok) throw new Error('Failed to fetch plan');
+      const { lesson_content } = await res.json();
+
+      // 2) no plan?
+      if (!lesson_content) {
+        resultsDiv.innerHTML = `<p style="color:var(--text-muted)">No plan for <b>${date}</b>.</p>`;
+        return;
+      }
+
+      // 3) inject content + buttons: Download, Edit, Delete
+      resultsDiv.innerHTML = `
+        <p><strong>Lesson Plan for ${date}:</strong></p>
+        <div id="pdfContent" style="white-space:pre-wrap; margin-bottom:1rem;">${lesson_content}</div>
+        <div style="margin-bottom:1rem;">
+          <button id="downloadLessonPdfBtn" class="btn primary-btn small-btn">Download PDF</button>
+          <button id="editLessonBtn"        class="btn accent-btn small-btn" style="margin:0 8px">Edit</button>
+          <button id="deleteLessonBtn"      class="btn danger-btn small-btn">Delete</button>
+        </div>
+      `;
+
+      // 4) Download handler (exactly as before)
+      document
+        .getElementById('downloadLessonPdfBtn')
+        .addEventListener('click', async () => {
+          document.body.classList.add('pdf-export-mode');
+          const canvas = await html2canvas(
+            document.getElementById('pdfContent'),
+            { scale: window.devicePixelRatio * 3, backgroundColor: '#fff', useCORS: true }
+          );
+          document.body.classList.remove('pdf-export-mode');
+
+          const { jsPDF } = window.jspdf;
+          const pdf       = new jsPDF({ unit:'pt', format:'a4' });
+          const w         = pdf.internal.pageSize.getWidth();
+          const h         = pdf.internal.pageSize.getHeight();
+          const m         = 20;
+          const pxPerPt   = canvas.width / (w - 2*m);
+          let yOffset     = 0;
+          const pageHPx   = Math.floor((h - 2*m) * pxPerPt);
+
+          while (yOffset < canvas.height) {
+            const partH = Math.min(pageHPx, canvas.height - yOffset);
+            const tmp   = document.createElement('canvas');
+            tmp.width   = canvas.width;
+            tmp.height  = partH;
+            tmp.getContext('2d').drawImage(canvas, 0, yOffset, canvas.width, partH, 0, 0, canvas.width, partH);
+            if (yOffset > 0) pdf.addPage();
+            pdf.addImage(tmp.toDataURL('image/png'), 'PNG', m, m, w - 2*m, partH / pxPerPt);
+            yOffset += partH;
+          }
+
+          pdf.save(`lesson-plan_c${courseId}_${date}.pdf`);
+        });
+
+      // 5) Delete handler
+      document
+        .getElementById('deleteLessonBtn')
+        .addEventListener('click', async () => {
+          if (!confirm('Delete this lesson plan?')) return;
+          const delRes = await fetch(
+            `/api/lesson-plans?course_id=${courseId}&date=${date}`,
+            { method: 'DELETE' }
+          );
+          if (!delRes.ok) {
+            const err = await delRes.json();
+            return alert(`❌ ${err.error||'Delete failed'}`);
+          }
+          alert('✅ Lesson plan deleted.');
+          closeModal('lessonModal');
+        });
+
+      // 6) Edit handler
+      document
+        .getElementById('editLessonBtn')
+        .addEventListener('click', () => {
+          // swap pdfContent for a textarea + Save/Cancel buttons
+          resultsDiv.innerHTML = `
+            <p><strong>Edit Lesson Plan for ${date}:</strong></p>
+            <textarea id="editContent" style="width:100%;height:200px;margin-bottom:1rem;">${lesson_content}</textarea>
+            <button id="saveLessonEditBtn" class="btn success-btn small-btn">Save</button>
+            <button id="cancelLessonEditBtn" class="btn secondary-btn small-btn" style="margin-left:8px">Cancel</button>
+          `;
+
+          // Cancel: go back to view mode
+          document.getElementById('cancelLessonEditBtn').onclick = () => {
+            promptLessonDate(courseId);
+            dateInput.value = date; // re-trigger
+          };
+
+          // Save: send update
+          document.getElementById('saveLessonEditBtn').onclick = async () => {
+            const updated = document.getElementById('editContent').value.trim();
+            try {
+              const updRes = await fetch('/api/lesson-plans', {
+                method: 'PUT',
+                headers: {'Content-Type':'application/json'},
+                body: JSON.stringify({ course_id: courseId, date, lesson_content: updated })
+              });
+              if (!updRes.ok) {
+                const err = await updRes.json();
+                throw new Error(err.error||'Update failed');
+              }
+              alert('✅ Lesson plan updated.');
+              promptLessonDate(courseId);
+              dateInput.value = date;
+            } catch (e) {
+              alert(`❌ ${e.message}`);
+            }
+          };
+        });
+
+    } catch (err) {
+      resultsDiv.innerHTML = `<p style="color:var(--danger-color)">${err.message}</p>`;
+    }
+  };
+}
+
+</script>
+</body>
+</html>
+
+</body>
+</html>

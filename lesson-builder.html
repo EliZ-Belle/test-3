@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>מחולל מערכי שיעור עם AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    /* --- CSS Variables --- */
+    :root {
+      --primary-color: #4CAF50; /* Fresh Green */
+      --secondary-color: #607D8B; /* Blue Grey */
+      --accent-color: #FFC107; /* Amber - for highlights */
+      --text-dark: #2C3E50; /* Dark Blue for headings */
+      --text-medium: #546E7A; /* Medium Blue Grey for body text */
+      --text-light: #ECEFF1; /* Light Grey for text on dark backgrounds */
+      --bg-light: #FFFFFF;
+      --bg-dark: #E8F5E9; /* Very light green background */
+      --border-color: #CFD8DC; /* Light border for inputs */
+      --shadow-light: rgba(0, 0, 0, 0.05);
+      --shadow-medium: rgba(0, 0, 0, 0.1);
+      --transition-speed: 0.3s ease-in-out;
+      --border-radius-small: 8px;
+      --border-radius-medium: 12px;
+      --border-radius-large: 20px;
+    }
+
+    /* --- General Body Styles --- */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Heebo', sans-serif;
+      background: linear-gradient(135deg, var(--bg-dark) 0%, #DCE7E9 100%);
+      color: var(--text-medium);
+      line-height: 1.7;
+      padding: 30px 15px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    .container {
+      background-color: var(--bg-light);
+      border-radius: var(--border-radius-large);
+      box-shadow: 0 10px 30px var(--shadow-medium);
+      padding: 40px;
+      max-width: 900px;
+      width: 100%;
+      text-align: center;
+      position: relative;
+      z-index: 1;
+    }
+
+    h1 {
+      font-family: 'Inter', sans-serif;
+      color: var(--primary-color);
+      margin-bottom: 10px;
+      font-size: 2.8em;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      text-shadow: 1px 1px 2px rgba(0,0,0,0.05);
+    }
+
+    p {
+      color: var(--text-medium);
+      margin-bottom: 35px;
+      font-size: 1.15em;
+    }
+
+    /* Form Styling */
+    form {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 25px;
+      margin-bottom: 40px;
+      text-align: right;
+    }
+
+    @media (min-width: 768px) {
+      form {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .full-width {
+        grid-column: span 2;
+      }
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+    }
+
+    label {
+      font-weight: 600;
+      margin-bottom: 10px;
+      color: var(--text-dark);
+      font-size: 1.05em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    label i {
+      color: var(--secondary-color);
+      font-size: 1.1em;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    textarea,
+    select {
+      padding: 14px 18px;
+      border: 1px solid var(--border-color);
+      border-radius: var(--border-radius-small);
+      font-size: 1em;
+      color: var(--text-dark);
+      background-color: var(--bg-light);
+      transition: border-color var(--transition-speed), box-shadow var(--transition-speed);
+      width: 100%;
+    }
+
+    input:focus,
+    textarea:focus,
+    select:focus {
+      outline: none;
+      border-color: var(--primary-color);
+      box-shadow: 0 0 0 4px rgba(76, 175, 80, 0.2);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 100px;
+    }
+
+    button {
+      background: linear-gradient(45deg, var(--primary-color), #66BB6A);
+      color: var(--text-light);
+      padding: 16px 30px;
+      border: none;
+      border-radius: var(--border-radius-medium);
+      cursor: pointer;
+      font-size: 1.3em;
+      font-weight: 700;
+      transition: background-color var(--transition-speed), transform 0.2s ease, box-shadow 0.3s ease;
+      box-shadow: 0 6px 15px rgba(76, 175, 80, 0.3);
+      grid-column: span 1;
+    }
+
+    @media (min-width: 768px) {
+      button {
+        grid-column: span 2;
+      }
+    }
+
+    button:hover {
+      background: linear-gradient(45deg, #66BB6A, var(--primary-color));
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px rgba(76, 175, 80, 0.4);
+    }
+
+    button:active {
+      transform: translateY(0);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    }
+
+    /* Result Area Styling */
+    #result {
+      margin-top: 40px;
+      padding: 30px;
+      background-color: var(--bg-light);
+      border: 1px solid #C8E6C9;
+      border-radius: var(--border-radius-medium);
+      text-align: right;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      min-height: 200px;
+      font-size: 1.1em;
+      line-height: 1.9;
+      color: var(--text-dark);
+      box-shadow: 0 5px 15px var(--shadow-light);
+      display: none;
+      animation: fadeIn 0.6s ease-out forwards;
+    }
+
+    #result.visible {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Loading Indicator */
+    .loading {
+      display: none;
+      margin-top: 30px;
+      text-align: center;
+      font-size: 1.2em;
+      color: var(--primary-color);
+      font-weight: 600;
+    }
+
+    .loading.visible {
+      display: block;
+    }
+
+    .spinner {
+      border: 5px solid rgba(76, 175, 80, 0.2);
+      border-top: 5px solid var(--primary-color);
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      animation: spin 0.8s linear infinite;
+      margin: 15px auto;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    /* Error Message */
+    .error {
+      margin-top: 30px;
+      padding: 20px;
+      background-color: #FFEBEE;
+      border: 1px solid #FFCDD2;
+      border-radius: var(--border-radius-small);
+      color: #D32F2F;
+      text-align: center;
+      font-size: 1.05em;
+      font-weight: 500;
+      display: none;
+      animation: fadeIn 0.5s ease-out;
+    }
+    .error.visible {
+      display: block;
+    }
+
+    /* History Modal Styles */
+    #historyModal {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.5);
+  display: none; align-items: center; justify-content: center; z-index: 1000;
+}
+#historyModal.active { display: flex; }
+.history-wrap { background: #fff; width: min(1000px, 94vw); max-height: 86vh; border-radius: 16px;
+  box-shadow: 0 20px 50px rgba(0,0,0,0.25); overflow: hidden; display: grid; grid-template-columns: 260px 1fr; }
+.history-sidebar { background: #F7FAFC; padding: 18px; border-inline-end: 1px solid #E2E8F0; overflow-y: auto; }
+.history-main { padding: 18px; overflow: auto; }
+.history-header { display:flex; align-items:center; gap: 10px; margin-bottom: 12px; }
+/* Enhanced Tag System Styles */
+.tag-chip { 
+  /* Base styling is now handled by JavaScript for better control */
+  transition: all 0.2s ease;
+  user-select: none;
+}
+
+/* Tag List Container */
+#tagList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 10px;
+  max-height: 200px;
+  overflow-y: auto;
+  background: #fafafa;
+  border-radius: 8px;
+  border: 1px solid #e1e5e9;
+}
+
+#tagList::-webkit-scrollbar {
+  width: 6px;
+}
+
+#tagList::-webkit-scrollbar-track {
+  background: #f1f3f4;
+  border-radius: 3px;
+}
+
+#tagList::-webkit-scrollbar-thumb {
+  background: #c1c8cd;
+  border-radius: 3px;
+}
+
+#tagList::-webkit-scrollbar-thumb:hover {
+  background: #a8b2b9;
+}
+#tagSearch { width:100%; padding:10px 12px; border:1px solid #CBD5E1; border-radius:10px; margin-bottom:12px; }
+.history-grid { display:grid; grid-template-columns: repeat(auto-fill, minmax(260px,1fr)); gap:12px; }
+.history-card { border:1px solid #E2E8F0; border-radius:12px; padding:12px; background:#fff; display:flex; flex-direction:column; gap:8px; transition: transform .15s ease, box-shadow .15s ease; }
+.history-card:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0,0,0,0.08); }
+.history-title { font-weight:700; color:#0F172A; font-size: 0.95rem; }
+.history-meta { color:#64748B; font-size: 0.85rem; }
+.history-actions { display:flex; gap:8px; margin-top:auto; }
+.history-actions .btn { padding:8px 12px; border-radius:10px; font-size:0.85rem; }
+.close-x { position:absolute; top:12px; inset-inline-end:16px; cursor:pointer; font-size:20px; color:#64748B; }
+
+    /* New Modal Styles */
+    .modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 2000;
+    }
+
+    .modal.active {
+      display: flex;
+    }
+
+    .modal-backdrop {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(4px);
+    }
+
+    .modal-content {
+      position: relative;
+      background: white;
+      border-radius: var(--border-radius-large);
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.25);
+      max-width: 90vw;
+      max-height: 90vh;
+      width: 600px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      animation: modalSlideIn 0.3s ease-out;
+    }
+
+    .full-view-content {
+      width: 800px;
+      max-width: 95vw;
+    }
+
+    @keyframes modalSlideIn {
+      from {
+        opacity: 0;
+        transform: scale(0.9) translateY(-20px);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    .modal-header {
+      background: linear-gradient(135deg, var(--primary-color), #66BB6A);
+      color: white;
+      padding: 20px 25px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-radius: var(--border-radius-large) var(--border-radius-large) 0 0;
+    }
+
+    .modal-header h3 {
+      margin: 0;
+      font-size: 1.4em;
+      font-weight: 600;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .close-modal {
+      background: rgba(255, 255, 255, 0.2);
+      border: none;
+      color: white;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: var(--transition-speed);
+    }
+
+    .close-modal:hover {
+      background: rgba(255, 255, 255, 0.3);
+      transform: scale(1.1);
+    }
+
+    .modal-body {
+      padding: 25px;
+      flex: 1;
+      overflow-y: auto;
+      direction: rtl;
+      text-align: right;
+    }
+
+    .template-content, .full-view-content-area {
+      background: #f8f9fa;
+      border: 1px solid #e9ecef;
+      border-radius: var(--border-radius-medium);
+      padding: 20px;
+      margin: 15px 0;
+      white-space: pre-wrap;
+      font-family: 'Heebo', sans-serif;
+      line-height: 1.6;
+      max-height: 400px;
+      overflow-y: auto;
+      direction: rtl;
+      text-align: right;
+    }
+
+    .full-view-content-area {
+      max-height: 60vh;
+      font-size: 1.1em;
+    }
+
+    .template-actions, .edit-actions {
+      display: flex;
+      gap: 15px;
+      justify-content: center;
+      margin-top: 20px;
+    }
+
+    .btn {
+      padding: 12px 24px;
+      border: none;
+      border-radius: var(--border-radius-medium);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition-speed);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary-color), #66BB6A);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #45a049, #5a9f5a);
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(76, 175, 80, 0.3);
+    }
+
+    .btn-secondary {
+      background: #6c757d;
+      color: white;
+    }
+
+    .btn-secondary:hover {
+      background: #5a6268;
+      transform: translateY(-2px);
+    }
+
+    .btn-accent {
+      background: linear-gradient(135deg, var(--accent-color), #FFD54F);
+      color: #333;
+    }
+
+    .btn-accent:hover {
+      background: linear-gradient(135deg, #f5b800, #ffc107);
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(255, 193, 7, 0.3);
+    }
+
+    .btn-danger {
+      background: linear-gradient(135deg, #E53E3E, #FC8181);
+      color: white;
+    }
+
+    .btn-danger:hover {
+      background: linear-gradient(135deg, #C53030, #E53E3E);
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(229, 62, 62, 0.3);
+    }
+
+    .btn-success {
+      background: linear-gradient(135deg, #28a745, #5cb85c);
+      color: white;
+    }
+
+    .btn-success:hover {
+      background: linear-gradient(135deg, #218838, #4cae4c);
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(40, 167, 69, 0.3);
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+      text-align: right;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 600;
+      color: var(--text-dark);
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 12px 15px;
+      border: 2px solid var(--border-color);
+      border-radius: var(--border-radius-medium);
+      font-size: 14px;
+      transition: var(--transition-speed);
+      direction: rtl;
+      text-align: right;
+    }
+
+    .form-input:focus {
+      outline: none;
+      border-color: var(--primary-color);
+      box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.1);
+    }
+
+    /* Responsive design for modals */
+    @media (max-width: 768px) {
+      .modal-content {
+        width: 95vw;
+        max-height: 95vh;
+      }
+      
+      .modal-header {
+        padding: 15px 20px;
+      }
+      
+      .modal-body {
+        padding: 20px;
+      }
+      
+      .template-actions, .edit-actions {
+        flex-direction: column;
+      }
+      
+      .btn {
+        width: 100%;
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h1><i class="fas fa-magic"></i> מחולל מערכי שיעור חכם</h1>
+    <p>מלאו את הפרטים הבאים כדי ליצור מערך שיעור מותאם אישית בעזרת בינה מלאכותית, בלחיצת כפתור!</p>
+
+    <form id="lessonForm">
+      <div class="form-group">
+        <label for="topic"><i class="fas fa-book"></i> נושא השיעור:</label>
+        <input type="text" id="topic" name="topic" required placeholder="לדוגמה: מחזור המים, מלחמת העולם השנייה">
+      </div>
+      <div class="form-group">
+        <label for="grade"><i class="fas fa-graduation-cap"></i> כיתה/רמה:</label>
+        <input type="text" id="grade" name="grade" required placeholder="לדוגמה: כיתה ה', חטיבת ביניים, סטודנטים">
+      </div>
+      <div class="form-group">
+        <label for="duration"><i class="fas fa-hourglass-half"></i> משך השיעור (בדקות):</label>
+        <input type="number" id="duration" name="duration" required min="15" max="180" placeholder="בין 15 ל-180 דקות">
+      </div>
+      <div class="form-group">
+        <label for="subjectArea"><i class="fas fa-flask"></i> תחום לימוד:</label>
+        <input type="text" id="subjectArea" name="subjectArea" placeholder="לדוגמה: מדעים, היסטוריה, מתמטיקה, ספרות">
+      </div>
+      <div class="form-group full-width">
+        <label for="goals"><i class="fas fa-bullseye"></i> מטרות השיעור:</label>
+        <textarea id="goals" name="goals" rows="3" required placeholder="לדוגמה: התלמידים יבינו את שלבי מחזור המים…"></textarea>
+      </div>
+      <div class="form-group full-width">
+        <label for="points"><i class="fas fa-list-ol"></i> נקודות מפתח:</label>
+        <textarea id="points" name="points" rows="3" placeholder="לדוגמה: אידוי, התעבות, משקעים…"></textarea>
+      </div>
+      <div class="form-group full-width">
+        <label for="specialInstructions"><i class="fas fa-lightbulb"></i> הנחיות מיוחדות / דגשים:</label>
+        <textarea id="specialInstructions" name="specialInstructions" rows="2" placeholder="לדוגמה: דגש על למידה חווייתית…"></textarea>
+      </div>
+      <button type="submit"><i class="fas fa-brain"></i> צור מערך שיעור</button>
+    </form>
+
+    <div id="loading" class="loading">
+      <div class="spinner"></div>
+      <p>מערך השיעור נבנה... אנא המתן/י בסבלנות.</p>
+    </div>
+
+    <div id="error" class="error">
+      <p><i class="fas fa-exclamation-triangle"></i> אירעה שגיאה בעת יצירת מערך השיעור. אנא נסה/י שוב מאוחר יותר.</p>
+    </div>
+
+    <div id="result"></div>
+
+    <!-- POST‐ACTIONS: course picker and save button -->
+<div id="postActions" style="display:none; margin-top:20px;">
+  <div class="form-group full-width">
+    <label for="lessonTitle"><i class="fas fa-heading"></i> כותרת מערך השיעור:</label>
+    <input type="text" id="lessonTitle" placeholder="למשל: מערך יצירתיות בעיצוב" />
+  </div>
+  <div class="form-group full-width">
+    <label for="courseSelect"><i class="fas fa-link"></i> בחר קורס לשמירה:</label>
+    <select id="courseSelect"></select>
+  </div>
+  <button id="saveLessonBtn"    type="button"><i class="fas fa-save"></i> שמור מערך שיעור</button>
+  <button id="downloadClientPdfBtn" type="button"><i class="fas fa-download"></i> הורד כ-PDF</button>
+</div>
+
+<div style="margin-bottom:12px; text-align:center;">
+  <button id="openHistoryBtn" type="button" class="btn" style="background:#7C3AED;color:#fff;padding:10px 14px;border:none;border-radius:10px;cursor:pointer;box-shadow:0 6px 14px rgba(124,58,237,0.25);">מערך שיעורים קודמים</button>
+</div>
+
+<div id="historyModal" aria-hidden="true">
+  <div class="history-wrap">
+    <div class="close-x" id="closeHistory">✕</div>
+    <aside class="history-sidebar">
+      <input id="tagSearch" type="text" placeholder="חיפוש תגיות..." />
+      <div id="tagList"></div>
+    </aside>
+    <main class="history-main">
+      <div class="history-header">
+        <h3 style="margin:0;color:#0F172A">מערכי שיעור קודמים</h3>
+        <span id="selectedTagLabel" class="tag-chip" style="cursor:default"></span>
+        <div style="margin-inline-start:auto;display:flex;gap:8px;align-items:center;">
+          <input id="itemSearch" type="text" placeholder="חיפוש לפי קורס/תאריך/תוכן" style="padding:8px 10px;border:1px solid #CBD5E1;border-radius:10px;"/>
+        </div>
+      </div>
+      <div id="historyGrid" class="history-grid"></div>
+    </main>
+  </div>
+</div>
+
+<!-- Use as Template Modal -->
+<div id="templateModal" class="modal" aria-hidden="true">
+  <div class="modal-backdrop"></div>
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3>השתמש כתבנית</h3>
+      <button class="close-modal" onclick="closeTemplateModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <p>מערך השיעור יוצג כאן ותוכל לערוך אותו לפני השימוש כתבנית חדשה.</p>
+      <div id="templateContent" class="template-content"></div>
+      <div class="template-actions">
+        <button id="useAsTemplateBtn" class="btn btn-primary">השתמש כתבנית</button>
+        <button onclick="closeTemplateModal()" class="btn btn-secondary">ביטול</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Full View Modal -->
+<div id="fullViewModal" class="modal" aria-hidden="true">
+  <div class="modal-backdrop"></div>
+  <div class="modal-content full-view-content">
+    <div class="modal-header">
+      <h3>תצוגה מלאה</h3>
+      <div class="modal-actions">
+        <button id="exportPdfBtn" class="btn btn-accent">
+          <i class="fas fa-download"></i> הורד PDF
+        </button>
+        <button id="editLessonBtn" class="btn btn-primary">
+          <i class="fas fa-edit"></i> ערוך
+        </button>
+        <button id="deleteLessonBtn" class="btn btn-danger">
+          <i class="fas fa-trash"></i> מחק
+        </button>
+        <button class="close-modal" onclick="closeFullViewModal()">✕</button>
+      </div>
+    </div>
+    <div class="modal-body">
+      <div id="fullViewContent" class="full-view-content-area"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Lesson Modal -->
+<div id="editLessonModal" class="modal" aria-hidden="true">
+  <div class="modal-backdrop"></div>
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3>ערוך מערך שיעור</h3>
+      <button class="close-modal" onclick="closeEditLessonModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label for="editLessonTitle">כותרת השיעור:</label>
+        <input type="text" id="editLessonTitle" class="form-input" />
+      </div>
+      <div class="form-group">
+        <label for="editLessonContent">תוכן השיעור:</label>
+        <textarea id="editLessonContent" rows="15" class="form-input"></textarea>
+      </div>
+      <div class="edit-actions">
+        <button id="saveEditedLessonBtn" class="btn btn-success">
+          <i class="fas fa-save"></i> שמור שינויים
+        </button>
+        <button onclick="closeEditLessonModal()" class="btn btn-secondary">ביטול</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+  <script src="lesson-builder.js" defer></script>
+
+  <script>
+  async function loadHebrewFont() {
+    // 1) fetch the TTF from our static folder
+    const res = await fetch('/static/fonts/NotoSansHebrew-Regular.ttf');
+    const buf = await res.arrayBuffer();
+
+    // 2) convert to Base64
+    const binary = Array.from(new Uint8Array(buf))
+                        .map(b => String.fromCharCode(b)).join('');
+    const base64 = btoa(binary);
+
+    // 3) register in jsPDF's VFS
+    window.jspdf.jsPDF.API.__addFileToVFS(
+      'NotoSansHebrew-Regular.ttf',
+      base64
+    );
+    window.jspdf.jsPDF.API.__addFont(
+      'NotoSansHebrew-Regular.ttf',
+      'NotoHebrew',
+      'normal'
+    );
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    if (window.jspdf && window.jspdf.jsPDF) {
+      loadHebrewFont().catch(console.error);
+    }
+  });
+</script>
+
+<script>
+  async function loadHebrewFont() {
+    const res = await fetch('/static/fonts/NotoSansHebrew-Regular.ttf');
+    const buf = await res.arrayBuffer();
+    const binary = Array.from(new Uint8Array(buf))
+                        .map(b => String.fromCharCode(b)).join('');
+    const base64 = btoa(binary);
+
+    // <<< Change here >>>
+    window.jspdf.jsPDF.API.addFileToVFS(
+      'NotoSansHebrew-Regular.ttf',
+      base64
+    );
+    window.jspdf.jsPDF.API.addFont(
+      'NotoSansHebrew-Regular.ttf',
+      'NotoHebrew',
+      'normal'
+    );
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    if (window.jspdf && window.jspdf.jsPDF) {
+      loadHebrewFont().catch(console.error);
+    }
+  });
+</script>
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+
+</body>
+</html>

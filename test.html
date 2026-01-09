@@ -1,0 +1,1204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Admin Panel: Users, Schools & Courses</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#57b5a8" /> 
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;700&display=swap" rel="stylesheet">
+  
+  <style>
+    /* --- CSS Variables - MUST be consistent across all pages --- */
+    :root {
+      --primary-color: #57b5a8;     /* Teal - your main brand color */
+      --secondary-color: #bbc4c2;   /* Light gray - for secondary elements/backgrounds */
+      --accent-color: #c476ff;      /* Purple for specific emphasis/links */
+      --danger-color: #F47174;      /* Softer coral-red for delete/danger actions */
+      --success-color: #57b5a8;     /* Teal - same as primary for success, as per your request */
+      --survey-color: #6f3eac;      /* Darker purple for survey elements */
+
+      --text-dark: #333;             /* Dark text for most content */
+      --text-light: #ffffff;         /* Light text on dark backgrounds */
+      --text-muted: #666;            /* Muted text for smaller descriptions */
+      --background-light: #ffffff;   /* White background for cards/sections */
+      --background-dark: #f4f6f8;    /* Light gray for general page background */
+
+      --border-color-light: #ddd;    /* Light border for inputs */
+      --border-color-general: #eee;
+      --shadow-small: rgba(0,0,0,0.05);
+      --shadow-medium: rgba(0,0,0,0.08);
+      --shadow-large: rgba(0,0,0,0.15);
+      --shadow-heavy: rgba(0,0,0,0.2);
+
+      --border-radius-small: 5px;
+      --border-radius-medium: 8px;
+      --border-radius-large: 16px;
+      --border-radius-pill: 25px;
+
+      --transition-speed: 0.3s ease;
+      --font-family-primary: 'Roboto', sans-serif;
+    }
+
+    /* --- General Basic Rules --- */
+    * { box-sizing: border-box; }
+    
+    body {
+      margin: 0;
+      font-family: var(--font-family-primary); 
+      background: var(--background-dark); 
+      color: var(--text-dark); 
+      min-height: 100vh;
+    }
+
+    /* --- Header Bar (consistent with other pages) --- */
+    .header-bar {
+      background: var(--primary-color);
+      padding: 1rem 2rem; 
+      position: sticky;
+      top: 0;
+      width: 100%;
+      box-shadow: 0 2px 6px var(--shadow-small);
+      z-index: 100;
+    }
+
+    .user-area {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      color: var(--text-light);
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    .header-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .user-area #userText a {
+      color: var(--text-light); 
+      text-decoration: underline;
+    }
+
+    /* --- Buttons (Base and specific styles) --- */
+    .btn {
+      cursor: pointer;
+      border: none;
+      border-radius: var(--border-radius-pill); 
+      padding: 0.6rem 1.2rem; 
+      font-weight: 600;
+      font-size: 0.85rem;
+      transition: background-color var(--transition-speed), transform 0.2s ease;
+      user-select: none;
+      white-space: nowrap;
+      display: inline-block;
+      text-decoration: none;
+    }
+
+    .primary-btn { 
+      background: var(--primary-color);
+      color: var(--text-light);
+    }
+    .primary-btn:hover {
+      background: #4a9e91; 
+      transform: translateY(-2px);
+    }
+
+    .danger-btn { 
+      background: var(--danger-color); 
+      color: var(--text-light);
+    }
+    .danger-btn:hover {
+      background: #dc5659; 
+      transform: translateY(-2px);
+    }
+
+    .secondary-btn { 
+      background: var(--secondary-color); 
+      color: var(--text-dark);
+    }
+    .secondary-btn:hover {
+      background: #a9b2b0; 
+      transform: translateY(-2px);
+    }
+
+    .accent-btn {
+      background: var(--accent-color);
+      color: var(--text-light);
+    }
+    .accent-btn:hover {
+      background: #9f5ae8; /* Darker purple */
+      transform: translateY(-2px);
+    }
+
+    .success-btn {
+      background: var(--success-color); /* This is primary-color now */
+      color: var(--text-light);
+    }
+    .success-btn:hover {
+      background: #4a9e91; /* Darker primary */
+      transform: translateY(-2px);
+    }
+
+    /* --- Main content container --- */
+    .container {
+      max-width: 1200px;
+      margin: 2.5rem auto 4rem;
+      padding: 0 1.5rem;
+    }
+
+    /* --- Action Bar --- */
+    .action-bar {
+      display: flex;
+      justify-content: center;
+      gap: 1.5rem; /* Increased gap */
+      margin-bottom: 2.5rem;
+      flex-wrap: wrap; /* Allow wrapping */
+    }
+    .action-bar .btn { /* Apply general btn style and override for size */
+      padding: 0.9rem 1.8rem;
+      font-size: 0.95rem;
+      border-radius: var(--border-radius-medium);
+    }
+
+    /* --- Refresh Button --- */
+    .refresh-bar {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 1rem;
+    }
+
+    /* --- Table Container --- */
+    .table-container {
+      background: var(--background-light);
+      border-radius: var(--border-radius-large);
+      box-shadow: 0 8px 22px var(--shadow-small);
+      padding: 2rem;
+      margin-bottom: 2.5rem; /* Space between tables */
+    }
+    .table-container h2 {
+      font-size: 2rem;
+      color: var(--primary-color);
+      margin-bottom: 1.5rem;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    /* --- Scrollable Table Wrapper --- */
+    .scrollable-table-wrapper {
+      max-height: 500px; /* Set maximum height for scrolling */
+      overflow-y: auto; /* Enable vertical scrolling */
+      border: 1px solid var(--border-color-light);
+      border-radius: var(--border-radius-medium);
+      margin-top: 1rem;
+    }
+
+    /* Custom scrollbar styling */
+    .scrollable-table-wrapper::-webkit-scrollbar {
+      width: 8px;
+    }
+    .scrollable-table-wrapper::-webkit-scrollbar-track {
+      background: var(--background-dark);
+      border-radius: var(--border-radius-small);
+    }
+    .scrollable-table-wrapper::-webkit-scrollbar-thumb {
+      background: var(--primary-color);
+      border-radius: var(--border-radius-small);
+    }
+    .scrollable-table-wrapper::-webkit-scrollbar-thumb:hover {
+      background: #4a9e91; /* Darker primary on hover */
+    }
+
+    /* --- Search Bar Styles --- */
+    .search-container {
+      margin-bottom: 1rem;
+      position: relative;
+    }
+    .search-input {
+      width: 100%;
+      padding: 12px 45px 12px 15px;
+      border: 2px solid var(--border-color-light);
+      border-radius: var(--border-radius-medium);
+      font-size: 1rem;
+      transition: var(--transition-speed);
+      background: var(--background-light);
+    }
+    .search-input:focus {
+      outline: none;
+      border-color: var(--primary-color);
+      box-shadow: 0 0 0 3px rgba(87, 181, 168, 0.1);
+    }
+    .search-icon {
+      position: absolute;
+      right: 15px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      font-size: 1.1rem;
+      pointer-events: none;
+    }
+    .search-clear {
+      position: absolute;
+      right: 40px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 1.2rem;
+      padding: 2px;
+      border-radius: 50%;
+      opacity: 0;
+      transition: var(--transition-speed);
+    }
+    .search-clear.visible {
+      opacity: 1;
+    }
+    .search-clear:hover {
+      background: var(--background-dark);
+      color: var(--danger-color);
+    }
+
+    /* --- Table Styles --- */
+    table {
+      width: 100%;
+      border-collapse: separate; /* Use separate to allow border-radius on cells */
+      border-spacing: 0; /* Remove default spacing */
+      border-radius: var(--border-radius-medium); /* Rounded corners for table */
+      overflow: hidden; /* Hide overflowing content for rounded corners */
+    }
+
+    th, td {
+      padding: 14px 18px;
+      text-align: left;
+      font-size: 0.95rem;
+    }
+
+    th {
+      background: var(--primary-color); /* Primary color for table header */
+      color: var(--text-light);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    tr:nth-child(even) { /* Zebra striping */
+      background: var(--background-dark); 
+    }
+    tr:hover {
+      background: #eaf2f5; /* Light hover for rows */
+    }
+
+    td {
+      border-bottom: 1px solid var(--border-color-general);
+    }
+    tr:last-child td {
+      border-bottom: none; /* Remove bottom border for last row cells */
+    }
+
+    /* Action buttons in tables */
+    .action-buttons-cell {
+        white-space: nowrap; /* Prevent buttons from wrapping */
+    }
+    .table-action-btn {
+        padding: 7px 12px;
+        font-size: 0.8rem;
+        border-radius: var(--border-radius-small);
+        margin-left: 8px; /* Space between buttons */
+    }
+    .table-action-btn.delete { background: var(--danger-color); color: var(--text-light); }
+    .table-action-btn.update { background: var(--accent-color); color: var(--text-light); }
+    .table-action-btn:hover { transform: translateY(-1px); }
+
+    select.role-select {
+        padding: 7px 10px;
+        border-radius: var(--border-radius-small);
+        border: 1px solid var(--border-color-light);
+        font-size: 0.85rem;
+        background-color: var(--background-light);
+        color: var(--text-dark);
+        margin-right: 5px;
+    }
+
+    /* --- Modal Styles --- */
+    .modal {
+      position: fixed;
+      display: flex; /* Always display flex but control visibility with opacity/pointer-events */
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.6); /* Darker overlay */
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+    .modal.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-content {
+      background: var(--background-light);
+      padding: 2.5rem;
+      border-radius: var(--border-radius-large);
+      width: 90%;
+      max-width: 450px; /* Slightly larger modal */
+      box-shadow: 0 15px 30px var(--shadow-medium);
+      text-align: center;
+      transform: translateY(-20px); /* Initial slight lift */
+      transition: transform 0.3s ease;
+    }
+    .modal.active .modal-content {
+        transform: translateY(0);
+    }
+
+    .modal-content h3 {
+      font-size: 1.8rem;
+      color: var(--primary-color);
+      margin-bottom: 1.5rem;
+      font-weight: 700;
+    }
+
+    .modal-content input[type="text"],
+    .modal-content input[type="password"],
+    .modal-content input[type="email"],
+    .modal-content select { /* Added select for school dropdown */
+      width: calc(100% - 20px); /* Account for padding */
+      padding: 12px;
+      margin: 0.75rem 0;
+      border: 1px solid var(--border-color-light);
+      border-radius: var(--border-radius-medium);
+      font-size: 0.95rem;
+      font-family: var(--font-family-primary);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .modal-content input:focus,
+    .modal-content select:focus {
+      outline: none;
+      border-color: var(--primary-color);
+      box-shadow: 0 0 0 3px rgba(87, 181, 168, 0.2);
+    }
+
+    .modal-content .modal-buttons {
+        display: flex;
+        justify-content: center;
+        gap: 15px;
+        margin-top: 2rem;
+    }
+
+    .modal-content .modal-btn {
+        padding: 0.8rem 1.8rem;
+        font-size: 0.95rem;
+        border-radius: var(--border-radius-medium);
+    }
+    .modal-content .modal-btn.cancel {
+        background: var(--secondary-color);
+        color: var(--text-dark);
+    }
+    .modal-content .modal-btn.submit {
+        background: var(--primary-color);
+        color: var(--text-light);
+    }
+    .modal-content .modal-btn:hover {
+        transform: translateY(-2px);
+    }
+
+    /* Loading states */
+    .loading {
+      text-align: center;
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    .error {
+      text-align: center;
+      color: var(--danger-color);
+      font-weight: 600;
+    }
+
+    /* --- Responsive adjustments --- */
+    @media (max-width: 768px) {
+      .header-bar { padding: 1rem; }
+      .user-area { 
+        flex-direction: column; 
+        gap: 8px;
+      }
+      .header-right {
+        order: -1;
+      }
+      .action-bar { flex-direction: column; align-items: center; }
+      .action-bar .btn { width: 90%; max-width: 300px; }
+      .table-container { padding: 1rem; }
+      table, thead, tbody, th, td, tr { display: block; } /* Make tables responsive */
+      thead tr { position: absolute; top: -9999px; left: -9999px; } /* Hide table header */
+      tr { border: 1px solid var(--border-color-light); margin-bottom: 15px; border-radius: var(--border-radius-medium); overflow: hidden; }
+      td { border: none; position: relative; padding-left: 50%; text-align: right; }
+      td:before {
+        position: absolute;
+        top: 0;
+        left: 6px;
+        width: 45%;
+        padding-right: 10px;
+        white-space: nowrap;
+        content: attr(data-label); /* Use data-label for content */
+        font-weight: 600;
+        text-align: left;
+        color: var(--text-muted);
+      }
+      
+      .table-action-btn { margin-left: 0; margin-top: 5px; width: 100%; }
+      select.role-select { width: calc(100% - 110px); margin-bottom: 10px;} /* Adjust for full width */
+    }
+  </style>
+</head>
+<body>
+
+  <header class="header-bar">
+    <div class="user-area">
+      <div class="header-title">🛠️ Admin Test Panel</div>
+      <div class="header-right">
+        <span id="userText">Loading...</span>
+        <button class="btn danger-btn" onclick="signOut()">Sign Out</button>
+        <button class="btn secondary-btn" onclick="window.location.href='home.html'">Home</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="action-bar">
+      <button class="btn primary-btn" onclick="openTeacherModal()">👩‍🏫 Add Teacher</button>
+      <button class="btn primary-btn" onclick="openManagerModal()">👔 Add Manager</button>
+      <button class="btn success-btn" onclick="openSchoolModal()">🏫 Add School</button>
+    </div>
+
+    <div class="refresh-bar">
+      <button class="btn secondary-btn" onclick="loadAllData()">🔄 Refresh All Data</button>
+    </div>
+
+    <div class="table-container">
+      <h2>👤 User Management</h2>
+      <div class="search-container">
+        <input 
+          type="text" 
+          id="userSearch" 
+          class="search-input" 
+          placeholder="Search users by name, email, role, or school..."
+          oninput="filterUsers()"
+        >
+        <button class="search-clear" id="searchClear" onclick="clearSearch()" title="Clear search">✕</button>
+        <span class="search-icon">🔍</span>
+      </div>
+      <div class="scrollable-table-wrapper">
+        <table>
+          <thead>
+            <tr><th>ID</th><th>Name</th><th>Role</th><th>Email</th><th>School</th><th>Actions</th></tr>
+          </thead>
+          <tbody id="userTable">
+            <tr><td colspan="6" class="loading">Loading users...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="table-container">
+      <h2>🏫 School Management</h2>
+      <div class="search-container">
+        <input 
+          type="text" 
+          id="schoolSearch" 
+          class="search-input" 
+          placeholder="Search schools by name, location, or representative..."
+          oninput="filterSchools()"
+        >
+        <button class="search-clear" id="schoolSearchClear" onclick="clearSchoolSearch()" title="Clear search">✕</button>
+        <span class="search-icon">🔍</span>
+      </div>
+      <div class="scrollable-table-wrapper">
+        <table>
+          <thead>
+            <tr><th>ID</th><th>School Name</th><th>Location</th><th>Representative</th><th>Courses</th></tr>
+          </thead>
+          <tbody id="schoolTable">
+            <tr><td colspan="5" class="loading">Loading schools...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="table-container">
+      <h2>📚 Course Overview</h2>
+      <div class="search-container">
+        <input 
+          type="text" 
+          id="courseSearch" 
+          class="search-input" 
+          placeholder="Search courses by name, teacher, or school..."
+          oninput="filterCourses()"
+        >
+        <button class="search-clear" id="courseSearchClear" onclick="clearCourseSearch()" title="Clear search">✕</button>
+        <span class="search-icon">🔍</span>
+      </div>
+      <div class="scrollable-table-wrapper">
+        <table>
+          <thead>
+            <tr><th>ID</th><th>Course Name</th><th>Teacher</th><th>Total Hours</th><th>School</th></tr>
+          </thead>
+          <tbody id="courseTable">
+            <tr><td colspan="5" class="loading">Loading courses...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <div class="modal" id="modal">
+    <div class="modal-content" id="modalContent"></div>
+  </div>
+
+  <script>
+    let currentUserRole = "";
+    let schoolsList = [];
+
+    // Initialize page
+    document.addEventListener('DOMContentLoaded', function() {
+      checkUser();
+      loadAllData();
+    });
+
+    function checkUser() {
+      fetch('/api/current-user')
+        .then(res => res.ok ? res.json() : Promise.reject())
+        .then(user => {
+          const userText = document.getElementById('userText');
+          userText.innerHTML = `${user.name} (<a href="#" id="roleLink" style="color:var(--text-light); text-decoration:underline;">${user.role}</a>)`;
+
+          document.getElementById('roleLink').onclick = () => {
+            if (user.role === 'manager') {
+              window.location.href = 'manager.html';
+            } else if (user.role === 'teacher') {
+              window.location.href = 'teacher.html';
+            } else if (user.role === 'student') {
+              window.location.href = 'student.html';
+            }
+          };
+
+          currentUserRole = user.role;
+        })
+        .catch(() => {
+          document.getElementById('userText').textContent = 'Guest';
+        });
+    }
+
+    function loadAllData() {
+      loadUsers();
+      loadSchools();
+      loadCourses();
+    }
+
+    function loadUsers() {
+      const tbody = document.getElementById('userTable');
+      tbody.innerHTML = '<tr><td colspan="6" class="loading">Loading users...</td></tr>';
+      
+      fetch('/api/users')
+        .then(res => res.json())
+        .then(data => {
+          tbody.innerHTML = ''; // Clear existing rows
+          if (!data.length) {
+            tbody.innerHTML = '<tr><td colspan="6" class="error">No users found.</td></tr>';
+            return;
+          }
+          
+          data.forEach(user => {
+            const row = document.createElement('tr');
+            let actionCell = '<td></td>';
+            
+            if (currentUserRole === 'manager') {
+              actionCell = `
+                <td class="action-buttons-cell" data-label="Actions:">
+                  <select id="role-${user.id}" class="role-select">
+                    <option value="student" ${user.role === 'student' ? 'selected' : ''}>Student</option>
+                    <option value="teacher" ${user.role === 'teacher' ? 'selected' : ''}>Teacher</option>
+                    <option value="manager" ${user.role === 'manager' ? 'selected' : ''}>Manager</option>
+                    <option value="school_representative" ${user.role === 'school_representative' ? 'selected' : ''}>School Representative</option>
+                  </select>
+                  <button class="btn accent-btn table-action-btn update" onclick="updateUserRole(${user.id})">Update Role</button>
+                  <button class="btn danger-btn table-action-btn delete" onclick="deleteUser(${user.id}, '${user.name.replace(/'/g, "\\'")}')">Delete</button>
+                </td>
+              `;
+            }
+
+            row.innerHTML = `
+              <td data-label="ID:">${user.id}</td>
+              <td data-label="Name:">${user.name}</td>
+              <td data-label="Role:">${user.role}</td>
+              <td data-label="Email:">${user.email}</td>
+              <td data-label="School:">${user.school_name || 'N/A'}</td>
+              ${actionCell}
+            `;
+            tbody.appendChild(row);
+          });
+        })
+        .catch(err => {
+          console.error('Error fetching users:', err);
+          tbody.innerHTML = '<tr><td colspan="6" class="error">Failed to load users.</td></tr>';
+        });
+    }
+
+    // Search functionality for users
+    function filterUsers() {
+      const searchInput = document.getElementById('userSearch');
+      const searchTerm = searchInput.value.toLowerCase().trim();
+      const clearButton = document.getElementById('searchClear');
+      const userTable = document.getElementById('userTable');
+      const rows = userTable.getElementsByTagName('tr');
+
+      // Show/hide clear button
+      if (searchTerm.length > 0) {
+        clearButton.classList.add('visible');
+      } else {
+        clearButton.classList.remove('visible');
+      }
+
+      // Filter table rows
+      let visibleRows = 0;
+      for (let i = 0; i < rows.length; i++) {
+        const row = rows[i];
+        const cells = row.getElementsByTagName('td');
+        
+        // Skip if it's a loading/error row
+        if (cells.length === 1 || row.classList.contains('loading') || row.classList.contains('error')) {
+          continue;
+        }
+
+        let rowText = '';
+        // Combine text from ID, Name, Role, Email, School columns (skip Actions column)
+        for (let j = 0; j < Math.min(cells.length - 1, 5); j++) {
+          rowText += cells[j].textContent.toLowerCase() + ' ';
+        }
+
+        if (searchTerm === '' || rowText.includes(searchTerm)) {
+          row.style.display = '';
+          visibleRows++;
+        } else {
+          row.style.display = 'none';
+        }
+      }
+
+      // Show "No results" message if no rows are visible
+      const noResultsRow = userTable.querySelector('.no-results');
+      if (visibleRows === 0 && searchTerm !== '') {
+        if (!noResultsRow) {
+          const noResults = document.createElement('tr');
+          noResults.className = 'no-results';
+          noResults.innerHTML = '<td colspan="6" class="error">No users found matching your search.</td>';
+          userTable.appendChild(noResults);
+        }
+      } else if (noResultsRow) {
+        noResultsRow.remove();
+      }
+    }
+
+    function clearSearch() {
+      const searchInput = document.getElementById('userSearch');
+      const clearButton = document.getElementById('searchClear');
+      
+      searchInput.value = '';
+      clearButton.classList.remove('visible');
+      filterUsers(); // Trigger filter to show all users
+      searchInput.focus(); // Keep focus on search input
+    }
+
+    function loadSchools() {
+      const tbody = document.getElementById('schoolTable');
+      tbody.innerHTML = '<tr><td colspan="5" class="loading">Loading schools...</td></tr>';
+      
+      fetch('/api/schools')
+        .then(res => res.json())
+        .then(data => {
+          schoolsList = data; // Store for later use in modals
+          tbody.innerHTML = ''; // Clear existing rows
+          
+          if (!data.length) {
+            tbody.innerHTML = '<tr><td colspan="5" class="error">No schools found.</td></tr>';
+            return;
+          }
+          
+          data.forEach(school => {
+            const row = document.createElement('tr');
+            row.innerHTML = `
+              <td data-label="ID:">${school.id}</td>
+              <td data-label="School Name:">${school.name}</td>
+              <td data-label="Location:">${school.location}</td>
+              <td data-label="Representative:">${school.representative_name || 'N/A'}</td>
+              <td data-label="Courses:">${school.course_count || 0}</td>
+            `;
+            tbody.appendChild(row);
+          });
+        })
+        .catch(err => {
+          console.error('Error fetching schools:', err);
+          tbody.innerHTML = '<tr><td colspan="5" class="error">Failed to load schools.</td></tr>';
+        });
+    }
+
+    function loadCourses() {
+      const tbody = document.getElementById('courseTable');
+      tbody.innerHTML = '<tr><td colspan="5" class="loading">Loading courses...</td></tr>';
+      
+      fetch('/api/courses')
+        .then(res => res.json())
+        .then(data => {
+          tbody.innerHTML = ''; // Clear existing rows
+          
+          if (!data.length) {
+            tbody.innerHTML = '<tr><td colspan="5" class="error">No courses found.</td></tr>';
+            return;
+          }
+          
+          data.forEach(course => {
+            const row = document.createElement('tr');
+            row.innerHTML = `
+              <td data-label="ID:">${course.id}</td>
+              <td data-label="Course Name:">${course.course_name}</td>
+              <td data-label="Teacher:">${course.teacher || 'N/A'}</td>
+              <td data-label="Total Hours:">${course.total_hours || 0}</td>
+              <td data-label="School:">${course.school_name || 'N/A'}</td>
+            `;
+            tbody.appendChild(row);
+          });
+        })
+        .catch(err => {
+          console.error('Error fetching courses:', err);
+          tbody.innerHTML = '<tr><td colspan="5" class="error">Failed to load courses.</td></tr>';
+        });
+    }
+
+    // Search functionality for schools
+    function filterSchools() {
+      const searchInput = document.getElementById('schoolSearch');
+      const searchTerm = searchInput.value.toLowerCase().trim();
+      const clearButton = document.getElementById('schoolSearchClear');
+      const schoolTable = document.getElementById('schoolTable');
+      const rows = schoolTable.getElementsByTagName('tr');
+
+      // Show/hide clear button
+      if (searchTerm.length > 0) {
+        clearButton.classList.add('visible');
+      } else {
+        clearButton.classList.remove('visible');
+      }
+
+      // Filter table rows
+      let visibleRows = 0;
+      for (let i = 0; i < rows.length; i++) {
+        const row = rows[i];
+        const cells = row.getElementsByTagName('td');
+        
+        // Skip if it's a loading/error row
+        if (cells.length === 1 || row.classList.contains('loading') || row.classList.contains('error')) {
+          continue;
+        }
+
+        let rowText = '';
+        // Combine text from ID, School Name, Location, Representative columns (skip Courses count)
+        for (let j = 0; j < Math.min(cells.length - 1, 4); j++) {
+          rowText += cells[j].textContent.toLowerCase() + ' ';
+        }
+
+        if (searchTerm === '' || rowText.includes(searchTerm)) {
+          row.style.display = '';
+          visibleRows++;
+        } else {
+          row.style.display = 'none';
+        }
+      }
+
+      // Show "No results" message if no rows are visible
+      const noResultsRow = schoolTable.querySelector('.no-results');
+      if (visibleRows === 0 && searchTerm !== '') {
+        if (!noResultsRow) {
+          const noResults = document.createElement('tr');
+          noResults.className = 'no-results';
+          noResults.innerHTML = '<td colspan="5" class="error">No schools found matching your search.</td>';
+          schoolTable.appendChild(noResults);
+        }
+      } else if (noResultsRow) {
+        noResultsRow.remove();
+      }
+    }
+
+    function clearSchoolSearch() {
+      const searchInput = document.getElementById('schoolSearch');
+      const clearButton = document.getElementById('schoolSearchClear');
+      
+      searchInput.value = '';
+      clearButton.classList.remove('visible');
+      filterSchools(); // Trigger filter to show all schools
+      searchInput.focus(); // Keep focus on search input
+    }
+
+    // Search functionality for courses
+    function filterCourses() {
+      const searchInput = document.getElementById('courseSearch');
+      const searchTerm = searchInput.value.toLowerCase().trim();
+      const clearButton = document.getElementById('courseSearchClear');
+      const courseTable = document.getElementById('courseTable');
+      const rows = courseTable.getElementsByTagName('tr');
+
+      // Show/hide clear button
+      if (searchTerm.length > 0) {
+        clearButton.classList.add('visible');
+      } else {
+        clearButton.classList.remove('visible');
+      }
+
+      // Filter table rows
+      let visibleRows = 0;
+      for (let i = 0; i < rows.length; i++) {
+        const row = rows[i];
+        const cells = row.getElementsByTagName('td');
+        
+        // Skip if it's a loading/error row
+        if (cells.length === 1 || row.classList.contains('loading') || row.classList.contains('error')) {
+          continue;
+        }
+
+        let rowText = '';
+        // Combine text from ID, Course Name, Teacher, Total Hours, School columns
+        for (let j = 0; j < cells.length; j++) {
+          rowText += cells[j].textContent.toLowerCase() + ' ';
+        }
+
+        if (searchTerm === '' || rowText.includes(searchTerm)) {
+          row.style.display = '';
+          visibleRows++;
+        } else {
+          row.style.display = 'none';
+        }
+      }
+
+      // Show "No results" message if no rows are visible
+      const noResultsRow = courseTable.querySelector('.no-results');
+      if (visibleRows === 0 && searchTerm !== '') {
+        if (!noResultsRow) {
+          const noResults = document.createElement('tr');
+          noResults.className = 'no-results';
+          noResults.innerHTML = '<td colspan="5" class="error">No courses found matching your search.</td>';
+          courseTable.appendChild(noResults);
+        }
+      } else if (noResultsRow) {
+        noResultsRow.remove();
+      }
+    }
+
+    function clearCourseSearch() {
+      const searchInput = document.getElementById('courseSearch');
+      const clearButton = document.getElementById('courseSearchClear');
+      
+      searchInput.value = '';
+      clearButton.classList.remove('visible');
+      filterCourses(); // Trigger filter to show all courses
+      searchInput.focus(); // Keep focus on search input
+    }
+
+    function updateUserRole(userId) {
+      const selectedRole = document.getElementById(`role-${userId}`).value;
+      
+      // Get current user role from the table
+      const userRow = document.querySelector(`#role-${userId}`).closest('tr');
+      const currentRoleCell = userRow.querySelector('td[data-label="Role:"]');
+      const currentRole = currentRoleCell.textContent.trim();
+      
+      // If changing FROM manager role TO another role, show confirmation
+      if (currentRole === 'manager' && selectedRole !== 'manager') {
+        const confirmChange = confirm(
+          `⚠️ WARNING: You are about to remove manager privileges.\n\n` +
+          `User will lose all administrative access.\n` +
+          `Current role: Manager\n` +
+          `New role: ${selectedRole.charAt(0).toUpperCase() + selectedRole.slice(1).replace('_', ' ')}\n\n` +
+          `The system will verify that other managers exist before proceeding.\n` +
+          `The user will be notified by email about this role change.\n\n` +
+          `Are you sure you want to continue?`
+        );
+        
+        if (!confirmChange) {
+          // Reset the dropdown to the original value
+          document.getElementById(`role-${userId}`).value = currentRole;
+          return;
+        }
+      }
+      
+      fetch(`/api/users/${userId}/role`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ role: selectedRole })
+      })
+      .then(res => {
+        if (res.ok) {
+          if (selectedRole === 'teacher') {
+            alert('User promoted to teacher! You can now assign them to courses as a teacher.');
+          } else if (selectedRole === 'manager') {
+            alert('User promoted to manager! They now have full administrative access.');
+          } else if (selectedRole === 'school_representative') {
+            alert('User assigned as school representative! They can now manage school-specific functions.');
+          } else {
+            alert('User role updated successfully!');
+          }
+          loadUsers(); // Reload users table
+        } else {
+          res.text().then(msg => {
+            alert('Failed to update role: ' + msg);
+            // Reset the dropdown to the original value if there was an error
+            document.getElementById(`role-${userId}`).value = currentRole;
+            loadUsers(); // Reload to ensure UI is in sync
+          });
+        }
+      })
+      .catch(err => {
+        console.error('Update error:', err);
+        alert('Failed to update role: ' + err.message);
+        // Reset the dropdown to the original value if there was an error
+        document.getElementById(`role-${userId}`).value = currentRole;
+        loadUsers(); // Reload to ensure UI is in sync
+      });
+    }
+
+    function deleteUser(id, name) {
+      if (confirm(`Are you sure you want to delete user "${name}"? This action cannot be undone.`)) {
+        fetch(`/api/users/${id}`, { method: 'DELETE' })
+          .then(res => {
+            if (res.ok) {
+              alert(`User "${name}" deleted successfully.`);
+              loadUsers(); // Reload users table after deletion
+            } else {
+              res.text().then(msg => alert('Failed to delete user: ' + msg));
+            }
+          })
+          .catch(err => {
+            console.error('Delete failed:', err);
+            alert('Error deleting user: ' + err.message);
+          });
+      }
+    }
+
+    function signOut() {
+      fetch('/api/logout', { method: 'POST' })
+        .then(res => {
+          if (res.ok) {
+            window.location.href = 'index.html';
+          } else {
+            alert('Sign out failed');
+          }
+        })
+        .catch(err => {
+          console.error('Error signing out:', err);
+          alert('Error signing out');
+        });
+    }
+
+    function openModal(title, contentHtml, submitFunction) {
+        const modal = document.getElementById("modal");
+        const modalContent = document.getElementById("modalContent");
+        
+        modalContent.innerHTML = `
+            <h3>${title}</h3>
+            ${contentHtml}
+            <div class="modal-buttons">
+                <button class="btn primary-btn modal-btn submit" onclick="${submitFunction}()">Submit</button>
+                <button class="btn secondary-btn modal-btn cancel" onclick="closeModal()">Cancel</button>
+            </div>
+        `;
+        modal.classList.add('active'); // Add active class to show modal
+    }
+
+    function generateSchoolOptions() {
+      let options = '<option value="">Select School (Optional)</option>';
+      schoolsList.forEach(school => {
+        options += `<option value="${school.id}">${school.name} - ${school.location}</option>`;
+      });
+      return options;
+    }
+
+    function openStudentModal() {
+        openModal(
+            "Add Student",
+            `
+            <input type="text" placeholder="Full Name" id="studentName">
+            <select id="studentSchool">${generateSchoolOptions()}</select>
+            `,
+            "submitStudent"
+        );
+    }
+
+    function openTeacherModal() {
+        openModal(
+            "Add Teacher",
+            `
+            <input type="text" placeholder="Full Name" id="teacherName">
+            <input type="email" placeholder="Email Address" id="teacherEmail">
+            <input type="password" placeholder="Password" id="teacherPassword">
+            `,
+            "submitTeacher"
+        );
+    }
+
+    function openManagerModal() {
+        openModal(
+            "Add Manager",
+            `
+            <input type="text" placeholder="Full Name" id="managerName">
+            <input type="email" placeholder="Email Address" id="managerEmail">
+            <input type="password" placeholder="Password" id="managerPassword">
+            `,
+            "submitManager"
+        );
+    }
+
+    function openSchoolModal() {
+        openModal(
+            "Add School",
+            `
+            <input type="text" placeholder="School Name" id="schoolName">
+            <input type="text" placeholder="Location/Address" id="schoolLocation">
+            `,
+            "submitSchool"
+        );
+    }
+
+    function closeModal() {
+      document.getElementById("modal").classList.remove('active'); // Remove active class to hide modal
+    }
+
+    function submitStudent() {
+      const name = document.getElementById('studentName').value.trim();
+      const schoolId = document.getElementById('studentSchool').value;
+
+      if (!name) {
+        alert("Student name is required.");
+        return;
+      }
+
+      const data = { name, role: 'student' };
+      if (schoolId) data.school_id = parseInt(schoolId);
+
+      fetch('/api/signup', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(data)
+      }).then(res => {
+        if (res.ok) {
+          alert("Student added successfully!");
+          closeModal();
+          loadUsers(); // Reload users table
+        } else res.text().then(msg => alert("Failed to add student: " + msg));
+      }).catch(err => {
+        console.error("Error adding student:", err);
+        alert("Error adding student: " + err.message);
+      });
+    }
+
+    function submitTeacher() {
+      const name = document.getElementById('teacherName').value.trim();
+      const email = document.getElementById('teacherEmail').value.trim();
+      const password = document.getElementById('teacherPassword').value.trim();
+
+      if (!name || !email || !password) {
+        alert("Name, email, and password are required for a teacher.");
+        return;
+      }
+
+      const data = { name, email, password, role: 'teacher' };
+
+      fetch('/api/signup', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      }).then(res => {
+        if (res.ok) {
+          alert("Teacher added successfully!");
+          closeModal();
+          loadUsers(); // Reload users table
+        } else {
+          res.text().then(msg => alert("Failed to add teacher: " + msg));
+        }
+      }).catch(err => {
+        console.error("Error adding teacher:", err);
+        alert("Error adding teacher: " + err.message);
+      });
+    }
+
+    function submitManager() {
+      const name = document.getElementById('managerName').value.trim();
+      const email = document.getElementById('managerEmail').value.trim();
+      const password = document.getElementById('managerPassword').value.trim();
+
+      if (!name || !email || !password) {
+        alert("Name, email, and password are required for a manager.");
+        return;
+      }
+
+      fetch('/api/signup', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ 
+          name, 
+          email, 
+          password, 
+          role: 'manager'
+        })
+      }).then(res => {
+        if (res.ok) {
+          alert("Manager added successfully!");
+          closeModal();
+          loadUsers(); // Reload users table
+        } else {
+          res.text().then(msg => alert("Failed to add manager: " + msg));
+        }
+      }).catch(err => {
+        console.error("Error adding manager:", err);
+        alert("Error adding manager: " + err.message);
+      });
+    }
+
+    function submitSchool() {
+      const name = document.getElementById('schoolName').value.trim();
+      const location = document.getElementById('schoolLocation').value.trim();
+
+      if (!name || !location) {
+        alert("School name and location are required.");
+        return;
+      }
+
+      fetch('/api/schools', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ name, location })
+      }).then(res => {
+        if (res.ok) {
+          alert("School added successfully!");
+          closeModal();
+          loadSchools(); // Reload schools table
+        } else res.text().then(msg => alert("Failed to add school: " + msg));
+      }).catch(err => {
+        console.error("Error adding school:", err);
+        alert("Error adding school: " + err.message);
+      });
+    }
+  </script>
+
+</body>
+</html>

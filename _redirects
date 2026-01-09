@@ -1,0 +1,9 @@
+# Clean URLs (optional)
+/home            /home.html          200
+/login           /login.html         200
+/register        /register.html      200
+
+# IMPORTANT:
+# To make your original app work, you must host the backend elsewhere (Render/Railway/etc.)
+# Then replace BACKEND_URL below with your backend base URL.
+/api/*           BACKEND_URL/api/:splat  200

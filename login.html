@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>Login - YRZ Academy</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#4a90e2" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="login-page">
+    <header class="header-bar">
+        <div class="user-area">
+            <span id="userText">Guest</span>
+            <button class="btn signout-btn-small" id="signOutBtn" onclick="signOut()" style="display:none;">Sign Out</button>
+            <button class="btn home-btn" id="signInBtn" onclick="window.location.href='login.html'" style="display:inline-block;">Sign In</button>
+            <button class="btn home-btn" onclick="window.location.href='home.html'">Home</button>
+        </div>
+    </header>
+
+    <div class="login-card">
+        <img src="yrz-logo.png" alt="YRZ Academy Logo" class="logo">
+        <h2>Welcome Back</h2>
+        <p>Please sign in to access your dashboard</p>
+
+                <form id="loginForm">
+            <input type="text" id="username" placeholder="Username or Email" required />
+            <input type="password" id="password" placeholder="Password" required />
+            <select id="userType" required>
+                <option value="" disabled selected>Select user type</option>
+                <option value="teacher">Teacher</option>
+                <option value="manager">Manager</option>
+                <option value="school_representative">School Representative</option>
+            </select>
+            <button type="submit" class="primary-button">Sign In</button>
+        </form>
+
+        <p class="forgot-password-link">
+            <a href="forgot-password.html">שכחתי סיסמה?</a>
+        </p>
+
+        <button class="back-button" onclick="window.location.href='home.html'">← Back to Home</button>
+    </div>
+
+    <script>
+        document.getElementById("loginForm").addEventListener("submit", async function(e) {
+            e.preventDefault();
+
+            const email = document.getElementById("username").value.trim();
+            const password = document.getElementById("password").value.trim();
+            const userType = document.getElementById("userType").value;
+
+            if (!userType) {
+                alert("Please select a user type.");
+                return;
+            }
+
+            // חשוב: הוסף credentials: 'include' כאן
+            const response = await fetch('/api/login', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ email, password }),
+                credentials: 'include' // חשוב מאוד!
+            });
+
+            if (response.ok) {
+                const user = await response.json();
+
+                if (user.role !== userType) {
+                    alert(`Access denied: You are not a ${userType}.`);
+                    // אופציונלי: יציאה מהמערכת אם תפקיד לא תואם
+                    fetch('/api/logout', { method: 'POST' }); // יציאה אוטומטית
+                    return;
+                }
+
+                localStorage.setItem('userName', user.name); // שיניתי ל-userName כללי יותר
+                // שמירת role ב-localStorage לשימוש כללי אם רוצים
+                localStorage.setItem('userRole', user.role); 
+
+                if (user.role === 'teacher') {
+                    window.location.href = "teacher.html";
+                } else if (user.role === 'manager') {
+                    window.location.href = "manager.html";
+                } else if (user.role === 'school_representative') {
+                    window.location.href = "school-representative.html";
+                }
+            } else {
+                const msg = await response.text();
+                alert(msg || "Login failed.");
+            }
+        });
+
+        // פונקציית signOut תישאר כאן או תועבר לקובץ JS גלובלי נפרד
+        function signOut() {
+            fetch('/api/logout', { method: 'POST', credentials: 'include' }) // חשוב גם כאן!
+                .then(res => res.ok ? window.location.href = 'index.html' : alert('Sign out failed'))
+                .catch(err => alert('Error signing out'));
+        }
+
+        // בדיקת משתמש נוכחי
+        fetch('/api/current-user', { credentials: 'include' }) // חשוב גם כאן!
+            .then(res => res.ok ? res.json() : Promise.reject())
+            .then(user => {
+                const userText = document.getElementById('userText');
+                const signOutBtn = document.getElementById('signOutBtn');
+                const signInBtn = document.getElementById('signInBtn');
+                
+                userText.innerHTML = `${user.name} (<a href="#" id="roleLink" style="color:var(--text-light); text-decoration:underline;">${user.role}</a>)`;
+                signOutBtn.style.display = 'inline-block';
+                signInBtn.style.display = 'none';
+                
+                document.getElementById('roleLink').onclick = () => {
+                    if (user.role === 'manager') {
+                        window.location.href = 'manager.html';
+                    } else if (user.role === 'teacher') {
+                        window.location.href = 'teacher.html';
+                    } else if (user.role === 'school_representative') {
+                        window.location.href = 'school-representative.html';
+                    }
+                };
+            })
+            .catch(() => {
+                const userText = document.getElementById('userText');
+                const signOutBtn = document.getElementById('signOutBtn');
+                const signInBtn = document.getElementById('signInBtn');
+                
+                userText.textContent = 'Guest';
+                signOutBtn.style.display = 'none';
+                signInBtn.style.display = 'inline-block';
+            });
+    </script>
+</body>
+</html>

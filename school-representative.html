@@ -1,0 +1,3096 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>School Management Dashboard</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#57b5a8" /> 
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;700&display=swap" rel="stylesheet">
+  
+  <style>
+    /* --- CSS Variables --- */
+    :root {
+      --primary-color: #57b5a8;
+      --secondary-color: #bbc4c2;
+      --accent-color: #c476ff;
+      --danger-color: #F47174;
+      --success-color: #28a745;
+      --warning-color: #ffc107;
+      --text-primary: #2c3e50;
+      --text-secondary: #7f8c8d;
+      --background-light: #ffffff;
+      --background-dark: #f8f9fa;
+      --border-color: #e9ecef;
+      --font-family: 'Roboto', sans-serif;
+      --border-radius: 8px;
+      --shadow: rgba(0, 0, 0, 0.1);
+      --transition: 0.3s;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: var(--font-family);
+      color: var(--text-primary);
+      background: var(--background-dark);
+      line-height: 1.6;
+    }
+
+    /* Header */
+    .header-bar {
+      background: var(--primary-color);
+      color: white;
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 10px var(--shadow);
+    }
+
+    .school-info {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .school-logo {
+      width: 50px;
+      height: 50px;
+      background: rgba(255,255,255,0.2);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+    }
+
+    .user-area {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .btn {
+      padding: 0.5rem 1rem;
+      border: none;
+      border-radius: var(--border-radius);
+      cursor: pointer;
+      text-decoration: none;
+      font-size: 0.9rem;
+      transition: all var(--transition);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .btn.primary-btn { background: var(--accent-color); color: white; }
+    .btn.secondary-btn { background: var(--secondary-color); color: var(--text-primary); }
+    .btn.success-btn { background: var(--success-color); color: white; }
+    .btn.warning-btn { background: var(--warning-color); color: var(--text-primary); }
+    .btn.danger-btn { background: var(--danger-color); color: white; }
+
+    .btn:hover { transform: translateY(-2px); box-shadow: 0 4px 12px var(--shadow); }
+
+    /* Main Container */
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 2rem;
+    }
+
+    /* Navigation Tabs */
+    .nav-tabs {
+      display: flex;
+      background: var(--background-light);
+      border-radius: var(--border-radius);
+      overflow: hidden;
+      margin-bottom: 2rem;
+      box-shadow: 0 2px 10px var(--shadow);
+    }
+
+    .nav-tab {
+      flex: 1;
+      padding: 1rem;
+      text-align: center;
+      cursor: pointer;
+      background: var(--background-light);
+      color: var(--text-secondary);
+      border: none;
+      transition: all var(--transition);
+    }
+
+    .nav-tab.active {
+      background: var(--primary-color);
+      color: white;
+    }
+
+    .nav-tab:hover:not(.active) {
+      background: var(--background-dark);
+    }
+
+    /* Content Sections */
+    .content-section {
+      display: none;
+      background: var(--background-light);
+      padding: 2rem;
+      border-radius: var(--border-radius);
+      box-shadow: 0 2px 10px var(--shadow);
+    }
+
+    .content-section.active {
+      display: block;
+    }
+
+    /* Stats Grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .stat-card {
+      background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+      color: white;
+      padding: 1.5rem;
+      border-radius: var(--border-radius);
+      text-align: center;
+      transition: transform var(--transition);
+    }
+
+    .stat-card:hover {
+      transform: translateY(-4px);
+    }
+
+    .stat-card .number {
+      font-size: 2.5rem;
+      font-weight: bold;
+      display: block;
+    }
+
+    .stat-card .label {
+      font-size: 0.9rem;
+      opacity: 0.9;
+    }
+
+    /* Course Cards */
+    .courses-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .course-card {
+      background: var(--background-light);
+      border: 1px solid var(--border-color);
+      border-radius: var(--border-radius);
+      overflow: hidden;
+      transition: all var(--transition);
+    }
+
+    .course-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 20px var(--shadow);
+    }
+
+    .course-image {
+      width: 100%;
+      height: 180px;
+      object-fit: cover;
+      background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 3rem;
+      margin-bottom: 1rem;
+    }
+
+    .course-content {
+      padding: 1.5rem;
+    }
+
+    .course-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 1rem;
+    }
+
+    .course-title {
+      font-size: 1.2rem;
+      font-weight: bold;
+      color: var(--primary-color);
+    }
+
+    .course-status {
+      padding: 0.25rem 0.75rem;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .status-active { background: #d4edda; color: #155724; }
+    .status-pending { background: #fff3cd; color: #856404; }
+    .status-enrolled { background: #d1ecf1; color: #0c5460; }
+    .status-upcoming { background: #cce5ff; color: #004085; }
+    .status-completed { background: #f8d7da; color: #721c24; }
+
+    /* Tables */
+    .table-container {
+      overflow-x: auto;
+      border-radius: var(--border-radius);
+      border: 1px solid var(--border-color);
+      margin-top: 1rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--background-light);
+    }
+
+    th, td {
+      padding: 1rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    th {
+      background: var(--primary-color);
+      color: white;
+      font-weight: 600;
+    }
+
+    tr:hover {
+      background: var(--background-dark);
+    }
+
+    /* Forms */
+    .form-group {
+      margin-bottom: 1.5rem;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 0.5rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 0.75rem;
+      border: 1px solid var(--border-color);
+      border-radius: var(--border-radius);
+      font-size: 1rem;
+      transition: border-color var(--transition);
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--primary-color);
+      box-shadow: 0 0 0 3px rgba(87, 181, 168, 0.1);
+    }
+
+    /* Modal */
+    .modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.7);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+    }
+
+    .modal.active {
+      display: flex;
+    }
+
+    .modal-content {
+      background: var(--background-light);
+      padding: 2rem;
+      border-radius: var(--border-radius);
+      max-width: 600px;
+      width: 90%;
+      max-height: 80vh;
+      overflow-y: auto;
+    }
+
+    .modal-buttons {
+      display: flex;
+      gap: 1rem;
+      justify-content: flex-end;
+      margin-top: 2rem;
+    }
+
+    /* Enhanced Modal Styles */
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+      padding-bottom: 1rem;
+      border-bottom: 2px solid var(--border-color);
+    }
+
+    .modal-header h3 {
+      margin: 0;
+      color: var(--primary-color);
+    }
+
+    .close-btn {
+      background: none;
+      border: none;
+      font-size: 1.5rem;
+      color: var(--text-secondary);
+      cursor: pointer;
+      padding: 0.25rem;
+      border-radius: 50%;
+      width: 2rem;
+      height: 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: var(--transition);
+    }
+
+    .close-btn:hover {
+      background: var(--danger-color);
+      color: white;
+    }
+
+    .modal-body {
+      line-height: 1.6;
+    }
+
+    .student-list {
+      max-height: 300px;
+      overflow-y: auto;
+      border: 1px solid var(--border-color);
+      border-radius: var(--border-radius);
+      padding: 1rem;
+    }
+
+    .student-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.75rem;
+      border-bottom: 1px solid var(--border-color);
+      transition: var(--transition);
+    }
+
+    .student-item:hover {
+      background: var(--background-dark);
+    }
+
+    .student-item:last-child {
+      border-bottom: none;
+    }
+
+    .course-detail-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 0.75rem 0;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .course-detail-item:last-child {
+      border-bottom: none;
+    }
+
+    .course-detail-label {
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .course-detail-value {
+      color: var(--text-secondary);
+    }
+
+    /* Action Buttons */
+    .action-buttons {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .action-buttons .btn {
+      padding: 0.4rem 0.8rem;
+      font-size: 0.8rem;
+    }
+
+    /* Attendance Report Styles */
+    .daily-report {
+      transition: all var(--transition);
+    }
+
+    .daily-report:hover {
+      box-shadow: 0 4px 12px var(--shadow);
+      transform: translateY(-1px);
+    }
+
+    .student-attendance-item {
+      transition: all var(--transition);
+    }
+
+    .student-attendance-item:hover {
+      transform: translateX(5px);
+      box-shadow: 0 2px 8px var(--shadow);
+    }
+
+    .attendance-status {
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    /* Attendance filter controls */
+    #courseAttendanceView .section-header {
+      background: var(--background-light);
+      padding: 1rem;
+      border-radius: var(--border-radius);
+      border: 1px solid var(--border-color);
+      margin-bottom: 1rem;
+    }
+
+    /* Stat cards in attendance view */
+    .stat-card {
+      transition: all var(--transition);
+    }
+
+    .stat-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px var(--shadow);
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .container { padding: 1rem; }
+      .header-bar { padding: 1rem; flex-direction: column; gap: 1rem; }
+      .nav-tabs { flex-direction: column; }
+      .stats-grid { grid-template-columns: 1fr; }
+      .courses-grid { grid-template-columns: 1fr; }
+    }
+
+    /* Loading States */
+    .loading {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 2rem;
+      color: var(--text-secondary);
+    }
+
+    .spinner {
+      border: 3px solid var(--border-color);
+      border-top: 3px solid var(--primary-color);
+      border-radius: 50%;
+      width: 30px;
+      height: 30px;
+      animation: spin 1s linear infinite;
+      margin-right: 1rem;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+    }
+
+    .section-title {
+      font-size: 1.5rem;
+      color: var(--primary-color);
+      margin: 0;
+    }
+
+    /* Students Section Styles */
+    .students-summary {
+      display: flex;
+      gap: 2rem;
+      align-items: center;
+    }
+
+    .summary-item {
+      color: var(--text-secondary);
+      font-size: 0.9em;
+    }
+
+    .summary-item strong {
+      color: var(--primary-color);
+      font-size: 1.2em;
+    }
+
+    .students-container {
+      position: relative;
+    }
+
+    .student-info strong {
+      color: var(--text-primary);
+      font-size: 15px;
+    }
+
+    .course-info .course-name {
+      color: var(--primary-color);
+      font-weight: 600;
+    }
+
+    .group-badge {
+      background: linear-gradient(135deg, var(--primary-color), #0066cc);
+      color: white;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-block;
+    }
+
+    .enrollment-date {
+      color: var(--text-secondary);
+      font-size: 14px;
+    }
+
+    .group-capacity {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 80px;
+    }
+
+    .capacity-text {
+      font-size: 12px;
+      color: var(--text-secondary);
+      text-align: center;
+    }
+
+    .capacity-bar {
+      width: 100%;
+      height: 6px;
+      background: #e1e5e9;
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .capacity-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--success-color), #28a745);
+      transition: width 0.3s ease;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--text-secondary);
+    }
+
+    .empty-icon {
+      font-size: 4rem;
+      margin-bottom: 1rem;
+      opacity: 0.5;
+    }
+
+    .empty-state h3 {
+      color: var(--text-primary);
+      margin-bottom: 1rem;
+    }
+
+    .empty-state p {
+      margin-bottom: 0.5rem;
+      line-height: 1.6;
+    }
+
+    /* Edit Group Modal Styles */
+    .edit-group-form {
+      padding: 0;
+    }
+
+    .form-group {
+      margin-bottom: 1.5rem;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 0.5rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 12px 15px;
+      border: 2px solid #e1e5e9;
+      border-radius: 6px;
+      font-size: 14px;
+      transition: border-color 0.2s ease;
+      box-sizing: border-box;
+    }
+
+    .form-control:focus {
+      border-color: var(--primary-color);
+      outline: none;
+    }
+
+    .form-help {
+      display: block;
+      margin-top: 0.5rem;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .form-actions {
+      display: flex;
+      gap: 1rem;
+      justify-content: flex-end;
+      margin-top: 2rem;
+      padding-top: 1rem;
+      border-top: 1px solid #e1e5e9;
+    }
+
+    @keyframes slideOut {
+      from {
+        opacity: 1;
+        transform: translateY(0);
+      }
+      to {
+        opacity: 0;
+        transform: translateY(-10px);
+      }
+    }
+
+    /* Profile Dropdown Styles */
+    .profile-container {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .profile-image {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      cursor: pointer;
+    }
+
+    .profile-name {
+      color: white;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .profile-dropdown {
+      position: absolute;
+      top: 100%;
+      right: 0;
+      background: var(--background-light);
+      border-radius: var(--border-radius);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+      min-width: 250px;
+      z-index: 1000;
+      display: none;
+      margin-top: 8px;
+      border: 1px solid var(--border-color);
+    }
+
+    .profile-dropdown.show {
+      display: block;
+    }
+
+    .profile-section {
+      padding: 20px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .profile-section.no-border {
+      border-bottom: none;
+    }
+
+    .profile-preview {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      margin-bottom: 15px;
+    }
+
+    .profile-preview-image {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--primary-color);
+    }
+
+    .profile-info h3 {
+      margin: 0;
+      color: var(--text-primary);
+      font-size: 1.1rem;
+    }
+
+    .profile-info p {
+      margin: 5px 0 0;
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+    }
+
+    .profile-upload-section {
+      margin-top: 15px;
+    }
+
+    .upload-buttons {
+      display: flex;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .upload-btn {
+      flex: 1;
+      padding: 8px 16px;
+      border: 1px solid var(--primary-color);
+      background: transparent;
+      color: var(--primary-color);
+      border-radius: var(--border-radius);
+      cursor: pointer;
+      font-size: 0.85rem;
+      transition: all 0.3s ease;
+    }
+
+    .upload-btn:hover {
+      background: var(--primary-color);
+      color: white;
+    }
+
+    .upload-btn.danger {
+      border-color: var(--danger-color);
+      color: var(--danger-color);
+    }
+
+    .upload-btn.danger:hover {
+      background: var(--danger-color);
+      color: white;
+    }
+
+    #profileImageInput {
+      display: none;
+    }
+
+    .status-message {
+      padding: 8px 12px;
+      border-radius: var(--border-radius);
+      margin-top: 10px;
+      font-size: 0.85rem;
+      display: none;
+    }
+
+    .status-message.success {
+      background: rgba(40, 167, 69, 0.1);
+      color: var(--success-color);
+      border: 1px solid rgba(40, 167, 69, 0.3);
+    }
+
+    .status-message.error {
+      background: rgba(244, 113, 116, 0.1);
+      color: var(--danger-color);
+      border: 1px solid rgba(244, 113, 116, 0.3);
+    }
+  </style>
+</head>
+<body>
+  <header class="header-bar">
+    <div class="school-info">
+      <div class="school-logo">🏫</div>
+      <div>
+        <h2 id="schoolName">Loading School...</h2>
+        <p id="schoolLocation" style="opacity: 0.8; font-size: 0.9rem;">Loading...</p>
+      </div>
+    </div>
+    <div class="user-area">
+      <div class="profile-container">
+        <img id="profileImg" src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHZpZXdCb3g9IjAgMCA0MCA0MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGNpcmNsZSBjeD0iMjAiIGN5PSIyMCIgcj0iMjAiIGZpbGw9IiM0ZDREM0IiLz4KPGC0cmNsZSBjeD0iMjAiIGN5PSIxNiIgcj0iNiIgZmlsbD0iI0ZGRkZGRiIvPgo8cGF0aCBkPSJNMzAgMzJDMzAgMjcuNTggMjUuNTIgMjQgMjAgMjRTMTAgMjcuNTggMTAgMzIiIGZpbGw9IiNGRkZGRkYiLz4KPC9zdmc+" alt="Profile" class="profile-image" onclick="toggleProfileDropdown()">
+        <span class="profile-name" onclick="toggleProfileDropdown()" id="profileName">Representative</span>
+        
+        <div class="profile-dropdown" id="profileDropdown">
+          <div class="profile-section">
+            <div class="profile-preview">
+              <img id="profilePreviewImg" src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHZpZXdCb3g9IjAgMCA0MCA0MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGNpcmNsZSBjeD0iMjAiIGN5PSIyMCIgcj0iMjAiIGZpbGw9IiM0ZDREM0IiLz4KPGC0cmNsZSBjeD0iMjAiIGN5PSIxNiIgcj0iNiIgZmlsbD0iI0ZGRkZGZiIvPgo8cGF0aCBkPSJNMzAgMzJDMzAgMjcuNTggMjUuNTIgMjQgMjAgMjRTMTAgMjcuNTggMTAgMzIiIGZpbGw9IiNGRkZGRkYiLz4KPC9zdmc+" alt="Profile Preview" class="profile-preview-image">
+              <div class="profile-info">
+                <h3 id="profileDisplayName">Representative</h3>
+                <p>School Representative</p>
+              </div>
+            </div>
+            
+            <div class="profile-upload-section">
+              <input type="file" id="profileImageInput" accept="image/*" onchange="handleImageUpload(event)">
+              <div class="upload-buttons">
+                <button class="upload-btn" onclick="document.getElementById('profileImageInput').click()">
+                  Upload Image
+                </button>
+                <button class="upload-btn danger" onclick="removeProfileImage()">
+                  Remove
+                </button>
+              </div>
+              <div id="uploadStatus" class="status-message"></div>
+            </div>
+          </div>
+          
+          <div class="profile-section no-border">
+            <button class="btn secondary-btn" onclick="window.location.href='course.html'" style="width: 100%; margin-bottom: 8px;">
+              📚 Browse Courses
+            </button>
+            <button class="btn secondary-btn" onclick="window.location.href='home.html'" style="width: 100%; margin-bottom: 8px;">
+              🏠 Home
+            </button>
+            <button class="btn danger-btn" onclick="confirmSignOut()" style="width: 100%;">
+              Sign Out
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Navigation Tabs -->
+    <div class="nav-tabs">
+      <button class="nav-tab active" onclick="showSection('overview')">📊 Overview</button>
+      <button class="nav-tab" onclick="showSection('courses')">📚 My Courses</button>
+      <button class="nav-tab" onclick="showSection('students')">👥 Students</button>
+      <button class="nav-tab" onclick="showSection('attendance')">📋 Attendance</button>
+      <button class="nav-tab" onclick="showSection('enrollment')">🎯 Enroll Courses</button>
+    </div>
+
+    <!-- Overview Section -->
+    <section id="overview-section" class="content-section active">
+      <div class="stats-grid">
+        <div class="stat-card" title="Unique courses your school is enrolled in">
+          <span class="number" id="totalCourses">0</span>
+          <span class="label">Active Courses</span>
+        </div>
+        <div class="stat-card" title="Number of teaching groups across courses">
+          <span class="number" id="totalGroups">0</span>
+          <span class="label">Active Groups</span>
+        </div>
+        <div class="stat-card" title="Total students enrolled across all groups">
+          <span class="number" id="totalStudents">0</span>
+          <span class="label">Enrolled Students</span>
+        </div>
+        <div class="stat-card" title="Seats available across all groups">
+          <span class="number" id="openSeats">0</span>
+          <span class="label">Open Seats</span>
+        </div>
+      </div>
+
+      <div class="section-header">
+        <h3 class="section-title">Quick Actions</h3>
+        <div class="action-buttons">
+          <button class="btn success-btn" onclick="openEnrollCourseModal();">➕ Enroll Course</button>
+          <button class="btn primary-btn" onclick="openAddStudentModal();">👤 Add Student</button>
+          <button class="btn secondary-btn" onclick="showSection('attendance')">📋 View Attendance</button>
+          <button class="btn warning-btn" onclick="showSection('students')">👥 Manage Students</button>
+        </div>
+      </div>
+
+      <div class="section-header" style="margin-top: 1rem;">
+        <h3 class="section-title">Upcoming Classes (Next 7 Days)</h3>
+      </div>
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Time</th>
+              <th>Course</th>
+              <th>Group</th>
+              <th>Teacher</th>
+            </tr>
+          </thead>
+          <tbody id="upcomingClassesBody">
+            <tr>
+              <td colspan="5" class="loading">
+                <div class="spinner"></div>
+                Calculating upcoming classes...
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="section-header" style="margin-top: 1rem;">
+        <h3 class="section-title">Group Capacity Utilization</h3>
+      </div>
+      <div class="table-container" style="padding: 1rem;">
+        <div id="capacityUtilBody"></div>
+      </div>
+    </section>
+
+    <!-- Courses Section -->
+    <section id="courses-section" class="content-section">
+      <div class="section-header">
+        <h3 class="section-title">School Courses</h3>
+        <button class="btn success-btn" onclick="openEnrollCourseModal()">➕ Enroll in New Course</button>
+      </div>
+      
+      <div id="coursesGrid" class="courses-grid">
+        <div class="loading">
+          <div class="spinner"></div>
+          Loading courses...
+        </div>
+      </div>
+    </section>
+
+    <!-- Students Section -->
+    <section id="students-section" class="content-section">
+      <div class="section-header">
+        <h3 class="section-title">Student Management</h3>
+        <div class="students-summary">
+          <span class="summary-item">
+            <strong id="totalStudentsCount">0</strong> Total Students
+          </span>
+          <span class="summary-item">
+            <strong id="totalCoursesWithStudents">0</strong> Active Courses
+          </span>
+        </div>
+      </div>
+      
+      <div class="students-container">
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Student Name</th>
+                <th>Course</th>
+                <th>Group</th>
+                <th>Enrollment Date</th>
+                <th>Group Size</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="studentsTable">
+              <tr>
+                <td colspan="6" class="loading">
+                  <div class="spinner"></div>
+                  Loading students...
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        
+        <!-- No students message -->
+        <div id="noStudentsMessage" class="empty-state" style="display: none;">
+          <div class="empty-icon">👥</div>
+          <h3>No Students Enrolled Yet</h3>
+          <p>Students will appear here when they are added to course groups.</p>
+          <p>Go to <strong>My Courses</strong> tab to add students to your enrolled courses.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Attendance Section -->
+    <section id="attendance-section" class="content-section">
+      <div class="section-header">
+        <h3 class="section-title">Attendance Reports</h3>
+        <div style="display: flex; gap: 1rem; align-items: center;">
+          <select id="attendanceCourseFilter" class="form-control" style="min-width: 200px;" onchange="clearAttendanceResults()">
+            <option value="">Select a course</option>
+          </select>
+          <input type="date" id="attendanceDate" class="form-control" onchange="loadAttendanceReport()" style="min-width: 150px;">
+          <button class="btn primary-btn" onclick="loadAttendanceReport()">📊 View Report</button>
+          <button class="btn secondary-btn" onclick="loadAllAttendanceForCourse()" id="viewAllBtn" style="display: none;">📊 View All Reports</button>
+        </div>
+      </div>
+      
+      <!-- Course-specific attendance view -->
+      <div id="courseAttendanceView" style="display: none;">
+        <div class="section-header" style="margin-top: 1rem;">
+          <h4 id="courseAttendanceTitle" class="section-title">Course Attendance History</h4>
+          <div style="display: flex; gap: 1rem; align-items: center;">
+            <input type="date" id="attendanceDateFilter" class="form-control" placeholder="Filter by date" style="min-width: 150px;">
+            <input type="month" id="attendanceMonthFilter" class="form-control" placeholder="Filter by month" style="min-width: 150px;">
+            <button class="btn primary-btn" onclick="applyAttendanceFilters()">🔍 Filter</button>
+            <button class="btn secondary-btn" onclick="clearAttendanceFilters()">🗑️ Clear</button>
+            <button class="btn warning-btn" onclick="goBackToAttendanceOverview()">← Back to Overview</button>
+          </div>
+        </div>
+        
+        <div class="content-grid">
+          <div class="info-card full-width">
+            <div id="courseAttendanceResults" style="min-height: 300px; padding: 1.5rem;">
+              <!-- Course attendance data will be loaded here -->
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="content-grid" id="defaultAttendanceView">
+        <div class="info-card full-width">
+          <div id="attendanceResults" style="min-height: 300px; padding: 1.5rem;">
+            <div style="text-align: center; color: var(--text-secondary); padding: 3rem;">
+              <h4 style="color: var(--primary-color); margin-bottom: 1rem;">📅 Select Course and Date</h4>
+              <p style="font-size: 1.1rem; line-height: 1.6;">Choose a course from the dropdown and select a date to view attendance reports submitted by teachers.</p>
+              <div style="margin-top: 2rem; padding: 1rem; background: var(--background-light); border-radius: var(--border-radius-medium); border-left: 4px solid var(--primary-color);">
+                <strong>📝 Note:</strong> Attendance data is submitted by teachers and will appear here once they have taken attendance for the selected course and date.
+              </div>
+              <div style="margin-top: 1rem; padding: 1rem; background: var(--background-light); border-radius: var(--border-radius-medium); border-left: 4px solid var(--accent-color);">
+                <strong>💡 Tip:</strong> You can also click "View Attendance" on any course card to see all attendance reports for that course.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Enrollment Section -->
+    <section id="enrollment-section" class="content-section">
+      <div class="section-header">
+        <h3 class="section-title">Course Enrollment</h3>
+        <button class="btn success-btn" onclick="openEnrollCourseModal()">🌐 Enroll a Course</button>
+      </div>
+      
+      <div id="availableCoursesGrid" class="courses-grid">
+        <div class="loading">
+          <div class="spinner"></div>
+          Loading available courses...
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Add Student Modal (name-only with group selection) -->
+  <div id="addStudentModal" class="modal">
+    <div class="modal-content">
+      <h3>Add New Student</h3>
+      <div class="form-group">
+        <label for="studentName">Student Name:</label>
+        <input type="text" id="studentName" class="form-control" placeholder="Enter student name">
+      </div>
+      <div class="form-group">
+        <label for="assignGroup">Assign to Group:</label>
+        <select id="assignGroup" class="form-control">
+          <option value="">Select a course group</option>
+        </select>
+        <small class="form-help">Students must belong to a specific course group</small>
+      </div>
+      <div class="modal-buttons">
+        <button class="btn success-btn" onclick="addNewStudent()">➕ Add Student</button>
+        <button class="btn secondary-btn" onclick="closeAddStudentModal()">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Enroll Course Modal -->
+  <div id="enrollCourseModal" class="modal">
+    <div class="modal-content">
+      <h3>Enroll School in Course</h3>
+      <div class="form-group">
+        <label for="courseSelect">Select Course:</label>
+        <select id="courseSelect" class="form-control">
+          <option value="">Loading courses...</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="groupName">Group Name:</label>
+        <input type="text" id="groupName" class="form-control" placeholder="Enter group name (e.g., Group A, Grade 5, etc.)" value="Group A">
+        <small style="color: var(--text-secondary); font-size: 0.9em;">Groups allow you to organize students and have multiple classes for the same course.</small>
+      </div>
+      <div class="form-group">
+        <label for="expectedStudents">Expected Number of Students:</label>
+        <input type="number" id="expectedStudents" class="form-control" placeholder="Enter expected number of students" min="1" value="20">
+      </div>
+      <div class="modal-buttons">
+        <button class="btn success-btn" onclick="enrollSchoolInCourse()">🎯 Enroll School</button>
+        <button class="btn secondary-btn" onclick="closeEnrollCourseModal()">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Course Details Modal -->
+  <div id="courseDetailsModal" class="modal">
+    <div class="modal-content" style="max-width: 600px;">
+      <div class="modal-header">
+        <h3 id="courseDetailsTitle">Course Details</h3>
+        <button class="close-btn" onclick="closeCourseDetailsModal()">&times;</button>
+      </div>
+      <div id="courseDetailsContent" class="modal-body">
+        <!-- Content will be populated by JavaScript -->
+      </div>
+      <div class="modal-buttons">
+        <button class="btn secondary-btn" onclick="closeCourseDetailsModal()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Student Management Modal -->
+  <div id="studentManagementModal" class="modal">
+    <div class="modal-content" style="max-width: 700px;">
+      <div class="modal-header">
+        <h3 id="studentManagementTitle">Manage Students</h3>
+        <button class="close-btn" onclick="closeStudentManagementModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="newStudentName">Add New Student:</label>
+          <div style="display: flex; gap: 0.5rem;">
+            <input type="text" id="newStudentName" class="form-control" placeholder="Enter student name" style="flex: 1;">
+            <button class="btn success-btn" onclick="addStudentToCurrentGroup()">➕ Add</button>
+          </div>
+        </div>
+        
+        <div style="margin-top: 1.5rem;">
+          <h4>Current Students in Group:</h4>
+          <div id="groupStudentsList" class="student-list">
+            <!-- Students will be loaded here -->
+          </div>
+        </div>
+      </div>
+      <div class="modal-buttons">
+        <button class="btn secondary-btn" onclick="closeStudentManagementModal()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Group Modal -->
+  <div id="editGroupModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="editGroupTitle">Edit Group</h3>
+        <button class="close-btn" onclick="closeEditGroupModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="edit-group-form">
+          <div class="form-group">
+            <label for="editGroupName">Group Name:</label>
+            <input type="text" id="editGroupName" class="form-control" placeholder="Enter group name" maxlength="50">
+          </div>
+          
+          <div class="form-group">
+            <label for="editMaxStudents">Maximum Students:</label>
+            <input type="number" id="editMaxStudents" class="form-control" placeholder="Enter maximum students" min="1" max="100">
+            <small class="form-help">Current enrolled students will not be affected</small>
+          </div>
+          
+          <div class="form-actions">
+            <button class="btn danger-btn" onclick="closeEditGroupModal()">Cancel</button>
+            <button class="btn success-btn" onclick="saveGroupChanges()">Save Changes</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let currentSchool = null;
+    let schoolCourses = [];
+    let allCourses = [];
+    let schoolStudents = [];
+    let attendanceData = [];
+
+    // Initialize page
+    document.addEventListener('DOMContentLoaded', function() {
+      console.log('[DEBUG] Page loaded, initializing...');
+      
+      // Initialize profile display
+      const currentUser = JSON.parse(localStorage.getItem('currentUser') || '{}');
+      const userName = currentUser.name || 'Representative';
+      const profileName = document.getElementById('profileName');
+      const profileDisplayName = document.getElementById('profileDisplayName');
+      if (profileName) profileName.textContent = userName;
+      if (profileDisplayName) profileDisplayName.textContent = userName;
+      
+      // Profile image will be loaded after user authentication
+      
+      // Load user first; only load data after successful auth
+      loadUserInfo().then(() => {
+        if (currentSchool !== null) {
+          loadSchoolData();
+        }
+      });
+    });
+
+    // Load current user and school information
+    async function loadUserInfo() {
+      try {
+        // Small delay to ensure DOM is fully loaded
+        await new Promise(resolve => setTimeout(resolve, 100));
+        
+        console.log('🔍 Checking user authentication...');
+        const response = await fetch('/api/current-user');
+        console.log('🔍 Response status:', response.status, response.ok);
+        
+        if (response.ok) {
+          const user = await response.json();
+          console.log('🔍 User data received:', user);
+          console.log('🔍 User role:', user.role);
+          
+          // Store user in localStorage for profile image functionality
+          localStorage.setItem('currentUser', JSON.stringify(user));
+          console.log('💾 User saved to localStorage for profile functionality');
+          
+          // Just show a warning if not school rep, but don't redirect
+          if (user.role !== 'school_representative') {
+            console.warn('⚠️ User role is not school_representative:', user.role, '- but allowing access anyway');
+          } else {
+            console.log('✅ Role validation passed!');
+          }
+          
+          // Safely update user display
+          const userTextElement = document.getElementById('userText');
+          if (userTextElement) {
+            userTextElement.innerHTML = `${user.name} (<a href="#" style="color:white; text-decoration:underline;">${user.role}</a>)`;
+            console.log('✅ User text updated');
+          } else {
+            console.error('❌ userText element not found!');
+          }
+          
+          if (user.school_id) {
+            console.log('✅ User has school ID:', user.school_id);
+            console.log('🔍 About to call loadSchoolInfo...');
+            await loadSchoolInfo(user.school_id);
+            console.log('🔍 loadSchoolInfo call completed');
+          } else {
+            console.warn('⚠️ User is not assigned to a school');
+            const schoolNameEl = document.getElementById('schoolName');
+            const schoolLocationEl = document.getElementById('schoolLocation');
+            if (schoolNameEl) schoolNameEl.textContent = 'No School Assigned';
+            if (schoolLocationEl) schoolLocationEl.textContent = 'Please contact administrator';
+          }
+          
+          // Load profile image using the user ID from API response
+          console.log('🔍 Loading profile image for user ID:', user.id);
+          await loadProfileImage(user.id);
+        } else {
+          console.log('❌ Not authenticated, response not ok');
+          // Show error message but don't redirect
+          const userTextEl = document.getElementById('userText');
+          const schoolNameEl = document.getElementById('schoolName');  
+          const schoolLocationEl = document.getElementById('schoolLocation');
+          
+          if (userTextEl) userTextEl.innerHTML = 'Not authenticated';
+          if (schoolNameEl) schoolNameEl.textContent = 'Please log in first';
+          if (schoolLocationEl) schoolLocationEl.textContent = 'Authentication required';
+          return;
+        }
+      } catch (error) {
+        console.error('❌ Error loading user info:', error);
+        // Show error message but don't redirect
+        const userTextEl = document.getElementById('userText');
+        const schoolNameEl = document.getElementById('schoolName');
+        const schoolLocationEl = document.getElementById('schoolLocation');
+        
+        if (userTextEl) userTextEl.innerHTML = 'Error loading user';
+        if (schoolNameEl) schoolNameEl.textContent = 'Connection error';
+        if (schoolLocationEl) schoolLocationEl.textContent = 'Please try again later';
+        return;
+      }
+    }
+
+    // Load school information
+    async function loadSchoolInfo(schoolId) {
+      try {
+        console.log('🔍 Loading school info for school ID:', schoolId);
+        console.log('🔍 Making API call to /api/school/' + schoolId);
+        
+        const response = await fetch(`/api/school/${schoolId}`);
+        console.log('🔍 School API response status:', response.status);
+        
+        if (response.ok) {
+          const schoolData = await response.json();
+          console.log('🔍 School data received:', schoolData);
+          
+          currentSchool = schoolData;
+          
+          const schoolNameElement = document.getElementById('schoolName');
+          const schoolLocationElement = document.getElementById('schoolLocation');
+          
+          console.log('🔍 schoolName element found:', !!schoolNameElement);
+          console.log('🔍 schoolLocation element found:', !!schoolLocationElement);
+          
+          if (schoolNameElement) {
+            schoolNameElement.textContent = currentSchool.name;
+            console.log('✅ School name set to:', currentSchool.name);
+          } else {
+            console.error('❌ Could not find schoolName element!');
+          }
+          
+          if (schoolLocationElement) {
+            schoolLocationElement.textContent = currentSchool.location;
+            console.log('✅ School location set to:', currentSchool.location);
+          } else {
+            console.error('❌ Could not find schoolLocation element!');
+          }
+        } else {
+          console.error('❌ Failed to fetch school info. Status:', response.status);
+          const errorText = await response.text();
+          console.error('❌ Error response:', errorText);
+        }
+      } catch (error) {
+        console.error('❌ Error loading school info:', error);
+      }
+    }
+
+    // Load all school-related data
+    async function loadSchoolData() {
+      console.log('[DEBUG] loadSchoolData() called');
+      // Load courses first, then other data that depends on it
+      await loadSchoolCourses();
+      await loadAllCourses();
+      
+      // Now load data that depends on school courses
+      await Promise.all([
+        loadSchoolStudents(),
+        loadAttendanceData()
+      ]);
+  // With all data loaded, compute stats
+  await loadStats();
+      console.log('[DEBUG] loadSchoolData() completed');
+    }
+
+    // Load courses assigned to this school
+    async function loadSchoolCourses() {
+      console.log('[DEBUG] loadSchoolCourses() called');
+      try {
+        console.log('[DEBUG] Fetching /api/school-courses');
+        const response = await fetch('/api/school-courses');
+        console.log('[DEBUG] Response status:', response.status);
+        if (response.ok) {
+          schoolCourses = await response.json();
+          console.log('[DEBUG] School courses loaded:', schoolCourses);
+          populateCoursesGrid();
+          populateCourseFilter();
+          populateAssignCourseSelect();
+          populateAttendanceCourseFilter(); // Add this to populate attendance dropdown
+          populateCourseSelect(); // Update enrollment dropdown with school courses info
+          console.log('[DEBUG] All course-related functions called');
+        } else {
+          console.error('[DEBUG] Failed to load school courses, status:', response.status);
+        }
+      } catch (error) {
+        console.error('Error loading school courses:', error);
+      }
+    }
+
+    // Load students enrolled in school courses
+    async function loadSchoolStudents() {
+      console.log('=== Loading school students ===');
+      try {
+        const response = await fetch('/api/school-students');
+        console.log('Response status:', response.status);
+        
+        if (response.ok) {
+          schoolStudents = await response.json();
+          console.log('Students loaded:', schoolStudents);
+          populateStudentsTable();
+        } else {
+          console.error('Failed to load students:', response.status, response.statusText);
+          const errorText = await response.text();
+          console.error('Error details:', errorText);
+        }
+      } catch (error) {
+        console.error('Error loading school students:', error);
+      }
+    }
+
+    // Load attendance data for school courses
+    async function loadAttendanceData() {
+      // Fetch today's attendance per enrolled course to power Overview stats and activity
+      try {
+        attendanceData = [];
+        if (!schoolCourses || schoolCourses.length === 0) return;
+        const today = new Date();
+        const yyyy = today.getFullYear();
+        const mm = String(today.getMonth() + 1).padStart(2, '0');
+        const dd = String(today.getDate()).padStart(2, '0');
+        const dateParam = `${yyyy}-${mm}-${dd}`;
+
+        // Limit concurrent fetches; courses list is typically small
+        const fetches = schoolCourses.map(c =>
+          fetch(`/api/attendance/report?course_id=${encodeURIComponent(c.course_id)}&date=${dateParam}`)
+            .then(r => (r.ok ? r.json() : []))
+            .catch(() => [])
+        );
+        const results = await Promise.all(fetches);
+        // Flatten and enhance with course info for easier grouping later
+        attendanceData = results.flat().map(rec => {
+          const course = schoolCourses.find(c => c.course_id == rec.course_id) || {};
+          return {
+            ...rec,
+            course_name: course.name || rec.course_name || '',
+            group_name: course.group_name || rec.group_name || '',
+            date: dateParam
+          };
+        });
+      } catch (err) {
+        console.error('Error loading attendance data:', err);
+      }
+    }
+
+    // Populate the course filter dropdown for attendance
+    function populateAttendanceCourseFilter() {
+      console.log('[DEBUG] populateAttendanceCourseFilter() called');
+      console.log('[DEBUG] schoolCourses array:', schoolCourses);
+      const select = document.getElementById('attendanceCourseFilter');
+      console.log('[DEBUG] Found select element:', select);
+      
+      if (!select) {
+        console.error('[DEBUG] attendanceCourseFilter element not found!');
+        return;
+      }
+      
+      select.innerHTML = '<option value="">Select a course</option>';
+      
+      if (!schoolCourses || schoolCourses.length === 0) {
+        console.log('[DEBUG] No school courses available, adding test data');
+        // Add test data if API call failed
+        const testCourses = [
+          { course_id: 1, name: 'Soccer Basics', group_name: 'Group A', group_id: 1 },
+          { course_id: 2, name: 'Poetry 101', group_name: 'Group A', group_id: 2 },
+          { course_id: 3, name: 'Football Tactics', group_name: 'Group A', group_id: 4 },
+          { course_id: 112, name: 'Physics', group_name: 'Group C Tuesday', group_id: 5 }
+        ];
+        
+        testCourses.forEach(course => {
+          const option = document.createElement('option');
+          option.value = course.group_id;
+          option.textContent = `${course.name} - ${course.group_name}`;
+          select.appendChild(option);
+        });
+        return;
+      }
+      
+      schoolCourses.forEach(course => {
+        console.log('[DEBUG] Adding course option:', course.name, '-', course.group_name);
+        const option = document.createElement('option');
+        option.value = course.group_id; // Use group_id instead of course_id for filtering
+        option.textContent = `${course.name} - ${course.group_name}`;
+        select.appendChild(option);
+      });
+      
+      console.log('[DEBUG] Finished populating attendance course filter');
+    }
+
+    // Clear attendance results when course selection changes
+    function clearAttendanceResults() {
+      document.getElementById('attendanceResults').innerHTML = `
+        <div style="text-align: center; color: var(--text-secondary); padding: 3rem;">
+          <h4 style="color: var(--primary-color); margin-bottom: 1rem;">📅 Select Course and Date</h4>
+          <p style="font-size: 1.1rem; line-height: 1.6;">Choose a course from the dropdown and select a date to view attendance reports submitted by teachers.</p>
+          <div style="margin-top: 2rem; padding: 1rem; background: var(--background-light); border-radius: var(--border-radius-medium); border-left: 4px solid var(--primary-color);">
+            <strong>📝 Note:</strong> Attendance data is submitted by teachers and will appear here once they have taken attendance for the selected course and date.
+          </div>
+        </div>
+      `;
+      document.getElementById('attendanceDate').value = '';
+    }
+
+    // Load attendance report for selected course and date
+    async function loadAttendanceReport() {
+      const selectedGroupId = document.getElementById('attendanceCourseFilter').value;
+      const date = document.getElementById('attendanceDate').value;
+      const resultsDiv = document.getElementById('attendanceResults');
+
+      if (!selectedGroupId) {
+        showNotification('Please select a course first', 'error');
+        return;
+      }
+
+      if (!date) {
+        showNotification('Please select a date', 'error');
+        return;
+      }
+
+      try {
+        resultsDiv.innerHTML = `
+          <div style="text-align: center; padding: 2rem;">
+            <div class="spinner" style="margin: 0 auto 1rem;"></div>
+            <p>Loading attendance report...</p>
+          </div>
+        `;
+
+        // Find the selected course to get both course_id and group_id
+        const selectedCourse = schoolCourses.find(c => c.group_id == selectedGroupId);
+        if (!selectedCourse) {
+          throw new Error('Selected course not found');
+        }
+
+        const courseId = selectedCourse.course_id;
+        const groupId = selectedCourse.group_id;
+
+        // Include group_id in the API call for filtering
+        const response = await fetch(`/api/attendance/report?course_id=${courseId}&date=${date}&group_id=${groupId}`);
+        
+        if (!response.ok) {
+          throw new Error('Failed to fetch attendance report');
+        }
+
+        const data = await response.json();
+        displayAttendanceReport(data, courseId, date);
+
+      } catch (error) {
+        console.error('Error loading attendance report:', error);
+        resultsDiv.innerHTML = `
+          <div style="text-align: center; color: var(--danger-color); padding: 2rem;">
+            <h4>❌ Error Loading Report</h4>
+            <p>${error.message}</p>
+          </div>
+        `;
+      }
+    }
+
+    // Display the attendance report
+    function displayAttendanceReport(data, courseId, date) {
+      const resultsDiv = document.getElementById('attendanceResults');
+      const selectedCourse = schoolCourses.find(c => c.course_id == courseId);
+      const courseName = selectedCourse ? `${selectedCourse.name} - ${selectedCourse.group_name}` : 'Unknown Course';
+
+      if (data.length === 0) {
+        resultsDiv.innerHTML = `
+          <div style="text-align: center; color: var(--text-secondary); padding: 3rem;">
+            <h4 style="color: var(--primary-color); margin-bottom: 1rem;">📋 No Attendance Data</h4>
+            <p style="font-size: 1.1rem; margin-bottom: 1rem;">No attendance records found for:</p>
+            <div style="background: var(--background-light); padding: 1rem; border-radius: var(--border-radius-medium); margin: 1rem 0;">
+              <strong>Course:</strong> ${courseName}<br>
+              <strong>Date:</strong> ${new Date(date).toLocaleDateString()}
+            </div>
+            <p style="color: var(--text-muted);">The teacher may not have submitted attendance for this date yet.</p>
+          </div>
+        `;
+        return;
+      }
+
+      // Calculate statistics
+      const totalStudents = data.length;
+      const presentCount = data.filter(record => record.status === 'yes').length;
+      const absentCount = totalStudents - presentCount;
+      const attendanceRate = Math.round((presentCount / totalStudents) * 100);
+
+      // Generate attendance report HTML
+      const attendanceList = data.map(record => `
+        <div class="student-attendance-item" style="display: flex; justify-content: space-between; align-items: center; padding: 0.75rem; margin: 0.5rem 0; background: var(--background-light); border-radius: var(--border-radius-small); border-left: 4px solid ${record.status === 'yes' ? 'var(--success-color)' : 'var(--danger-color)'};">
+          <div>
+            <strong>${record.student_name}</strong>
+            ${record.group_name ? `<small style="color: var(--text-secondary);"> (${record.group_name})</small>` : ''}
+          </div>
+          <span class="attendance-status ${record.status === 'yes' ? 'present' : 'absent'}" style="padding: 0.25rem 0.75rem; border-radius: var(--border-radius-pill); font-weight: 600; color: white; background: ${record.status === 'yes' ? 'var(--success-color)' : 'var(--danger-color)'};">
+            ${record.status === 'yes' ? '✅ Present' : '❌ Absent'}
+          </span>
+        </div>
+      `).join('');
+
+      resultsDiv.innerHTML = `
+        <div style="padding: 1rem;">
+          <div style="text-align: center; margin-bottom: 2rem;">
+            <h3 style="color: var(--primary-color); margin-bottom: 0.5rem;">📊 Attendance Report</h3>
+            <div style="background: var(--background-light); padding: 1rem; border-radius: var(--border-radius-medium); margin: 1rem 0;">
+              <strong>Course:</strong> ${courseName}<br>
+              <strong>Date:</strong> ${new Date(date).toLocaleDateString()}<br>
+              <strong>Submitted by:</strong> Teacher
+            </div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 2rem;">
+            <div class="stat-card" style="text-align: center; padding: 1rem; background: var(--success-color); color: white; border-radius: var(--border-radius-medium);">
+              <div style="font-size: 1.5rem; font-weight: bold;">${presentCount}</div>
+              <div>Present</div>
+            </div>
+            <div class="stat-card" style="text-align: center; padding: 1rem; background: var(--danger-color); color: white; border-radius: var(--border-radius-medium);">
+              <div style="font-size: 1.5rem; font-weight: bold;">${absentCount}</div>
+              <div>Absent</div>
+            </div>
+            <div class="stat-card" style="text-align: center; padding: 1rem; background: var(--primary-color); color: white; border-radius: var(--border-radius-medium);">
+              <div style="font-size: 1.5rem; font-weight: bold;">${attendanceRate}%</div>
+              <div>Attendance Rate</div>
+            </div>
+          </div>
+
+          <div>
+            <h4 style="margin-bottom: 1rem; color: var(--text-dark);">👥 Student Attendance</h4>
+            ${attendanceList}
+          </div>
+        </div>
+      `;
+    }
+
+    // Load all available courses for enrollment
+    async function loadAllCourses() {
+      try {
+        const response = await fetch('/api/courses');
+        if (response.ok) {
+          allCourses = await response.json();
+          populateAvailableCoursesGrid();
+          populateCourseSelect();
+        }
+      } catch (error) {
+        console.error('Error loading all courses:', error);
+      }
+    }
+
+    // Load and display statistics
+    async function loadStats() {
+      // Active courses and groups
+      const uniqueCourseIds = new Set((schoolCourses || []).map(c => c.course_id));
+      document.getElementById('totalCourses').textContent = uniqueCourseIds.size;
+      document.getElementById('totalGroups').textContent = (schoolCourses || []).length;
+
+      // Enrolled students and open seats
+      document.getElementById('totalStudents').textContent = (schoolStudents || []).length;
+      const seats = (schoolCourses || []).reduce((acc, c) => {
+        const maxS = Number(c.max_students) || 0;
+        const curS = Number(c.current_students) || 0;
+        return { max: acc.max + maxS, cur: acc.cur + curS };
+      }, { max: 0, cur: 0 });
+      document.getElementById('openSeats').textContent = Math.max(seats.max - seats.cur, 0);
+
+  // Attendance rate and teachers metrics removed per request
+
+  // Upcoming classes and utilization
+      populateUpcomingClasses();
+  populateCapacityUtilization();
+    }
+
+  // Recent Activity removed per request
+
+    // Next 7 days classes based on schedule fields on schoolCourses
+    function populateUpcomingClasses() {
+      const tbody = document.getElementById('upcomingClassesBody');
+      if (!tbody) return;
+
+      const daysMap = {
+        sunday: 0, monday: 1, tuesday: 2, wednesday: 3, thursday: 4, friday: 5, saturday: 6
+      };
+
+      const upcoming = [];
+      const now = new Date();
+      const todayIdx = now.getDay();
+
+      (schoolCourses || []).forEach(c => {
+        const dayStr = String(c.day_of_week || '').toLowerCase();
+        const dow = daysMap[dayStr];
+        if (dow == null) return; // no schedule
+
+        // Find next occurrence within next 7 days
+        let delta = (dow - todayIdx + 7) % 7;
+        if (delta === 0) {
+          // if today, include as upcoming only if time not passed
+          delta = 0;
+        }
+        const nextDate = new Date(now);
+        nextDate.setDate(now.getDate() + delta);
+
+        upcoming.push({
+          date: nextDate,
+          timeStart: c.start_time || '',
+          timeEnd: c.end_time || '',
+          course: c.name || c.course_name || 'Course',
+          group: c.group_name || 'Group',
+          teacher: c.teacher_name || '—'
+        });
+      });
+
+      // Keep only next 7 days
+      const in7days = upcoming.filter(u => (u.date - now) <= 7 * 24 * 3600 * 1000 && (u.date - now) >= 0);
+      in7days.sort((a, b) => a.date - b.date);
+
+      if (in7days.length === 0) {
+        tbody.innerHTML = `
+          <tr><td colspan="5" style="text-align:center; color: var(--text-secondary); padding: 1rem;">No scheduled classes in the next 7 days</td></tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = in7days.slice(0, 10).map(u => `
+        <tr>
+          <td>${u.date.toLocaleDateString()}</td>
+          <td>${u.timeStart}${u.timeEnd ? ' - ' + u.timeEnd : ''}</td>
+          <td>${u.course}</td>
+          <td>${u.group}</td>
+          <td>${u.teacher}</td>
+        </tr>
+      `).join('');
+    }
+
+  // Alerts removed per request
+
+    // Group Capacity bars
+    function populateCapacityUtilization() {
+      const body = document.getElementById('capacityUtilBody');
+      if (!body) return;
+
+      const groups = (schoolCourses || []).map(c => {
+        const maxS = Number(c.max_students) || 0;
+        const curS = Number(c.current_students) || 0;
+        const pct = maxS ? Math.round((curS / maxS) * 100) : 0;
+        return {
+          label: `${c.name || c.course_name} — ${c.group_name}`,
+          pct,
+          curS,
+          maxS
+        };
+      });
+
+      if (groups.length === 0) {
+        body.innerHTML = '<div class="empty-state"><div class="empty-icon">📊</div><p>No groups yet</p></div>';
+        return;
+      }
+
+      // Order by highest utilization first
+      groups.sort((a, b) => b.pct - a.pct);
+
+      body.innerHTML = groups.map(g => `
+        <div style="margin: .5rem 0;">
+          <div style="display:flex; justify-content: space-between; font-size: 14px; margin-bottom: 4px;">
+            <span>${g.label}</span>
+            <span>${g.curS}/${g.maxS} • ${g.pct}%</span>
+          </div>
+          <div class="capacity-bar">
+            <div class="capacity-fill" style="width:${g.pct}%;"></div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Populate courses grid
+    function populateCoursesGrid() {
+      const grid = document.getElementById('coursesGrid');
+      grid.innerHTML = '';
+
+      if (schoolCourses.length === 0) {
+        grid.innerHTML = '<p style="text-align: center; color: var(--text-secondary);">No courses enrolled yet. Click "Enroll in New Course" to get started.</p>';
+        return;
+      }
+
+      schoolCourses.forEach(course => {
+        const courseCard = document.createElement('div');
+        courseCard.className = 'course-card';
+        
+        // Calculate course status based on dates
+        const isCompleted = course.end_date && new Date(course.end_date) < new Date();
+        const isUpcoming = course.start_date && new Date(course.start_date) > new Date();
+        
+        let status = 'active';
+        let statusText = 'ACTIVE';
+        let statusClass = 'status-active';
+        
+        if (isCompleted) {
+          status = 'completed';
+          statusText = 'COMPLETED';
+          statusClass = 'status-completed';
+        } else if (isUpcoming) {
+          status = 'upcoming';
+          statusText = 'UPCOMING';
+          statusClass = 'status-upcoming';
+        }
+        
+        // Generate course image or use default
+        const courseImage = course.image_url ? 
+          `<img src="${course.image_url}" alt="${course.name}" class="course-image">` :
+          `<div class="course-image">📚</div>`;
+        
+        courseCard.innerHTML = `
+          ${courseImage}
+          <div class="course-content">
+            <div class="course-header">
+              <div class="course-title">${course.name}</div>
+              <span class="course-status ${statusClass}">${statusText}</span>
+            </div>
+            <div style="background: var(--background-light); padding: 0.5rem; border-radius: 4px; margin-bottom: 1rem;">
+              <strong style="color: var(--primary-color);">👥 ${course.group_name}</strong>
+              <span style="color: var(--text-secondary); margin-left: 1rem;">${course.current_students}/${course.max_students} students</span>
+            </div>
+            <p style="color: var(--text-secondary); margin-bottom: 1rem; line-height: 1.4;">${course.description || 'No description available'}</p>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+              <span style="color: var(--text-secondary); font-weight: 600;">⏱️ ${course.total_hours} hours</span>
+              <span style="color: var(--primary-color); font-weight: 600;">�‍🏫 ${course.teacher_name}</span>
+            </div>
+            <div class="action-buttons">
+              <button class="btn primary-btn" onclick="viewCourseDetails(${course.course_id}, '${course.name}', '${course.group_name}')">👁️ View Details</button>
+              <button class="btn secondary-btn" onclick="viewCourseAttendance(${course.course_id}, ${course.group_id}, '${course.name}', '${course.group_name}')">📋 View Attendance</button>
+              <button class="btn success-btn" onclick="manageGroupStudents(${course.group_id}, '${course.name}', '${course.group_name}')">👥 Manage Students</button>
+              <button class="btn warning-btn" onclick="editGroup(${course.group_id}, '${course.group_name}', ${course.max_students}, '${course.name}')">✏️ Edit Group</button>
+            </div>
+          </div>
+        `;
+        grid.appendChild(courseCard);
+      });
+    }
+
+    // Populate available courses for enrollment
+    function populateAvailableCoursesGrid() {
+      const grid = document.getElementById('availableCoursesGrid');
+      grid.innerHTML = '';
+
+      console.log('🔍 DEBUGGING populateAvailableCoursesGrid:');
+      console.log('- allCourses:', allCourses);
+      console.log('- schoolCourses:', schoolCourses);
+
+      // Show ALL courses (including already enrolled ones) to allow multiple groups per course
+      // const enrolledCourseIds = schoolCourses.map(c => c.course_id);
+      // const availableCourses = allCourses.filter(c => !enrolledCourseIds.includes(c.id));
+      
+      const availableCourses = allCourses || [];
+      console.log('- availableCourses for grid:', availableCourses.length);
+
+      if (availableCourses.length === 0) {
+        grid.innerHTML = '<p style="text-align: center; color: var(--text-secondary);">No courses available!</p>';
+        return;
+      }
+
+      availableCourses.forEach(course => {
+        console.log('- Adding course to grid:', course.course_name);
+        const courseCard = document.createElement('div');
+        courseCard.className = 'course-card';
+        
+        // Check if already enrolled
+        const enrolledGroups = (schoolCourses || []).filter(c => c.course_id === course.id);
+        const statusText = enrolledGroups.length > 0 ? 
+          `${enrolledGroups.length} group(s) enrolled` : 'Available';
+        const statusClass = enrolledGroups.length > 0 ? 'status-enrolled' : 'status-pending';
+        
+        // Generate course image or use default
+        const courseImage = course.image_url ? 
+          `<img src="${course.image_url}" alt="${course.course_name}" class="course-image">` :
+          `<div class="course-image">🎓</div>`;
+        
+        courseCard.innerHTML = `
+          ${courseImage}
+          <div class="course-content">
+            <div class="course-header">
+              <div class="course-title">${course.course_name}</div>
+              <span class="course-status ${statusClass}">${statusText}</span>
+            </div>
+            <p style="color: var(--text-secondary); margin-bottom: 1rem; line-height: 1.4;">${course.description || 'No description available'}</p>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+              <span style="color: var(--text-secondary); font-weight: 600;">⏱️ ${course.total_hours} hours</span>
+              <span style="color: var(--primary-color); font-weight: 600;">💰 ₪${course.price || 'Free'}</span>
+            </div>
+            <div style="text-align: center;">
+              <button class="btn success-btn" onclick="quickEnrollCourse(${course.id})" style="width: 100%;">
+                ${enrolledGroups.length > 0 ? '➕ Add Another Group' : '🎯 Enroll School'}
+              </button>
+            </div>
+          </div>
+        `;
+        grid.appendChild(courseCard);
+      });
+    }
+
+    // Populate students table
+    function populateStudentsTable() {
+      console.log('=== Populating students table ===');
+      console.log('schoolStudents:', schoolStudents);
+      
+      const tbody = document.getElementById('studentsTable');
+      const noStudentsMessage = document.getElementById('noStudentsMessage');
+      const totalStudentsCount = document.getElementById('totalStudentsCount');
+      const totalCoursesWithStudents = document.getElementById('totalCoursesWithStudents');
+      
+      tbody.innerHTML = '';
+
+      if (schoolStudents.length === 0) {
+        console.log('No students found');
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; color: var(--text-secondary); padding: 40px;">No students enrolled yet</td></tr>';
+        if (noStudentsMessage) noStudentsMessage.style.display = 'block';
+        if (totalStudentsCount) totalStudentsCount.textContent = '0';
+        if (totalCoursesWithStudents) totalCoursesWithStudents.textContent = '0';
+        return;
+      }
+
+      console.log('Displaying', schoolStudents.length, 'students');
+      if (noStudentsMessage) noStudentsMessage.style.display = 'none';
+      
+      // Update summary counts
+      totalStudentsCount.textContent = schoolStudents.length;
+      const uniqueCourses = new Set(schoolStudents.map(student => student.course_id));
+      totalCoursesWithStudents.textContent = uniqueCourses.size;
+
+      schoolStudents.forEach(student => {
+        const row = document.createElement('tr');
+        const enrollmentDate = new Date(student.enrollment_date).toLocaleDateString();
+        const groupCapacity = `${student.current_students}/${student.max_students}`;
+        
+        row.innerHTML = `
+          <td>
+            <div class="student-info">
+              <strong>${student.student_name}</strong>
+              ${student.student_email ? `<small style="display: block; color: var(--text-secondary);">${student.student_email}</small>` : ''}
+            </div>
+          </td>
+          <td>
+            <div class="course-info">
+              <span class="course-name">${student.course_name}</span>
+            </div>
+          </td>
+          <td>
+            <span class="group-badge">${student.group_name}</span>
+          </td>
+          <td>
+            <span class="enrollment-date">${enrollmentDate}</span>
+          </td>
+          <td>
+            <div class="group-capacity">
+              <span class="capacity-text">${groupCapacity}</span>
+              <div class="capacity-bar">
+                <div class="capacity-fill" style="width: ${(student.current_students / student.max_students) * 100}%"></div>
+              </div>
+            </div>
+          </td>
+          <td>
+            <div class="action-buttons">
+              <button class="btn primary-btn btn-sm" onclick="viewStudentInGroup(${student.group_id}, '${student.course_name}', '${student.group_name}')" title="View Group Details">
+                👥 Group
+              </button>
+              <button class="btn danger-btn btn-sm" onclick="removeStudentFromGroup(${student.id}, '${student.student_name}')" title="Remove Student">
+                🗑️ Remove
+              </button>
+            </div>
+          </td>
+        `;
+        tbody.appendChild(row);
+      });
+    }
+
+    // Function to view student in group context
+    function viewStudentInGroup(groupId, courseName, groupName) {
+      manageGroupStudents(groupId, courseName, groupName);
+    }
+
+    // Edit Group functionality
+    let currentEditGroupId = null;
+    let currentEditCourseName = '';
+
+    function editGroup(groupId, groupName, maxStudents, courseName) {
+      currentEditGroupId = groupId;
+      currentEditCourseName = courseName;
+      
+      document.getElementById('editGroupTitle').textContent = `Edit Group - ${courseName}`;
+      document.getElementById('editGroupName').value = groupName;
+      document.getElementById('editMaxStudents').value = maxStudents;
+      
+      document.getElementById('editGroupModal').style.display = 'flex';
+    }
+
+    function closeEditGroupModal() {
+      document.getElementById('editGroupModal').style.display = 'none';
+      currentEditGroupId = null;
+      currentEditCourseName = '';
+    }
+
+    async function saveGroupChanges() {
+      const groupName = document.getElementById('editGroupName').value.trim();
+      const maxStudents = parseInt(document.getElementById('editMaxStudents').value);
+      
+      if (!groupName) {
+        alert('Please enter a group name');
+        document.getElementById('editGroupName').focus();
+        return;
+      }
+      
+      if (groupName.length > 50) {
+        alert('Group name must be 50 characters or less');
+        document.getElementById('editGroupName').focus();
+        return;
+      }
+      
+      if (!maxStudents || maxStudents < 1 || maxStudents > 100) {
+        alert('Please enter a valid maximum student count (1-100)');
+        document.getElementById('editMaxStudents').focus();
+        return;
+      }
+      
+      // Show loading state
+      const saveButton = document.querySelector('#editGroupModal .btn.success-btn');
+      const originalText = saveButton.textContent;
+      saveButton.textContent = 'Saving...';
+      saveButton.disabled = true;
+      
+      try {
+        const response = await fetch('/api/update-group', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            group_id: currentEditGroupId,
+            group_name: groupName,
+            max_students: maxStudents
+          })
+        });
+
+        const responseData = await response.json();
+
+        if (response.ok) {
+          closeEditGroupModal();
+          loadSchoolData(); // Refresh the course list
+          
+          // Show success message
+          showNotification(`Group "${groupName}" updated successfully!`, 'success');
+        } else {
+          alert(`Error: ${responseData.message || 'Failed to update group'}`);
+        }
+      } catch (error) {
+        console.error('Error updating group:', error);
+        alert('Network error occurred while updating group');
+      } finally {
+        // Reset button state
+        saveButton.textContent = originalText;
+        saveButton.disabled = false;
+      }
+    }
+
+    // Helper function to show notifications
+    function showNotification(message, type = 'info') {
+      const notification = document.createElement('div');
+      notification.style.cssText = `
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        padding: 15px 20px;
+        border-radius: 6px;
+        z-index: 9999;
+        animation: slideIn 0.3s ease;
+        font-weight: 500;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        ${type === 'success' ? 'background: var(--success-color); color: white;' : 
+          type === 'error' ? 'background: var(--danger-color); color: white;' : 
+          'background: var(--primary-color); color: white;'}
+      `;
+      notification.textContent = message;
+      document.body.appendChild(notification);
+      
+      setTimeout(() => {
+        notification.style.animation = 'slideOut 0.3s ease';
+        setTimeout(() => notification.remove(), 300);
+      }, 3000);
+    }
+
+    // Populate attendance table
+    function populateAttendanceTable() {
+      // This function is deprecated - using date-based reports instead
+      console.log('Attendance table view has been replaced with date-based reports');
+    }
+
+    // Populate course filter dropdown (deprecated - now using attendance course filter)
+    function populateCourseFilter() {
+      // This function is deprecated - attendance now uses populateAttendanceCourseFilter()
+      console.log('Course filter function deprecated');
+    }
+
+    // Populate group select for student assignment
+    function populateAssignCourseSelect() {
+      const select = document.getElementById('assignGroup');
+      if (!select) return;
+      select.innerHTML = '<option value="">Select a course group</option>';
+      (schoolCourses || []).forEach(course => {
+        const option = document.createElement('option');
+        option.value = course.group_id;
+        option.textContent = `${course.name || course.course_name} — ${course.group_name}`;
+        select.appendChild(option);
+      });
+    }
+
+    // Populate course select for enrollment
+    function populateCourseSelect() {
+      const select = document.getElementById('courseSelect');
+      select.innerHTML = '<option value="">Select a course...</option>';
+      
+      console.log('🔍 DEBUGGING populateCourseSelect:');
+      console.log('- allCourses:', allCourses);
+      console.log('- schoolCourses:', schoolCourses);
+      console.log('- allCourses length:', allCourses ? allCourses.length : 'undefined');
+      
+      // Show ALL courses (including already enrolled ones) to allow multiple groups per course
+      // const enrolledCourseIds = schoolCourses.map(c => c.course_id);
+      // const availableCourses = allCourses.filter(c => !enrolledCourseIds.includes(c.id));
+      
+      // Use all courses instead of filtering out enrolled ones
+      const availableCourses = allCourses || [];
+      console.log('- availableCourses length:', availableCourses.length);
+      
+      if (availableCourses.length === 0) {
+        console.log('⚠️ No courses available! Check if allCourses is loaded.');
+        select.innerHTML = '<option value="">No courses available</option>';
+        return;
+      }
+      
+      availableCourses.forEach(course => {
+        console.log('- Adding course to dropdown:', course.course_name);
+        const option = document.createElement('option');
+        option.value = course.id;
+        
+        // Check if this course is already enrolled to show additional info
+        const enrolledGroups = (schoolCourses || []).filter(c => c.course_id === course.id);
+        if (enrolledGroups.length > 0) {
+          option.textContent = `${course.course_name} (${course.total_hours} hrs) - ${enrolledGroups.length} group(s) enrolled`;
+          console.log('  ✅ Already enrolled:', enrolledGroups.length, 'groups');
+        } else {
+          option.textContent = `${course.course_name} (${course.total_hours} hrs)`;
+          console.log('  📝 New course (not enrolled)');
+        }
+        
+        select.appendChild(option);
+      });
+      
+      console.log('✅ populateCourseSelect completed. Dropdown options:', select.children.length);
+    }
+
+    // Navigation functions
+    function showSection(sectionName) {
+      // Hide all sections
+      document.querySelectorAll('.content-section').forEach(section => {
+        section.classList.remove('active');
+      });
+      
+      // Remove active class from all tabs
+      document.querySelectorAll('.nav-tab').forEach(tab => {
+        tab.classList.remove('active');
+      });
+      
+      // Show selected section
+      document.getElementById(`${sectionName}-section`).classList.add('active');
+      
+      // Add active class to clicked tab
+      event.target.classList.add('active');
+    }
+
+    // Modal functions
+    function openAddStudentModal() {
+      populateAssignCourseSelect();
+      document.getElementById('addStudentModal').classList.add('active');
+    }
+
+    function closeAddStudentModal() {
+      document.getElementById('addStudentModal').classList.remove('active');
+    }
+
+    function openEnrollCourseModal() {
+      // Refresh the course list when opening modal to ensure latest data
+      populateCourseSelect();
+      document.getElementById('enrollCourseModal').classList.add('active');
+    }
+
+    function closeEnrollCourseModal() {
+      document.getElementById('enrollCourseModal').classList.remove('active');
+    }
+
+    // Action functions
+    function addNewStudent() {
+      const name = document.getElementById('studentName').value.trim();
+      const groupId = document.getElementById('assignGroup').value;
+      if (!name) { alert('Please enter student name'); return; }
+      if (!groupId) { alert('Please select a course group'); return; }
+
+      const submitBtn = event.target;
+      const originalText = submitBtn.innerHTML;
+      submitBtn.innerHTML = '⏳ Adding...';
+      submitBtn.disabled = true;
+
+      fetch('/api/group-add-student', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ group_id: parseInt(groupId), student_name: name })
+      })
+      .then(response => response.json())
+      .then(data => {
+        if (data.message) {
+          alert('✅ ' + data.message);
+          closeAddStudentModal();
+          document.getElementById('studentName').value = '';
+          document.getElementById('assignGroup').value = '';
+          loadSchoolData();
+        } else {
+          alert('❌ Error: ' + (data.error || data.message || 'Unknown error'));
+        }
+      })
+      .catch(error => {
+        console.error('Error adding student:', error);
+        alert('❌ Error adding student: ' + error.message);
+      })
+      .finally(() => {
+        submitBtn.innerHTML = originalText;
+        submitBtn.disabled = false;
+      });
+    }
+
+    function enrollSchoolInCourse() {
+      const courseId = document.getElementById('courseSelect').value;
+      const expectedStudents = document.getElementById('expectedStudents').value;
+      const groupName = document.getElementById('groupName').value;
+
+      if (!courseId) {
+        alert('Please select a course');
+        return;
+      }
+
+      if (!groupName || groupName.trim() === '') {
+        alert('Please enter a group name');
+        return;
+      }
+
+      // Show loading state
+      const submitBtn = event.target;
+      const originalText = submitBtn.innerHTML;
+      submitBtn.innerHTML = '⏳ Creating Group...';
+      submitBtn.disabled = true;
+
+      // Call API to enroll school in course with group
+      fetch('/api/school-enroll-course', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          course_id: parseInt(courseId),
+          expected_students: expectedStudents ? parseInt(expectedStudents) : 20,
+          group_name: groupName.trim()
+        })
+      })
+      .then(response => response.json())
+      .then(data => {
+        if (data.message) {
+          alert('✅ ' + data.message);
+          closeEnrollCourseModal();
+          // Clear form
+          document.getElementById('courseSelect').value = '';
+          document.getElementById('expectedStudents').value = '20';
+          document.getElementById('groupName').value = 'Group A';
+          // Refresh the data
+          loadSchoolData();
+        } else {
+          alert('❌ Error: ' + (data.error || 'Unknown error occurred'));
+        }
+      })
+      .catch(error => {
+        console.error('Error enrolling in course:', error);
+        alert('❌ Error enrolling in course: ' + error.message);
+      })
+      .finally(() => {
+        // Restore button state
+        submitBtn.innerHTML = originalText;
+        submitBtn.disabled = false;
+      });
+    }
+
+    function quickEnrollCourse(courseId) {
+      const groupName = prompt('Enter group name for this course:', 'Group A');
+      
+      if (!groupName || groupName.trim() === '') {
+        alert('Group name is required for enrollment');
+        return;
+      }
+
+      if (confirm(`Enroll your school in this course with "${groupName}"?`)) {
+        // Show loading
+        const enrollBtn = event.target;
+        const originalText = enrollBtn.innerHTML;
+        enrollBtn.innerHTML = '⏳ Creating Group...';
+        enrollBtn.disabled = true;
+
+        // Call API to enroll school in course with group
+        fetch('/api/school-enroll-course', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            course_id: parseInt(courseId),
+            group_name: groupName.trim(),
+            expected_students: 20
+          })
+        })
+        .then(response => response.json())
+        .then(data => {
+          if (data.message) {
+            alert('✅ ' + data.message);
+            // Refresh the data
+            loadSchoolData();
+          } else {
+            alert('❌ Error: ' + (data.error || 'Unknown error occurred'));
+          }
+        })
+        .catch(error => {
+          console.error('Error enrolling in course:', error);
+          alert('❌ Error enrolling in course: ' + error.message);
+        })
+        .finally(() => {
+          // Restore button state
+          enrollBtn.innerHTML = originalText;
+          enrollBtn.disabled = false;
+        });
+      }
+    }
+
+    function generateAttendanceReport() {
+      // This function is deprecated - now using date-based attendance reports
+      showNotification('Please use the new date-based attendance reports', 'info');
+    }
+
+    // Modal management variables
+    let currentGroupId = null;
+    let currentCourseName = '';
+    let currentGroupName = '';
+
+    // Enhanced Course Details Modal
+    function viewCourseDetails(courseId, courseName, groupName) {
+      const course = schoolCourses.find(c => c.course_id === courseId && c.group_name === groupName);
+      
+      if (!course) {
+        alert('Course details not found');
+        return;
+      }
+
+      document.getElementById('courseDetailsTitle').textContent = `${courseName} - ${groupName}`;
+      
+      const detailsContent = `
+        <div class="course-detail-item">
+          <span class="course-detail-label">Course Name:</span>
+          <span class="course-detail-value">${course.name}</span>
+        </div>
+        <div class="course-detail-item">
+          <span class="course-detail-label">Group:</span>
+          <span class="course-detail-value">${course.group_name}</span>
+        </div>
+        <div class="course-detail-item">
+          <span class="course-detail-label">Teacher:</span>
+          <span class="course-detail-value">${course.teacher_name}</span>
+        </div>
+        <div class="course-detail-item">
+          <span class="course-detail-label">Total Hours:</span>
+          <span class="course-detail-value">${course.total_hours} hours</span>
+        </div>
+        <div class="course-detail-item">
+          <span class="course-detail-label">Students:</span>
+          <span class="course-detail-value">${course.current_students}/${course.max_students}</span>
+        </div>
+        <div class="course-detail-item">
+          <span class="course-detail-label">Schedule:</span>
+          <span class="course-detail-value">${course.day_of_week || 'Not scheduled'} ${course.start_time || ''} ${course.end_time ? '- ' + course.end_time : ''}</span>
+        </div>
+        <div class="course-detail-item">
+          <span class="course-detail-label">Description:</span>
+          <span class="course-detail-value">${course.description || 'No description available'}</span>
+        </div>
+        <div class="course-detail-item">
+          <span class="course-detail-label">Enrollment Date:</span>
+          <span class="course-detail-value">${new Date(course.enrollment_date).toLocaleDateString()}</span>
+        </div>
+      `;
+      
+      document.getElementById('courseDetailsContent').innerHTML = detailsContent;
+      document.getElementById('courseDetailsModal').classList.add('active');
+    }
+
+    function closeCourseDetailsModal() {
+      document.getElementById('courseDetailsModal').classList.remove('active');
+    }
+
+    // Enhanced Student Management Modal
+    function manageGroupStudents(groupId, courseName, groupName) {
+      currentGroupId = groupId;
+      currentCourseName = courseName;
+      currentGroupName = groupName;
+      
+      document.getElementById('studentManagementTitle').textContent = `Manage Students - ${courseName} (${groupName})`;
+      document.getElementById('newStudentName').value = '';
+      
+      loadGroupStudents(groupId);
+      document.getElementById('studentManagementModal').classList.add('active');
+    }
+
+    async function loadGroupStudents(groupId) {
+      const listContainer = document.getElementById('groupStudentsList');
+      listContainer.innerHTML = '<div class="loading">Loading students...</div>';
+      
+      try {
+        const response = await fetch(`/api/group-students/${groupId}`);
+        if (response.ok) {
+          const students = await response.json();
+          
+          if (students.length === 0) {
+            listContainer.innerHTML = '<p style="text-align: center; color: var(--text-secondary);">No students enrolled yet</p>';
+            return;
+          }
+          
+          const studentItems = students.map(student => `
+            <div class="student-item">
+              <div>
+                <strong>${student.student_name}</strong>
+                <small style="display: block; color: var(--text-secondary);">
+                  Enrolled: ${new Date(student.enrollment_date).toLocaleDateString()}
+                </small>
+              </div>
+              <button class="btn danger-btn btn-sm" onclick="removeStudentFromGroup(${student.id}, '${student.student_name}')">
+                Remove
+              </button>
+            </div>
+          `).join('');
+          
+          listContainer.innerHTML = studentItems;
+        } else {
+          listContainer.innerHTML = '<p style="color: var(--danger-color);">Error loading students</p>';
+        }
+      } catch (error) {
+        console.error('Error loading group students:', error);
+        listContainer.innerHTML = '<p style="color: var(--danger-color);">Error loading students</p>';
+      }
+    }
+
+    function closeStudentManagementModal() {
+      document.getElementById('studentManagementModal').classList.remove('active');
+      currentGroupId = null;
+      currentCourseName = '';
+      currentGroupName = '';
+    }
+
+    function addStudentToCurrentGroup() {
+      const studentName = document.getElementById('newStudentName').value.trim();
+      
+      if (!studentName) {
+        alert('Please enter a student name');
+        return;
+      }
+      
+      if (currentGroupId) {
+        addStudentToGroup(currentGroupId, studentName, currentCourseName, currentGroupName);
+        document.getElementById('newStudentName').value = '';
+      }
+    }
+
+    async function addStudentToGroup(groupId, studentName, courseName, groupName) {
+      try {
+        const response = await fetch('/api/group-add-student', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            group_id: groupId,
+            student_name: studentName
+          })
+        });
+
+        if (response.ok) {
+          // Refresh the group students list in the modal
+          loadGroupStudents(groupId);
+          loadSchoolData(); // Refresh the course list to update counts
+          
+          // Show success message
+          const messageDiv = document.createElement('div');
+          messageDiv.className = 'success-message';
+          messageDiv.style.cssText = 'background: var(--success-color); color: white; padding: 10px; border-radius: 4px; margin-bottom: 15px; text-align: center;';
+          messageDiv.textContent = `Student ${studentName} added successfully!`;
+          
+          const modalContent = document.querySelector('#studentManagementModal .modal-content');
+          modalContent.insertBefore(messageDiv, modalContent.firstChild);
+          
+          setTimeout(() => messageDiv.remove(), 3000);
+        } else {
+          const error = await response.text();
+          alert(`Error: ${error}`);
+        }
+      } catch (error) {
+        console.error('Error adding student to group:', error);
+        alert('Error adding student to group');
+      }
+    }
+
+    async function removeStudentFromGroup(studentId, studentName) {
+      if (!confirm(`Remove ${studentName} from this group?`)) {
+        return;
+      }
+      
+      try {
+        const response = await fetch(`/api/group-remove-student/${studentId}`, {
+          method: 'DELETE'
+        });
+
+        if (response.ok) {
+          loadGroupStudents(currentGroupId);
+          loadSchoolData(); // Refresh the course list to update counts
+        } else {
+          const error = await response.text();
+          alert(`Error: ${error}`);
+        }
+      } catch (error) {
+        console.error('Error removing student:', error);
+        alert('Error removing student');
+      }
+    }
+
+    function viewStudentDetails(studentId) {
+      alert(`View student details for ID: ${studentId}`);
+    }
+
+    // Modal event handlers
+    document.addEventListener('DOMContentLoaded', function() {
+      // Close modals when clicking outside
+      document.getElementById('courseDetailsModal').addEventListener('click', function(e) {
+        if (e.target === this) {
+          closeCourseDetailsModal();
+        }
+      });
+      
+      document.getElementById('studentManagementModal').addEventListener('click', function(e) {
+        if (e.target === this) {
+          closeStudentManagementModal();
+        }
+      });
+      
+      document.getElementById('editGroupModal').addEventListener('click', function(e) {
+        if (e.target === this) {
+          closeEditGroupModal();
+        }
+      });
+      
+      // Handle Enter key in group name input
+      document.getElementById('editGroupName').addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+          saveGroupChanges();
+        }
+      });
+      
+      document.getElementById('editMaxStudents').addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+          saveGroupChanges();
+        }
+      });
+      
+      // Handle Enter key in student name input
+      document.getElementById('newStudentName').addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+          addStudentToCurrentGroup();
+        }
+      });
+      
+      // Initialize data loading
+      loadSchoolData();
+    });
+
+    function editStudent(studentId) {
+      alert(`Edit student with ID: ${studentId}`);
+    }
+
+    function viewAttendanceDetails(recordId) {
+      alert(`View attendance details for record ID: ${recordId}`);
+    }
+
+    // Profile Management Functions
+    let profileDropdownOpen = false;
+
+    function toggleProfileDropdown() {
+        const dropdown = document.getElementById('profileDropdown');
+        profileDropdownOpen = !profileDropdownOpen;
+        
+        if (profileDropdownOpen) {
+            dropdown.classList.add('show');
+        } else {
+            dropdown.classList.remove('show');
+        }
+    }
+
+    // Close dropdown when clicking outside
+    document.addEventListener('click', function(event) {
+        const profileContainer = document.querySelector('.profile-container');
+        const dropdown = document.getElementById('profileDropdown');
+        
+        if (profileContainer && !profileContainer.contains(event.target) && profileDropdownOpen) {
+            dropdown.classList.remove('show');
+            profileDropdownOpen = false;
+        }
+    });
+
+    function handleImageUpload(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        
+        // Validate file type
+        if (!file.type.startsWith('image/')) {
+            showStatus('Please select a valid image file.', 'error');
+            return;
+        }
+        
+        // Validate file size (max 5MB)
+        if (file.size > 5 * 1024 * 1024) {
+            showStatus('Image size must be less than 5MB.', 'error');
+            return;
+        }
+        
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const imageData = e.target.result;
+            
+            // Update UI immediately
+            updateProfileImages(imageData);
+            
+            // Try to save to server
+            saveProfileImage(imageData)
+                .then(success => {
+                    if (success) {
+                        showStatus('Profile image updated successfully!', 'success');
+                    } else {
+                        // Server failed, use localStorage fallback
+                        saveProfileImageLocally(imageData);
+                        showStatus('Profile image saved locally (server unavailable).', 'success');
+                    }
+                })
+                .catch(error => {
+                    // Server error, use localStorage fallback
+                    saveProfileImageLocally(imageData);
+                    showStatus('Profile image saved locally (server unavailable).', 'success');
+                });
+        };
+        reader.readAsDataURL(file);
+    }
+
+    function updateProfileImages(imageData) {
+        const profileImg = document.getElementById('profileImg');
+        const profilePreviewImg = document.getElementById('profilePreviewImg');
+        
+        if (profileImg) profileImg.src = imageData;
+        if (profilePreviewImg) profilePreviewImg.src = imageData;
+    }
+
+    async function saveProfileImage(imageData) {
+        const currentUser = JSON.parse(localStorage.getItem('currentUser') || '{}');
+        console.log('🔍 Current user from localStorage (school rep):', currentUser);
+        
+        if (!currentUser.id) {
+            console.log('❌ No user ID found in localStorage (school rep)');
+            return false;
+        }
+        
+        console.log('📸 Uploading profile image for school rep user:', currentUser.id);
+        
+        try {
+            const response = await fetch('/api/profile/image', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    userId: currentUser.id,
+                    imageData: imageData
+                })
+            });
+            
+            return response.ok;
+        } catch (error) {
+            console.error('Error saving profile image:', error);
+            return false;
+        }
+    }
+
+    function saveProfileImageLocally(imageData) {
+        const currentUser = JSON.parse(localStorage.getItem('currentUser') || '{}');
+        localStorage.setItem(`profile_image_${currentUser.id}`, imageData);
+    }
+
+    function removeProfileImage() {
+        const defaultImage = "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHZpZXdCb3g9IjAgMCA0MCA0MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGNpcmNsZSBjeD0iMjAiIGN5PSIyMCIgcj0iMjAiIGZpbGw9IiM0ZDREM0IiLz4KPGC0cmNsZSBjeD0iMjAiIGN5PSIxNiIgcj0iNiIgZmlsbD0iI0ZGRkZGZiIvPgo8cGF0aCBkPSJNMzAgMzJDMzAgMjcuNTggMjUuNTIgMjQgMjAgMjRTMTAgMjcuNTggMTAgMzIiIGZpbGw9IiNGRkZGRkYiLz4KPC9zdmc+";
+        
+        // Update UI immediately
+        updateProfileImages(defaultImage);
+        
+        // Try to remove from server
+        removeProfileImageFromServer()
+            .then(success => {
+                if (success) {
+                    showStatus('Profile image removed successfully!', 'success');
+                } else {
+                    // Server failed, use localStorage fallback
+                    removeProfileImageLocally();
+                    showStatus('Profile image removed locally (server unavailable).', 'success');
+                }
+            })
+            .catch(error => {
+                // Server error, use localStorage fallback
+                removeProfileImageLocally();
+                showStatus('Profile image removed locally (server unavailable).', 'success');
+            });
+    }
+
+    async function removeProfileImageFromServer() {
+        const currentUser = JSON.parse(localStorage.getItem('currentUser') || '{}');
+        if (!currentUser.id) return false;
+        
+        try {
+            const response = await fetch('/api/profile/image', {
+                method: 'DELETE',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    userId: currentUser.id
+                })
+            });
+            
+            return response.ok;
+        } catch (error) {
+            console.error('Error removing profile image:', error);
+            return false;
+        }
+    }
+
+    function removeProfileImageLocally() {
+        const currentUser = JSON.parse(localStorage.getItem('currentUser') || '{}');
+        localStorage.removeItem(`profile_image_${currentUser.id}`);
+    }
+
+    function showStatus(message, type) {
+        const statusDiv = document.getElementById('uploadStatus');
+        if (statusDiv) {
+            statusDiv.textContent = message;
+            statusDiv.className = `status-message ${type}`;
+            statusDiv.style.display = 'block';
+            
+            setTimeout(() => {
+                statusDiv.style.display = 'none';
+            }, 3000);
+        }
+    }
+
+    async function loadProfileImage(userId) {
+        console.log('🔍 Loading profile image for user ID:', userId);
+        
+        if (!userId) {
+            console.warn('⚠️ No user ID provided to loadProfileImage');
+            return;
+        }
+        
+        // Try to load from server first
+        try {
+            console.log('🔍 Fetching profile image from server...');
+            const response = await fetch(`/api/profile/image/${userId}`);
+            if (response.ok) {
+                const data = await response.json();
+                console.log('✅ Server response:', data);
+                if (data.imageUrl) {
+                    // Server returns imageUrl, not imageData
+                    updateProfileImages(data.imageUrl);
+                    console.log('✅ Profile image loaded from server');
+                    return;
+                }
+            } else {
+                console.log('📝 No profile image found on server');
+            }
+        } catch (error) {
+            console.error('❌ Error loading profile image from server:', error);
+        }
+        
+        // Fallback to localStorage
+        const localImage = localStorage.getItem(`profile_image_${userId}`);
+        if (localImage) {
+            console.log('✅ Profile image loaded from localStorage');
+            updateProfileImages(localImage);
+        } else {
+            console.log('📝 No profile image found in localStorage either');
+        }
+    }
+
+    // New function to view attendance for a specific course
+    async function viewCourseAttendance(courseId, groupId, courseName, groupName) {
+      console.log('📋 Viewing attendance for course:', courseId, 'group:', groupId);
+      
+      // Switch to attendance section
+      showSection('attendance');
+      
+      // Hide default view and show course-specific view
+      document.getElementById('defaultAttendanceView').style.display = 'none';
+      document.getElementById('courseAttendanceView').style.display = 'block';
+      
+      // Update title
+      const titleElement = document.getElementById('courseAttendanceTitle');
+      titleElement.textContent = `Attendance History: ${courseName} - ${groupName}`;
+      
+      // Store current course info for filtering
+      window.currentAttendanceCourse = { courseId, groupId, courseName, groupName };
+      
+      // Load all attendance reports for this course
+      await loadAllAttendanceReportsForCourse(courseId, groupId);
+    }
+
+    // Load all attendance reports for a specific course
+    async function loadAllAttendanceReportsForCourse(courseId, groupId) {
+      const resultsDiv = document.getElementById('courseAttendanceResults');
+      
+      try {
+        resultsDiv.innerHTML = `
+          <div style="text-align: center; padding: 2rem;">
+            <div class="spinner" style="margin: 0 auto 1rem;"></div>
+            <p>Loading attendance reports for the last 30 days...</p>
+          </div>
+        `;
+
+        // Generate date range for the last 30 days
+        const dates = [];
+        const today = new Date();
+        for (let i = 0; i < 30; i++) {
+          const date = new Date(today);
+          date.setDate(today.getDate() - i);
+          const dateString = date.toISOString().split('T')[0]; // YYYY-MM-DD format
+          dates.push(dateString);
+        }
+
+        // Fetch attendance reports for each date
+        const allReports = [];
+        let completedRequests = 0;
+        
+        // Update progress as we fetch
+        const updateProgress = () => {
+          completedRequests++;
+          const progress = Math.round((completedRequests / dates.length) * 100);
+          resultsDiv.innerHTML = `
+            <div style="text-align: center; padding: 2rem;">
+              <div class="spinner" style="margin: 0 auto 1rem;"></div>
+              <p>Loading attendance reports... ${progress}% complete</p>
+              <div style="width: 200px; height: 8px; background: var(--border-color); border-radius: 4px; margin: 1rem auto;">
+                <div style="width: ${progress}%; height: 100%; background: var(--primary-color); border-radius: 4px; transition: width 0.3s;"></div>
+              </div>
+            </div>
+          `;
+        };
+
+        // Fetch reports concurrently but limit concurrent requests
+        const batchSize = 5;
+        for (let i = 0; i < dates.length; i += batchSize) {
+          const batch = dates.slice(i, i + batchSize);
+          const batchPromises = batch.map(async date => {
+            try {
+              const response = await fetch(`/api/attendance/report?course_id=${courseId}&date=${date}&group_id=${groupId}`);
+              updateProgress();
+              if (response.ok) {
+                const data = await response.json();
+                return data.map(record => ({ ...record, date }));
+              }
+              return [];
+            } catch (error) {
+              updateProgress();
+              console.warn(`Failed to fetch attendance for ${date}:`, error);
+              return [];
+            }
+          });
+          
+          const batchResults = await Promise.all(batchPromises);
+          batchResults.forEach(dayReports => {
+            allReports.push(...dayReports);
+          });
+        }
+
+        // Filter out empty results and display
+        const validReports = allReports.filter(report => report && report.student_name);
+        displayAllAttendanceReports(validReports, courseId, groupId);
+
+      } catch (error) {
+        console.error('Error loading all attendance reports:', error);
+        resultsDiv.innerHTML = `
+          <div style="text-align: center; color: var(--danger-color); padding: 2rem;">
+            <h4>❌ Error Loading Reports</h4>
+            <p>${error.message}</p>
+            <p style="color: var(--text-secondary); margin-top: 1rem;">There was an issue fetching the attendance data.</p>
+          </div>
+        `;
+      }
+    }
+
+    // Display all attendance reports with filtering options
+    function displayAllAttendanceReports(reports, courseId, groupId) {
+      const resultsDiv = document.getElementById('courseAttendanceResults');
+      
+      if (!reports || reports.length === 0) {
+        resultsDiv.innerHTML = `
+          <div style="text-align: center; color: var(--text-secondary); padding: 3rem;">
+            <h4 style="color: var(--primary-color); margin-bottom: 1rem;">📋 No Attendance Reports</h4>
+            <p style="font-size: 1.1rem; margin-bottom: 1rem;">No attendance records found for this course yet.</p>
+            <div style="background: var(--background-light); padding: 1rem; border-radius: var(--border-radius-medium); margin: 1rem 0;">
+              <strong>Course:</strong> ${window.currentAttendanceCourse.courseName} - ${window.currentAttendanceCourse.groupName}
+            </div>
+            <p style="color: var(--text-muted);">Teachers haven't submitted any attendance reports for this course yet.</p>
+          </div>
+        `;
+        return;
+      }
+
+      // Group reports by date for better organization
+      const reportsByDate = {};
+      reports.forEach(report => {
+        const date = report.date || report.attendance_date;
+        if (!reportsByDate[date]) {
+          reportsByDate[date] = [];
+        }
+        reportsByDate[date].push(report);
+      });
+
+      // Sort dates in descending order (newest first)
+      const sortedDates = Object.keys(reportsByDate).sort((a, b) => new Date(b) - new Date(a));
+
+      // Generate summary statistics
+      const totalReports = sortedDates.length;
+      const totalStudents = new Set(reports.map(r => r.student_id || r.student_name)).size;
+      const totalPresent = reports.filter(r => r.status === 'yes').length;
+      const totalAbsent = reports.filter(r => r.status === 'no' || r.status === 'absent').length;
+      const overallAttendanceRate = reports.length > 0 ? Math.round((totalPresent / reports.length) * 100) : 0;
+
+      // Generate HTML for all reports
+      const reportsHtml = sortedDates.map(date => {
+        const dateReports = reportsByDate[date];
+        const presentCount = dateReports.filter(r => r.status === 'yes').length;
+        const absentCount = dateReports.filter(r => r.status === 'no' || r.status === 'absent').length;
+        const dailyRate = Math.round((presentCount / dateReports.length) * 100);
+
+        const studentsList = dateReports.map(report => `
+          <div class="student-attendance-item" style="display: flex; justify-content: space-between; align-items: center; padding: 0.5rem; margin: 0.25rem 0; background: var(--background-light); border-radius: var(--border-radius-small); border-left: 3px solid ${report.status === 'yes' ? 'var(--success-color)' : 'var(--danger-color)'};">
+            <span>${report.student_name}</span>
+            <span class="attendance-status" style="padding: 0.2rem 0.5rem; border-radius: var(--border-radius-pill); font-size: 0.8rem; color: white; background: ${report.status === 'yes' ? 'var(--success-color)' : 'var(--danger-color)'};">
+              ${report.status === 'yes' ? '✅ Present' : '❌ Absent'}
+            </span>
+          </div>
+        `).join('');
+
+        return `
+          <div class="daily-report" style="margin: 1.5rem 0; border: 1px solid var(--border-color); border-radius: var(--border-radius-medium); overflow: hidden;" data-date="${date}">
+            <div style="background: var(--primary-color); color: white; padding: 1rem; display: flex; justify-content: space-between; align-items: center;">
+              <div>
+                <h4 style="margin: 0;">${new Date(date).toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</h4>
+                <small style="opacity: 0.9;">${dateReports.length} student(s) recorded</small>
+              </div>
+              <div style="text-align: right;">
+                <div style="font-size: 1.2rem; font-weight: bold;">${dailyRate}%</div>
+                <small>${presentCount} present, ${absentCount} absent</small>
+              </div>
+            </div>
+            <div style="padding: 1rem;">
+              ${studentsList}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      resultsDiv.innerHTML = `
+        <div style="padding: 1rem;">
+          <!-- Summary Statistics -->
+          <div style="text-align: center; margin-bottom: 2rem;">
+            <h3 style="color: var(--primary-color); margin-bottom: 1rem;">📊 Attendance Summary</h3>
+            <div style="background: var(--background-light); padding: 1rem; border-radius: var(--border-radius-medium); margin: 1rem 0;">
+              <strong>Course:</strong> ${window.currentAttendanceCourse.courseName} - ${window.currentAttendanceCourse.groupName}
+            </div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem; margin-bottom: 2rem;">
+            <div class="stat-card" style="text-align: center; padding: 1rem; background: var(--primary-color); color: white; border-radius: var(--border-radius-medium);">
+              <div style="font-size: 1.5rem; font-weight: bold;">${totalReports}</div>
+              <div style="font-size: 0.9rem;">Report Days</div>
+            </div>
+            <div class="stat-card" style="text-align: center; padding: 1rem; background: var(--success-color); color: white; border-radius: var(--border-radius-medium);">
+              <div style="font-size: 1.5rem; font-weight: bold;">${totalPresent}</div>
+              <div style="font-size: 0.9rem;">Total Present</div>
+            </div>
+            <div class="stat-card" style="text-align: center; padding: 1rem; background: var(--danger-color); color: white; border-radius: var(--border-radius-medium);">
+              <div style="font-size: 1.5rem; font-weight: bold;">${totalAbsent}</div>
+              <div style="font-size: 0.9rem;">Total Absent</div>
+            </div>
+            <div class="stat-card" style="text-align: center; padding: 1rem; background: var(--accent-color); color: white; border-radius: var(--border-radius-medium);">
+              <div style="font-size: 1.5rem; font-weight: bold;">${overallAttendanceRate}%</div>
+              <div style="font-size: 0.9rem;">Overall Rate</div>
+            </div>
+          </div>
+
+          <!-- Daily Reports -->
+          <div>
+            <h4 style="margin-bottom: 1rem; color: var(--text-dark);">📅 Daily Reports</h4>
+            ${reportsHtml}
+          </div>
+        </div>
+      `;
+
+      // Store all reports for filtering
+      window.allAttendanceReports = reports;
+      window.reportsByDate = reportsByDate;
+    }
+
+    // Apply date/month filters to attendance reports
+    function applyAttendanceFilters() {
+      const dateFilter = document.getElementById('attendanceDateFilter').value;
+      const monthFilter = document.getElementById('attendanceMonthFilter').value;
+      
+      if (!window.allAttendanceReports) return;
+      
+      let filteredReports = window.allAttendanceReports;
+      
+      // Apply date filter
+      if (dateFilter) {
+        filteredReports = filteredReports.filter(report => {
+          const reportDate = report.date || report.attendance_date;
+          return reportDate === dateFilter;
+        });
+      }
+      
+      // Apply month filter
+      if (monthFilter) {
+        filteredReports = filteredReports.filter(report => {
+          const reportDate = report.date || report.attendance_date;
+          return reportDate && reportDate.startsWith(monthFilter);
+        });
+      }
+      
+      // Display filtered results
+      displayAllAttendanceReports(filteredReports, window.currentAttendanceCourse.courseId, window.currentAttendanceCourse.groupId);
+      
+      // Show notification about filter results
+      const filterCount = filteredReports.length;
+      const totalCount = window.allAttendanceReports.length;
+      showNotification(`Showing ${filterCount} of ${totalCount} attendance records`, 'info');
+    }
+
+    // Clear attendance filters
+    function clearAttendanceFilters() {
+      document.getElementById('attendanceDateFilter').value = '';
+      document.getElementById('attendanceMonthFilter').value = '';
+      
+      if (window.allAttendanceReports) {
+        displayAllAttendanceReports(window.allAttendanceReports, window.currentAttendanceCourse.courseId, window.currentAttendanceCourse.groupId);
+        showNotification('Filters cleared', 'info');
+      }
+    }
+
+    // Go back to the attendance overview
+    function goBackToAttendanceOverview() {
+      document.getElementById('courseAttendanceView').style.display = 'none';
+      document.getElementById('defaultAttendanceView').style.display = 'block';
+      
+      // Clear stored data
+      window.currentAttendanceCourse = null;
+      window.allAttendanceReports = null;
+      window.reportsByDate = null;
+    }
+
+    function confirmSignOut() {
+      if (confirm('Are you sure you want to sign out?')) {
+        signOut();
+      }
+    }
+
+    function signOut() {
+      fetch('/api/logout', { method: 'POST' })
+        .then(res => {
+          if (res.ok) {
+            window.location.href = 'login.html';
+          } else {
+            alert('Sign out failed');
+          }
+        })
+        .catch(err => {
+          console.error('Error signing out:', err);
+          alert('Error signing out');
+        });
+    }
+  </script>
+</body>
+</html>

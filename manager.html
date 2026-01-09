@@ -1,0 +1,4705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Manager Dashboard</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#57b5a8" /> 
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;700&display=swap" rel="stylesheet">
+  
+  <style>
+    /* --- CSS Variables - MUST be consistent across all pages --- */
+    :root {
+      --primary-color: #57b5a8;     /* Teal - your main brand color */
+      --secondary-color: #bbc4c2;   /* Light gray - for secondary elements/backgrounds */
+      --accent-color: #c476ff;      /* Purple for specific emphasis/links */
+      --danger-color: #F47174;      /* Softer coral-red for delete/danger actions */
+      --success-color: #57b5a8;     /* Teal - same as primary for success, as per your request */
+      --survey-color: #6f3eac;      /* Darker purple for survey elements */
+
+      --text-dark: #333;             /* Dark text for most content */
+      --text-light: #ffffff;         /* Light text on dark backgrounds */
+      --text-muted: #666;            /* Muted text for smaller descriptions */
+      --background-light: #ffffff;   /* White background for cards/sections */
+      --background-dark: #f4f6f8;    /* Light gray for general page background */
+
+      --border-color-light: #ddd;    /* Light border for inputs */
+      --border-color-general: #eee;
+      --shadow-small: rgba(0,0,0,0.05);
+      --shadow-medium: rgba(0,0,0,0.08);
+      --shadow-large: rgba(0,0,0,0.15);
+      --shadow-heavy: rgba(0,0,0,0.2);
+
+      --border-radius-small: 5px;
+      --border-radius-medium: 8px;
+      --border-radius-large: 16px;
+      --border-radius-pill: 25px;
+
+      --transition-speed: 0.3s ease;
+      --font-family-primary: 'Roboto', sans-serif;
+    }
+
+    /* --- General Basic Rules --- */
+    * { box-sizing: border-box; }
+    
+    body {
+      margin: 0;
+      font-family: var(--font-family-primary); 
+      background: var(--background-dark); 
+      color: var(--text-dark); 
+      min-height: 100vh;
+    }
+
+    /* --- Header Bar --- */
+    .header-bar {
+      background: var(--primary-color);
+      padding: 1rem 2rem; 
+      position: sticky;
+      top: 0;
+      width: 100%;
+      box-shadow: 0 2px 6px var(--shadow-small);
+      z-index: 100;
+    }
+
+    .user-area {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 12px;
+      color: var(--text-light);
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+    .user-area #userText a {
+      color: var(--text-light); 
+      text-decoration: underline;
+    }
+
+    /* Profile Dropdown Styles */
+    .profile-container {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .profile-image {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      cursor: pointer;
+    }
+
+    .profile-name {
+      color: var(--text-light);
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .profile-dropdown {
+      position: absolute;
+      top: 100%;
+      right: 0;
+      background: var(--secondary-color);
+      border-radius: var(--border-radius);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+      min-width: 250px;
+      z-index: 1000;
+      display: none;
+      margin-top: 8px;
+    }
+
+    .profile-dropdown.show {
+      display: block;
+    }
+
+    .profile-section {
+      padding: 20px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .profile-section.no-border {
+      border-bottom: none;
+    }
+
+    .profile-preview {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      margin-bottom: 15px;
+    }
+
+    .profile-preview-image {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--primary-color);
+    }
+
+    .profile-info h3 {
+      margin: 0;
+      color: var(--text-light);
+      font-size: 1.1rem;
+    }
+
+    .profile-info p {
+      margin: 5px 0 0;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    .profile-upload-section {
+      margin-top: 15px;
+    }
+
+    .upload-buttons {
+      display: flex;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .upload-btn {
+      flex: 1;
+      padding: 8px 16px;
+      border: 1px solid var(--primary-color);
+      background: transparent;
+      color: var(--primary-color);
+      border-radius: var(--border-radius);
+      cursor: pointer;
+      font-size: 0.85rem;
+      transition: all 0.3s ease;
+    }
+
+    .upload-btn:hover {
+      background: var(--primary-color);
+      color: var(--text-light);
+    }
+
+    .upload-btn.danger {
+      border-color: #e74c3c;
+      color: #e74c3c;
+    }
+
+    .upload-btn.danger:hover {
+      background: #e74c3c;
+      color: white;
+    }
+
+    #profileImageInput {
+      display: none;
+    }
+
+    .status-message {
+      padding: 8px 12px;
+      border-radius: var(--border-radius);
+      margin-top: 10px;
+      font-size: 0.85rem;
+      display: none;
+    }
+
+    .status-message.success {
+      background: rgba(46, 204, 113, 0.1);
+      color: #2ecc71;
+      border: 1px solid rgba(46, 204, 113, 0.3);
+    }
+
+    .status-message.error {
+      background: rgba(231, 76, 60, 0.1);
+      color: #e74c3c;
+      border: 1px solid rgba(231, 76, 60, 0.3);
+    }
+
+    /* --- Buttons (Base) --- */
+    .btn {
+      cursor: pointer;
+      border: none;
+      border-radius: var(--border-radius-pill); 
+      padding: 0.6rem 1.2rem; 
+      font-weight: 600;
+      font-size: 0.85rem;
+      transition: background-color var(--transition-speed), transform 0.2s ease;
+      user-select: none;
+      white-space: nowrap;
+      display: inline-block;
+      text-decoration: none;
+    }
+
+    /* Primary Button (Larger, Teal) */
+    .primary-btn { 
+      background: var(--primary-color);
+      color: var(--text-light);
+      padding: 0.8rem 1.5rem; 
+      font-size: 1rem;
+      border-radius: var(--border-radius-medium); 
+    }
+    .primary-btn:hover {
+      background: #4a9e91; 
+      transform: translateY(-2px);
+    }
+
+    /* Danger Button - Red */
+    .danger-btn { 
+      background: var(--danger-color); 
+      color: var(--text-light);
+    }
+    .danger-btn:hover {
+      background: #dc5659; /* Darker shade of new danger color */
+      transform: translateY(-2px);
+    }
+
+    /* Secondary Button - Light Gray */
+    .secondary-btn { 
+      background: var(--secondary-color); 
+      color: var(--text-dark);
+    }
+    .secondary-btn:hover {
+      background: #a9b2b0; 
+      transform: translateY(-2px);
+    }
+
+    /* Accent Button - Purple */
+    .accent-btn {
+      background: var(--accent-color);
+      color: var(--text-light);
+    }
+    .accent-btn:hover {
+      background: #9f5ae8; /* Darker purple */
+      transform: translateY(-2px);
+    }
+
+    /* Success Button - Teal (now same as primary) */
+    .success-btn {
+      background: var(--success-color); /* This is now primary-color */
+      color: var(--text-light);
+    }
+    .success-btn:hover {
+      background: #4a9e91; /* Darker primary */
+      transform: translateY(-2px);
+    }
+
+    /* Text Button (no background, just underline) */
+    .text-btn {
+      background: transparent;
+      border: none;
+      color: var(--primary-color);
+      text-decoration: underline;
+      font-size: 0.9rem;
+      padding: 0; 
+      border-radius: 0; 
+    }
+    .text-btn:hover {
+      color: #4a9e91; 
+      transform: none; 
+    }
+
+    /* --- Container for main content --- */
+    .container {
+      max-width: 1200px; /* Wider for dashboard */
+      margin: 2.5rem auto 4rem;
+      padding: 0 1.5rem; 
+    }
+
+    /* --- Welcome Section --- */
+    .welcome-section {
+        margin-bottom: 2.5rem;
+    }
+    .welcome-section h1 {
+      font-size: 2.8rem;
+      font-weight: 700;
+      margin-bottom: 0.25rem;
+      color: var(--text-dark);
+    }
+    .subtitle {
+      font-size: 1.1rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-bottom: 2rem;
+    }
+
+    /* --- Stats Grid --- */
+    .stats-grid {
+      display: grid; /* Use grid for more control */
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); /* Responsive columns */
+      gap: 1.75rem;
+      margin-bottom: 3rem;
+    }
+    .stat-card {
+      background: var(--background-light);
+      padding: 2rem 1.5rem;
+      border-radius: var(--border-radius-large);
+      box-shadow: 0 4px 18px var(--shadow-medium);
+      text-align: center;
+      transition: transform var(--transition-speed);
+    }
+    .stat-card:hover { transform: translateY(-6px); }
+    .icon {
+      font-size: 3.5rem;
+      margin-bottom: 0.75rem;
+      color: var(--primary-color);
+    }
+    .stat-info span {
+      font-size: 2.25rem;
+      font-weight: 700;
+      display: block;
+      margin-bottom: 0.2rem;
+      color: var(--text-dark);
+    }
+    .stat-info small {
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    /* --- Dashboard Grid for Sections --- */
+    .dashboard-grid {
+        display: grid;
+        grid-template-columns: 2fr 1fr; /* Courses on left (2 parts), Purchases/Actions on right (1 part) */
+        gap: 2.5rem; /* Space between the main columns */
+        align-items: flex-start; /* Align sections to the top */
+    }
+
+    .courses-section, .purchase-section, .quick-actions {
+      background: var(--background-light);
+      border-radius: var(--border-radius-large);
+      padding: 2rem 2.5rem;
+      box-shadow: 0 8px 22px var(--shadow-small);
+      margin-bottom: 1.5rem; /* Reduced margin, as gap will handle spacing */
+    }
+
+    /* Specific styles for right column items */
+    .right-column {
+        display: flex;
+        flex-direction: column;
+        gap: 2.5rem; /* Space between purchase and actions section */
+    }
+
+    .courses-section h2, .purchase-section h2, .quick-actions h2 {
+      font-size: 2rem;
+      color: var(--primary-color);
+      margin-bottom: 1.5rem;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    /* Course List */
+    .course-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 1.5rem;
+      max-height: 400px;
+      overflow-y: auto;
+      padding-right: 6px;
+    }
+    .course-list::-webkit-scrollbar { width: 6px; }
+    .course-list::-webkit-scrollbar-thumb {
+      background-color: var(--primary-color);
+      border-radius: 10px;
+    }
+    .course-item {
+      background: var(--background-dark);
+      padding: 14px 18px;
+      border-radius: var(--border-radius-medium);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 600;
+      color: var(--text-dark); 
+      box-shadow: 0 2px 10px var(--shadow-small);
+      transition: background-color var(--transition-speed);
+    }
+    .course-item:hover { background-color: #eaf2f5; }
+    .course-item span {
+      font-size: 1rem;
+      flex-grow: 1;
+      margin-right: 15px; /* Space between text and buttons */
+    }
+    .course-item > div { /* Button container */
+        display: flex;
+        gap: 8px; /* Space between buttons */
+    }
+    .course-item > div button {
+      padding: 7px 14px;
+      font-size: 0.85rem;
+      border-radius: var(--border-radius-small);
+      font-weight: 600;
+      transition: background-color 0.25s ease;
+      border: none;
+      cursor: pointer;
+      color: white;
+    }
+
+    /* Purchase List Items */
+    .purchase-item {
+        background: var(--background-dark);
+        padding: 15px 20px;
+        border-radius: var(--border-radius-medium);
+        box-shadow: 0 2px 10px var(--shadow-small);
+        margin-bottom: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        font-size: 0.95rem;
+        transition: background-color var(--transition-speed);
+    }
+    .purchase-item:hover { background-color: #eaf2f5; }
+    .purchase-item strong {
+        color: var(--primary-color);
+        font-size: 1.1rem;
+    }
+    .purchase-item em {
+        color: var(--text-dark);
+        font-style: normal;
+        font-weight: 600;
+    }
+    .purchase-details p {
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--text-muted);
+    }
+    .purchase-details p span {
+        color: var(--text-dark);
+    }
+    .purchase-actions {
+        display: flex;
+        gap: 10px;
+        margin-top: 10px;
+        justify-content: flex-end; /* Align buttons to the right */
+    }
+    .purchase-actions button {
+        padding: 8px 16px;
+        font-size: 0.85rem;
+        border-radius: var(--border-radius-medium);
+    }
+
+    /* Quick Actions Section */
+    .quick-actions {
+        display: flex;
+        flex-direction: column;
+        gap: 15px; /* Space between buttons */
+        align-items: center; /* Center buttons */
+        padding: 2.5rem;
+    }
+    .quick-actions h2 {
+        margin-bottom: 2rem;
+    }
+    .quick-actions .btn {
+        width: 80%; /* Make buttons wider in this section */
+        max-width: 300px;
+        padding: 1rem 1.5rem; /* Larger padding for these main actions */
+        font-size: 1rem;
+    }
+
+    .modal {
+  display: none;
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background: rgba(0,0,0,0.6);
+  justify-content: center;
+  align-items: center;
+  z-index: 999;
+}
+.modal-content {
+  background: white;
+  padding: 20px;
+  border-radius: 10px;
+  width: 90%;
+  max-width: 500px;
+}
+.close-btn {
+  background: #ccc;
+  color: #333;
+}
+
+
+    /* --- Responsive adjustments --- */
+    @media (max-width: 992px) {
+      .dashboard-grid {
+        grid-template-columns: 1fr; /* Stack columns on smaller screens */
+      }
+      .quick-actions {
+          flex-direction: row; /* Layout buttons horizontally on medium screens */
+          flex-wrap: wrap; /* Allow wrapping */
+          justify-content: center;
+      }
+      .quick-actions .btn {
+          width: 45%; /* Adjust width for horizontal layout */
+          margin-bottom: 10px; /* Add margin for wrapping */
+      }
+    }
+
+    @media (max-width: 768px) {
+      .stats-grid { 
+        grid-template-columns: 1fr; /* Stack stats cards */
+      }
+      .course-item, .purchase-item { 
+        flex-direction: column; 
+        align-items: flex-start; 
+      }
+      .course-item > div, .purchase-actions {
+        margin-top: 10px;
+        display: flex;
+        width: 100%;
+        justify-content: flex-start;
+      }
+      .quick-actions {
+          flex-direction: column; /* Stack buttons vertically again on small screens */
+          align-items: center;
+      }
+      .quick-actions .btn {
+          width: 100%; /* Full width on small screens */
+          max-width: none;
+      }
+    }
+
+    .form-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+}
+
+.form-row {
+  display: flex;
+  flex-direction: column;
+}
+
+.form-row label {
+  font-weight: 600;
+  margin-bottom: 6px;
+  color: var(--text-dark);
+}
+
+.form-row input,
+.form-row select {
+  padding: 10px 14px;
+  font-size: 1rem;
+  border-radius: var(--border-radius-medium);
+  border: 1px solid var(--border-color-light);
+  background: var(--background-dark);
+  color: var(--text-dark);
+}
+
+.form-row input:focus,
+.form-row select:focus {
+  outline: none;
+  border-color: var(--primary-color);
+  box-shadow: 0 0 3px var(--primary-color);
+}
+
+.form-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 1rem;
+}
+
+/* School Management Section */
+.school-management-section {
+  margin-top: 3rem;
+  background: var(--background-light);
+  border-radius: var(--border-radius-large);
+  padding: 2rem;
+  box-shadow: 0 2px 8px var(--shadow-medium);
+}
+
+.school-management-section h2 {
+  color: var(--primary-color);
+  margin-bottom: 1.5rem;
+  font-size: 1.8rem;
+}
+
+.school-controls {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 2rem;
+  flex-wrap: wrap;
+}
+
+.schools-container {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.school-card {
+  background: var(--background-light);
+  border: 1px solid var(--border-color-light);
+  border-radius: var(--border-radius-medium);
+  padding: 1rem;
+  box-shadow: 0 2px 4px var(--shadow-small);
+  transition: all var(--transition-speed);
+  margin-bottom: 1rem;
+}
+
+.school-card:hover {
+  box-shadow: 0 4px 12px var(--shadow-medium);
+}
+
+.school-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 0.8rem;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.school-info h3 {
+  color: var(--text-dark);
+  margin: 0 0 0.3rem 0;
+  font-size: 1.1rem;
+}
+
+.school-info .location {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.school-actions {
+  display: flex;
+  gap: 0.3rem;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+}
+
+.school-actions .btn {
+  padding: 0.4rem 0.7rem;
+  font-size: 0.8rem;
+  min-width: auto;
+}
+
+.school-courses {
+  margin-top: 0.8rem;
+}
+
+.school-courses h4 {
+  color: var(--text-dark);
+  margin: 0 0 0.5rem 0;
+  font-size: 0.95rem;
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.courses-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.course-item {
+  background: var(--background-dark);
+  border: 1px solid var(--border-color-general);
+  border-radius: var(--border-radius-small);
+  padding: 0.8rem;
+  position: relative;
+  margin-bottom: 0.5rem;
+}
+
+.course-item:hover {
+  background-color: #eaf2f5;
+}
+
+.course-item.completed {
+  background: linear-gradient(135deg, #e8f5e8, #f0f8f0);
+  border-color: var(--success-color);
+}
+
+.course-item.completed::before {
+  content: "✓ COMPLETED";
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  background: var(--success-color);
+  color: white;
+  padding: 0.2rem 0.5rem;
+  border-radius: var(--border-radius-small);
+  font-size: 0.7rem;
+  font-weight: bold;
+}
+
+.course-name {
+  font-weight: 600;
+  color: var(--text-dark);
+  margin-bottom: 0.3rem;
+  display: block;
+  font-size: 0.9rem;
+}
+
+.course-details {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  line-height: 1.3;
+  margin-bottom: 0.5rem;
+}
+
+.course-details div {
+  margin-bottom: 0.2rem;
+  display: inline-block;
+  margin-right: 1rem;
+}
+
+.course-actions {
+  display: flex;
+  gap: 0.3rem;
+  flex-wrap: wrap;
+}
+
+.course-actions .btn {
+  padding: 0.3rem 0.6rem;
+  font-size: 0.75rem;
+  min-width: auto;
+}
+
+.course-status {
+  display: inline-block;
+  padding: 0.2rem 0.6rem;
+  border-radius: var(--border-radius-pill);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.status-active {
+  background: #e3f2fd;
+  color: #1976d2;
+}
+
+.status-completed {
+  background: #e8f5e8;
+  color: #2e7d32;
+}
+
+.status-upcoming {
+  background: #fff3e0;
+  color: #f57c00;
+}
+
+.status-ended {
+  background: #fce4ec;
+  color: #c2185b;
+}
+
+.no-courses {
+  text-align: center;
+  color: var(--text-muted);
+  font-style: italic;
+  padding: 2rem;
+  background: var(--background-dark);
+  border-radius: var(--border-radius-small);
+}
+
+/* Modal Enhancements */
+.modal {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.6);
+  z-index: 1000;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal.show {
+  display: flex;
+}
+
+.modal-content {
+  background: var(--background-light);
+  border-radius: var(--border-radius-large);
+  box-shadow: 0 8px 32px var(--shadow-heavy);
+  max-width: 500px;
+  width: 90%;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1.5rem 2rem;
+  border-bottom: 1px solid var(--border-color-general);
+}
+
+.modal-header h3 {
+  margin: 0;
+  color: var(--text-dark);
+}
+
+.close {
+  font-size: 1.8rem;
+  cursor: pointer;
+  color: var(--text-muted);
+  transition: color var(--transition-speed);
+}
+
+.close:hover {
+  color: var(--danger-color);
+}
+
+.modal-body {
+  padding: 2rem;
+}
+
+.form-group {
+  margin-bottom: 1.5rem;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 0.5rem;
+  color: var(--text-dark);
+  font-weight: 500;
+}
+
+.form-group input,
+.form-group select {
+  width: 100%;
+  padding: 0.8rem;
+  border: 1px solid var(--border-color-light);
+  border-radius: var(--border-radius-small);
+  font-size: 1rem;
+  transition: border-color var(--transition-speed);
+}
+
+.form-group input:focus,
+.form-group select:focus {
+  outline: none;
+  border-color: var(--primary-color);
+  box-shadow: 0 0 0 2px rgba(87, 181, 168, 0.2);
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 1rem;
+  margin-top: 2rem;
+}
+
+/* Representative Management Styles */
+.representative-search {
+  background: var(--background-dark);
+  padding: 1.5rem;
+  border-radius: var(--border-radius-medium);
+  margin-bottom: 1.5rem;
+}
+
+.user-search-result {
+  background: var(--primary-color);
+  color: var(--text-light);
+  padding: 1rem;
+  border-radius: var(--border-radius-medium);
+  margin: 1rem 0;
+}
+
+.user-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.school-assignment {
+  background: rgba(255, 255, 255, 0.1);
+  padding: 1rem;
+  border-radius: var(--border-radius-small);
+}
+
+.representatives-list {
+  max-height: 400px;
+  overflow-y: auto;
+}
+
+.all-representatives-list {
+  max-height: 500px;
+  overflow-y: auto;
+}
+
+.representative-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem;
+  background: var(--background-dark);
+  border-radius: var(--border-radius-small);
+  margin-bottom: 0.5rem;
+}
+
+.representative-info {
+  flex: 1;
+}
+
+.representative-info strong {
+  display: block;
+  color: var(--text-dark);
+}
+
+.representative-info small {
+  color: var(--text-muted);
+}
+
+.representative-actions {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.representative-actions .btn {
+  padding: 0.4rem 0.8rem;
+  font-size: 0.8rem;
+}
+
+/* Representative Management Sections */
+.representative-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 3rem;
+}
+
+.section {
+  padding: 2rem;
+  background: var(--background-dark);
+  border-radius: var(--border-radius-medium);
+  border: 1px solid var(--border-color-general);
+}
+
+.section h4 {
+  color: var(--primary-color);
+  margin-bottom: 1rem;
+  font-size: 1.2rem;
+}
+
+.create-rep-section {
+  border-left: 4px solid var(--success-color);
+}
+
+.assign-rep-section {
+  border-left: 4px solid var(--primary-color);
+}
+
+.current-reps-section {
+  border-left: 4px solid var(--accent-color);
+}
+
+.form-group {
+  margin-bottom: 1rem;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-weight: 600;
+  color: var(--text-dark);
+}
+
+.form-group input,
+.form-group select {
+  width: 100%;
+  padding: 0.75rem;
+  border: 1px solid var(--border-color-light);
+  border-radius: var(--border-radius-small);
+  font-size: 1rem;
+  transition: border-color var(--transition-speed);
+}
+
+.form-group input:focus,
+.form-group select:focus {
+  outline: none;
+  border-color: var(--primary-color);
+  box-shadow: 0 0 0 2px rgba(87, 181, 168, 0.1);
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 1rem;
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border-color-general);
+}
+
+/* School Edit Representative Styles */
+.current-rep-display {
+  padding: 10px;
+  border: 1px solid var(--border-color-light);
+  border-radius: var(--border-radius-small);
+  background: var(--background-light);
+  margin-bottom: 10px;
+}
+
+.no-rep {
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+.rep-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.rep-details strong {
+  display: block;
+  color: var(--text-dark);
+}
+
+.rep-details small {
+  color: var(--text-muted);
+}
+
+.rep-search-result {
+  margin-top: 10px;
+  padding: 10px;
+  border-radius: var(--border-radius-small);
+  display: none;
+}
+
+.rep-found {
+  background: var(--primary-color);
+  color: var(--text-light);
+}
+
+.rep-not-found {
+  background: var(--danger-color);
+  color: var(--text-light);
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .school-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  
+  .school-actions {
+    width: 100%;
+    justify-content: flex-start;
+  }
+  
+  .courses-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .course-actions {
+    justify-content: flex-start;
+  }
+  
+  .modal-content {
+    width: 95%;
+    margin: 1rem;
+  }
+  
+  .modal-body {
+    padding: 1.5rem;
+  }
+}
+
+/* Custom Searchable Dropdown Styles */
+.searchable-select-container {
+  position: relative;
+}
+
+.dropdown-options {
+  border: 1px solid var(--border-color-light);
+  border-top: none;
+  background: white;
+  max-height: 200px;
+  overflow-y: auto;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.dropdown-option {
+  padding: 10px 12px;
+  cursor: pointer;
+  border-bottom: 1px solid #f0f0f0;
+  transition: background-color 0.2s;
+}
+
+.dropdown-option:hover {
+  background-color: var(--primary-color);
+  color: white;
+}
+
+.dropdown-option.selected {
+  background-color: var(--primary-color);
+  color: white;
+}
+
+.dropdown-option:last-child {
+  border-bottom: none;
+}
+
+.dropdown-option.no-results {
+  color: var(--text-muted);
+  font-style: italic;
+  cursor: default;
+}
+
+.dropdown-option.no-results:hover {
+  background-color: transparent;
+  color: var(--text-muted);
+}
+
+.dropdown-arrow {
+  transition: transform 0.2s;
+}
+
+.dropdown-arrow.open {
+  transform: translateY(-50%) rotate(180deg);
+}
+
+/* Custom scrollbar for dropdown */
+.dropdown-options::-webkit-scrollbar {
+  width: 6px;
+}
+
+.dropdown-options::-webkit-scrollbar-track {
+  background: #f1f1f1;
+}
+
+.dropdown-options::-webkit-scrollbar-thumb {
+  background: var(--primary-color);
+  border-radius: 3px;
+}
+
+.dropdown-options::-webkit-scrollbar-thumb:hover {
+  background: var(--primary-hover);
+}
+
+  </style>
+</head>
+<body>
+
+  <header class="header-bar">
+    <div class="user-area">
+      <div class="profile-container">
+        <img id="profileImg" src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHZpZXdCb3g9IjAgMCA0MCA0MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGNpcmNsZSBjeD0iMjAiIGN5PSIyMCIgcj0iMjAiIGZpbGw9IiM0ZDREM0IiLz4KPGC0cmNsZSBjeD0iMjAiIGN5PSIxNiIgcj0iNiIgZmlsbD0iI0ZGRkZGRiIvPgo8cGF0aCBkPSJNMzAgMzJDMzAgMjcuNTggMjUuNTIgMjQgMjAgMjRTMTAgMjcuNTggMTAgMzIiIGZpbGw9IiNGRkZGRkYiLz4KPC9zdmc+" alt="Profile" class="profile-image" onclick="toggleProfileDropdown()">
+        <span class="profile-name" onclick="toggleProfileDropdown()" id="profileName">Manager</span>
+        
+        <div class="profile-dropdown" id="profileDropdown">
+          <div class="profile-section">
+            <div class="profile-preview">
+              <img id="profilePreviewImg" src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHZpZXdCb3g9IjAgMCA0MCA0MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGNpcmNsZSBjeD0iMjAiIGN5PSIyMCIgcj0iMjAiIGZpbGw9IiM0ZDREM0IiLz4KPGC0cmNsZSBjeD0iMjAiIGN5PSIxNiIgcj0iNiIgZmlsbD0iI0ZGRkZGRiIvPgo8cGF0aCBkPSJNMzAgMzJDMzAgMjcuNTggMjUuNTIgMjQgMjAgMjRTMTAgMjcuNTggMTAgMzIiIGZpbGw9IiNGRkZGRkYiLz4KPC9zdmc+" alt="Profile Preview" class="profile-preview-image">
+              <div class="profile-info">
+                <h3 id="profileDisplayName">Manager</h3>
+                <p>Manager Dashboard</p>
+              </div>
+            </div>
+            
+            <div class="profile-upload-section">
+              <input type="file" id="profileImageInput" accept="image/*" onchange="handleImageUpload(event)">
+              <div class="upload-buttons">
+                <button class="upload-btn" onclick="document.getElementById('profileImageInput').click()">
+                  Upload Image
+                </button>
+                <button class="upload-btn danger" onclick="removeProfileImage()">
+                  Remove
+                </button>
+              </div>
+              <div id="uploadStatus" class="status-message"></div>
+            </div>
+          </div>
+          
+          <div class="profile-section no-border">
+            <button class="btn secondary-btn" onclick="window.location.href='home.html'" style="width: 100%; margin-bottom: 8px;">
+              Home
+            </button>
+            <button class="btn danger-btn" onclick="signOut()" style="width: 100%;">
+              Sign Out
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="welcome-section">
+      <h1>Welcome, <span id="managerName">Manager</span>!</h1>
+      <p class="subtitle">Administration Panel</p>
+    </section>
+
+    <section class="stats-grid">
+      <div class="stat-card">
+        <div class="icon">📚</div>
+        <div class="stat-info">
+          <span id="totalCourses">0</span>
+          <small>Total Courses</small>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="icon">👩‍🏫</div>
+        <div class="stat-info">
+          <span id="totalTeachers">0</span>
+          <small>Total Teachers</small>
+        </div>
+      </div>
+    </section>
+
+    <div class="dashboard-grid">
+        <section class="courses-section">
+          <h2>Manage Courses</h2>
+          <div id="courseList" class="course-list"></div>
+        </section>
+
+        <div class="right-column">
+            <section class="purchase-section">
+              <h2>🛒 Pending Purchase Requests</h2>
+              <div id="purchaseList" class="course-list"></div>
+            </section>
+
+            <section class="quick-actions">
+                <h2>Quick Actions</h2>
+                <button class="btn success-btn primary-btn" onclick="addCourse()">+ Add New Course</button>
+                <button class="btn accent-btn primary-btn" onclick="window.location.href='test.html'">User List</button>
+                <button class="btn danger-btn primary-btn" onclick="confirmSignOut()">Sign Out</button> 
+            </section>
+        </div>
+    </div>
+
+    <!-- School Management Section -->
+    <section class="school-management-section">
+      <h2>🏫 School Management</h2>
+      <div class="school-controls">
+        <button class="btn primary-btn" onclick="refreshSchoolData()">🔄 Refresh</button>
+        <button class="btn accent-btn" onclick="openRepresentativeManager()">👥 Manage Representatives</button>
+      </div>
+      
+      <div id="schoolsList" class="schools-container">
+        <!-- Schools will be loaded here -->
+      </div>
+    </section>
+  </main>
+
+  <!-- School Edit Modal -->
+  <div id="schoolEditModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="schoolModalTitle">Edit School</h3>
+        <span class="close" onclick="closeSchoolModal()">&times;</span>
+      </div>
+      <div class="modal-body">
+        <form id="schoolEditForm">
+          <input type="hidden" id="editSchoolId">
+          
+          <div class="form-group">
+            <label for="editSchoolName">School Name:</label>
+            <input type="text" id="editSchoolName" required>
+          </div>
+          
+          <div class="form-group">
+            <label for="editSchoolLocation">Location:</label>
+            <input type="text" id="editSchoolLocation" required>
+          </div>
+          
+          <div class="form-group">
+            <label for="editSchoolEmail">Contact Email:</label>
+            <input type="email" id="editSchoolEmail">
+          </div>
+          
+          <div class="form-group">
+            <label for="editSchoolPhone">Phone:</label>
+            <input type="tel" id="editSchoolPhone">
+          </div>
+          
+          <!-- Representative Management Section -->
+          <div class="form-group">
+            <label>Current Representative:</label>
+            <div id="currentRepresentative" class="current-rep-display">
+              <!-- Representative info will be loaded here -->
+            </div>
+            <div class="rep-actions" style="margin-top: 10px;">
+              <button type="button" class="btn accent-btn" onclick="changeRepresentative()">Change Representative</button>
+              <button type="button" class="btn danger-btn" onclick="removeCurrentRepresentative()" id="removeRepBtn" style="display: none;">Remove Representative</button>
+            </div>
+            <div id="repSearchSection" style="display: none; margin-top: 15px; padding: 15px; background: var(--background-dark); border-radius: var(--border-radius-medium);">
+              <h4>🔍 Select New Representative</h4>
+              
+              <!-- Custom Searchable Dropdown -->
+              <div class="form-group">
+                <label for="repSearchableSelect">Choose from School Representatives:</label>
+                <div style="display: flex; gap: 10px; margin-top: 5px;">
+                  <div class="searchable-select-container" style="flex: 1; position: relative;">
+                    <!-- Search Input that looks like a select -->
+                    <input type="text" id="repSearchableSelect" placeholder="Search and select a representative..." 
+                           style="width: 100%; padding: 8px 30px 8px 8px; border: 1px solid var(--border-color-light); border-radius: var(--border-radius-small); background: white; cursor: pointer;"
+                           onclick="toggleRepDropdown()" oninput="filterRepOptions(this.value)" readonly>
+                    
+                    <!-- Dropdown Arrow -->
+                    <span class="dropdown-arrow" onclick="toggleRepDropdown()" 
+                          style="position: absolute; right: 8px; top: 50%; transform: translateY(-50%); cursor: pointer; user-select: none;">▼</span>
+                    
+                    <!-- Dropdown Options -->
+                    <div id="repDropdownOptions" class="dropdown-options" 
+                         style="display: none; position: absolute; top: 100%; left: 0; right: 0; background: white; border: 1px solid var(--border-color-light); border-top: none; border-radius: 0 0 var(--border-radius-small) var(--border-radius-small); max-height: 200px; overflow-y: auto; z-index: 1000; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+                      <!-- Options will be populated here -->
+                    </div>
+                  </div>
+                  <button type="button" class="btn primary-btn" onclick="selectRepresentative()">Assign</button>
+                </div>
+              </div>
+              
+              <!-- Results count -->
+              <div id="repSearchCount" style="font-size: 0.85em; color: var(--text-muted); margin-top: 5px;"></div>
+              
+              <div id="repSearchResult" class="rep-search-result"></div>
+            </div>
+          </div>
+          
+          <div class="form-actions">
+            <button type="button" class="btn secondary-btn" onclick="closeSchoolModal()">Cancel</button>
+            <button type="submit" class="btn primary-btn">Save Changes</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Course Assignment Modal -->
+  <div id="courseAssignModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Assign Course to School</h3>
+        <span class="close" onclick="closeCourseAssignModal()">&times;</span>
+      </div>
+      <div class="modal-body">
+        <form id="courseAssignForm">
+          <input type="hidden" id="assignSchoolId">
+          
+          <div class="form-group">
+            <label for="assignCourseSearchable">Select Course:</label>
+            <div class="searchable-select-container" style="position: relative;">
+              <!-- Search Input that looks like a select -->
+              <input type="text" id="assignCourseSearchable" placeholder="Search and select a course..." 
+                     style="width: 100%; padding: 8px 30px 8px 8px; border: 1px solid var(--border-color-light); border-radius: var(--border-radius-small); background: white; cursor: pointer;"
+                     onclick="toggleCourseDropdown()" oninput="filterCourseOptions(this.value)" readonly required>
+              
+              <!-- Dropdown Arrow -->
+              <span class="course-dropdown-arrow" onclick="toggleCourseDropdown()" 
+                    style="position: absolute; right: 8px; top: 50%; transform: translateY(-50%); cursor: pointer; user-select: none;">▼</span>
+              
+              <!-- Dropdown Options -->
+              <div id="courseDropdownOptions" class="dropdown-options" 
+                   style="display: none; position: absolute; top: 100%; left: 0; right: 0; background: white; border: 1px solid var(--border-color-light); border-top: none; border-radius: 0 0 var(--border-radius-small) var(--border-radius-small); max-height: 250px; overflow-y: auto; z-index: 1000; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+                <!-- Options will be populated here -->
+              </div>
+            </div>
+            <!-- Results count -->
+            <div id="courseSearchCount" style="font-size: 0.85em; color: var(--text-muted); margin-top: 5px;"></div>
+          </div>
+          
+          <div class="form-group">
+            <label for="assignGroupName">Group Name:</label>
+            <input type="text" id="assignGroupName" value="Group A" required>
+          </div>
+          
+          <div class="form-group">
+            <label for="assignMaxStudents">Max Students:</label>
+            <input type="number" id="assignMaxStudents" value="20" min="1" max="50" required>
+          </div>
+          
+          <div class="form-actions">
+            <button type="button" class="btn secondary-btn" onclick="closeCourseAssignModal()">Cancel</button>
+            <button type="submit" class="btn success-btn">Assign Course</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Representative Management Modal -->
+  <div id="representativeModal" class="modal">
+    <div class="modal-content" style="max-width:900px; max-height:90vh; overflow-y:auto; padding: 2rem;">
+      <div class="modal-header">
+        <h3>👥 Manage School Representatives</h3>
+        <span class="close" onclick="closeRepresentativeModal()">&times;</span>
+      </div>
+      <div class="modal-body">
+        <div class="representative-sections">
+          
+          <!-- Section 1: All School Representatives -->
+          <div class="section all-reps-section">
+            <h4>👥 All School Representatives</h4>
+            <p>Manage school assignments for all representatives:</p>
+            
+            <div id="allRepresentativesList" class="all-representatives-list">
+              <!-- All representatives will be loaded here -->
+            </div>
+          </div>
+
+          <!-- Section 2: Current Assignments -->
+          <div class="section current-reps-section">
+            <h4>� Current School Assignments</h4>
+            <div id="representativesList" class="representatives-list">
+              <!-- Current representatives will be loaded here -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Representative Modal -->
+  <div id="editRepresentativeModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>✏️ Edit School Representative</h3>
+        <span class="close" onclick="closeEditRepresentativeModal()">&times;</span>
+      </div>
+      <div class="modal-body">
+        <form id="editRepresentativeForm">
+          <input type="hidden" id="editRepId">
+          
+          <div class="form-group">
+            <label for="editRepName">Full Name:</label>
+            <input type="text" id="editRepName" placeholder="Enter representative's full name" required>
+          </div>
+          
+          <div class="form-group">
+            <label for="editRepEmail">Email:</label>
+            <input type="email" id="editRepEmail" placeholder="Enter representative's email" required>
+          </div>
+          
+          <div class="form-group">
+            <label for="editRepSchool">Assign to School:</label>
+            <select id="editRepSchool">
+              <option value="">Select a school...</option>
+              <!-- Schools will be populated dynamically -->
+            </select>
+          </div>
+          
+          <div class="form-actions">
+            <button type="button" class="btn secondary-btn" onclick="closeEditRepresentativeModal()">Cancel</button>
+            <button type="button" class="btn success-btn" onclick="updateRepresentative()">Update Representative</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function loadPurchases() {
+      fetch('/api/purchases')
+        .then(res => res.json())
+        .then(purchases => {
+          const list = document.getElementById('purchaseList');
+          list.innerHTML = '';
+          if (!purchases.length) {
+            list.innerHTML = '<p style="text-align:center; color:var(--text-muted);">No pending requests.</p>';
+            return;
+          }
+
+          purchases.forEach(p => {
+            const item = document.createElement('div');
+            item.className = 'purchase-item';
+            item.innerHTML = `
+              <div>
+                <strong>${p.name}</strong> requested <em>${p.course_name}</em>
+              </div>
+              <div class="purchase-details">
+                <p>📞 <span>${p.phone}</span></p>
+                <p>💬 <span>${p.message}</span></p>
+              </div>
+              <div class="purchase-actions">
+                <button class="btn success-btn" onclick="deletePurchase(${p.id}, true)">✅ Approve</button>
+                <button class="btn danger-btn" onclick="deletePurchase(${p.id}, false)">❌ Reject</button>
+              </div>
+            `;
+            list.appendChild(item);
+          });
+        })
+        .catch(err => {
+          console.error('Failed to load purchases:', err);
+          document.getElementById('purchaseList').innerHTML = '<p style="color:var(--danger-color);">Failed to load purchases</p>';
+        });
+    }
+
+    function deletePurchase(id, approved) {
+      const confirmationText = approved ? "Are you sure you want to approve and remove this purchase request?" : "Are you sure you want to reject and remove this purchase request?";
+      if (!confirm(confirmationText)) return;
+
+      fetch(`/api/purchases/${id}`, { method: 'DELETE' })
+        .then(res => {
+          if (res.ok) {
+            alert(`Purchase request ${approved ? 'approved' : 'rejected'} and removed.`);
+            loadPurchases(); // Reload just purchases instead of whole page
+          } else {
+            res.text().then(alert);
+          }
+        })
+        .catch(err => alert('Error processing purchase: ' + err.message));
+    }
+
+    // Old initialization code - now handled in main DOMContentLoaded listener
+    /*
+    window.addEventListener('DOMContentLoaded', () => {
+      loadPurchases(); 
+      
+      const name = localStorage.getItem('studentName') || 'Manager';
+      document.getElementById('managerName').textContent = name;
+
+      fetch('/api/courses')
+        .then(res => res.json())
+        .then(courses => {
+          const courseList = document.getElementById('courseList');
+          document.getElementById('totalCourses').innerHTML = `${courses.length}<br><small>Total Courses</small>`;
+          if (!courses.length) {
+            courseList.innerHTML = '<p style="text-align:center; color:var(--text-muted);">No courses added yet.</p>';
+          } else {
+            courses.forEach(course => {
+              const div = document.createElement('div');
+              div.className = 'course-item';
+              div.innerHTML = `
+                <span>${course.course_name} (by ${course.teacher || 'N/A'}, ${course.total_hours} hrs)</span>
+                <div>
+                  <button class="btn accent-btn" onclick="editCourse(${course.id}, '${course.course_name.replace(/'/g, "\\'")}', ${course.total_hours}, '${course.teacher_id || ''}')">Edit</button>
+                  <button class="btn danger-btn" onclick="deleteCourse(${course.id}, '${course.course_name.replace(/'/g, "\\'")}')">Delete</button>
+                  <button class="btn accent-btn" onclick="window.location.href='tag-manager.html?course_id=${course.id}'">Tags</button>
+                  <button class="btn primary-btn" onclick="openSendEmailModal(${course.id}, '${course.course_name.replace(/'/g, "\\'")}')">📧 Email</button>
+                </div>`;
+              courseList.appendChild(div);
+            });
+          }
+        })
+        .catch(err => {
+          console.error('Error loading courses:', err);
+          document.getElementById('courseList').innerHTML = '<p style="color:var(--danger-color);">Failed to load courses</p>';
+        });
+
+      fetch('/api/teachers/count')
+        .then(res => res.json())
+        .then(data => {
+          document.getElementById('totalTeachers').innerHTML = `${data.total}<br><small>Total Teachers</small>`;
+        })
+        .catch(err => {
+          console.error('Error loading teacher count:', err);
+          document.getElementById('totalTeachers').innerHTML = `Error<br><small>Total Teachers</small>`;
+        });
+
+      fetch('/api/current-user')
+        .then(res => res.ok ? res.json() : Promise.reject())
+        .then(user => {
+          // Store user in localStorage for profile image functionality
+          localStorage.setItem('currentUser', JSON.stringify(user));
+          console.log('💾 User saved to localStorage:', user);
+          
+          const userText = document.getElementById('userText');
+          userText.innerHTML = `${user.name} (<a href="#" id="roleLink" style="color:var(--text-light); text-decoration:underline;">${user.role}</a>)`;
+
+          document.getElementById('roleLink').onclick = () => {
+            if (user.role === 'manager') {
+              window.location.href = 'manager.html';
+            } else if (user.role === 'teacher') {
+              window.location.href = 'teacher.html';
+            }
+          };
+
+          if (document.getElementById('managerName')) {
+            document.getElementById('managerName').textContent = user.name;
+          }
+          
+          // Load profile image after user is loaded
+          if (user.id) {
+            loadProfileImage(user.id);
+          }
+        })
+        .catch(() => {
+          document.getElementById('userText').textContent = 'Guest';
+        });
+    });
+    */
+
+    function editCourse(id, currentName, currentHours, currentTeacherId) {
+      const newName = prompt("Enter new course name:", currentName);
+      if (!newName) { alert("Course name is required."); return; }
+
+      const newHours = prompt("Enter new total hours:", currentHours);
+      if (!newHours || isNaN(newHours)) { alert("Invalid total hours."); return; }
+
+      const newTeacherId = prompt("Enter new teacher ID (number):", currentTeacherId || '');
+      if (!newTeacherId || isNaN(newTeacherId)) { alert("Invalid teacher ID."); return; }
+
+      // Optional: Add start_date and end_date prompts if your backend requires them.
+      // For now, I'll keep them optional to avoid breaking existing functionality
+      // if your API doesn't strictly need them for PUT operations.
+      // If your API does require them, uncomment and adjust:
+      /*
+      const startDate = prompt("Enter course start date (YYYY-MM-DD):", "2024-01-01"); // Default or current if available
+      if (!startDate || !/^\d{4}-\d{2}-\d{2}$/.test(startDate)) {
+        alert("Invalid start date format.");
+        return;
+      }
+
+      const endDate = prompt("Enter course end date (YYYY-MM-DD):", "2024-12-31"); // Default or current if available
+      if (!endDate || !/^\d{4}-\d{2}-\d{2}$/.test(endDate)) {
+        alert("Invalid end date format.");
+        return;
+      }
+      */
+
+      fetch(`/api/courses/${id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: newName,
+          total_hours: parseInt(newHours),
+          teacher_id: parseInt(newTeacherId)
+          // Uncomment if required by your API:
+          // start_date: startDate,
+          // end_date: endDate
+        })
+      })
+      .then(res => {
+        if (res.ok) {
+          alert(`Course "${newName}" updated successfully!`);
+          location.reload();
+        } else {
+          res.text().then(msg => alert('Failed to update course: ' + msg));
+        }
+      })
+      .catch(err => {
+        console.error('Edit failed:', err);
+        alert('Error updating course: ' + err.message);
+      });
+    }
+
+    function deleteCourse(id, courseName) {
+      if (confirm(`Are you sure you want to delete "${courseName}"? This action cannot be undone.`)) {
+        fetch(`/api/courses/${id}`, { method: 'DELETE' })
+          .then(res => {
+            if (res.ok) {
+              alert(`Course "${courseName}" deleted.`);
+              location.reload();
+            } else {
+              res.text().then(msg => alert('Failed to delete course: ' + msg));
+            }
+          })
+          .catch(err => {
+            console.error('Delete failed:', err);
+            alert('Error deleting course: ' + err.message);
+          });
+      }
+    }
+
+    function confirmSignOut() {
+      if (confirm("Are you sure you want to sign out?")) {
+        signOut();
+      }
+    }
+
+   function addCourse() {
+  // Load teachers into the dropdown
+  fetch('/api/teachers')
+    .then(res => res.json())
+    .then(teachers => {
+      const teacherSelect = document.getElementById('newTeacherSelect');
+      teacherSelect.innerHTML = '<option value="">-- Select a Teacher --</option>';
+      teachers.forEach(teacher => {
+        const opt = document.createElement('option');
+        opt.value = teacher.id;
+        opt.textContent = `${teacher.name} (${teacher.email})`;
+        teacherSelect.appendChild(opt);
+      });
+
+      // Load available tags and set up the form
+      loadAvailableTagsForManager();
+      setMinimumDateForManager();
+      
+      document.getElementById('addCourseModal').style.display = 'flex';
+    })
+    .catch(err => {
+      alert('Failed to load teachers: ' + err.message);
+      console.error(err);
+    });
+
+}
+
+function closeAddModal() {
+  document.getElementById('addCourseModal').style.display = 'none';
+  document.getElementById('addCourseForm').reset();
+}
+
+// Second old event listener - now handled in main DOMContentLoaded listener  
+/*
+// Move the event listener inside DOMContentLoaded to ensure the form exists
+window.addEventListener('DOMContentLoaded', function() {
+  console.log('🔍 DOMContentLoaded - Looking for addCourseForm...');
+  const addCourseForm = document.getElementById('addCourseForm');
+  console.log('Form found:', !!addCourseForm);
+  
+  // Also check for form elements
+  const elements = [
+    'newCourseName', 'newCourseDesc', 'newScheduleType', 
+    'newStartDate', 'newEndDate', 'newTeacherSelect'
+  ];
+  elements.forEach(id => {
+    const element = document.getElementById(id);
+    console.log(`Element ${id}:`, !!element);
+  });
+  
+  if (addCourseForm) {
+    console.log('✅ Adding submit event listener to addCourseForm');
+    addCourseForm.addEventListener('submit', async function (e) {
+      console.log('🚀 Form submission started!');
+      e.preventDefault();
+      
+      // Basic Information
+      console.log('📋 Collecting form data...');
+      const name = document.getElementById('newCourseName').value.trim();
+      const description = document.getElementById('newCourseDesc').value.trim();
+      const image_url = document.getElementById('newCourseImage').value.trim();
+      console.log('Basic info:', { name, description });
+  
+  // Course Tags
+  const availableTagsElement = document.getElementById('newAvailableTags');
+  const availableTags = availableTagsElement ? Array.from(availableTagsElement.selectedOptions).map(opt => opt.value) : [];
+  const customTagsValue = document.getElementById('newCustomTags')?.value || '';
+  const customTags = customTagsValue
+      .split(',')
+      .map(tag => tag.trim())
+      .filter(tag => tag.length > 0);
+  const tags = [...availableTags, ...customTags].join(',');
+  
+  // Schedule & Timing
+  const total_hours = parseInt(document.getElementById('newCourseHours')?.value?.trim()) || 0;
+  const price = parseFloat(document.getElementById('newPrice')?.value?.trim()) || 0;
+  const schedule_type = document.getElementById('newScheduleType')?.value || '';
+  const start_time = document.getElementById('newStartTime')?.value || '';
+  const end_time = document.getElementById('newEndTime')?.value || '';
+  const daysElement = document.getElementById('newDays');
+  const day_of_week = daysElement ? Array.from(daysElement.selectedOptions).map(opt => opt.value).join(',') : '';
+  const schedule_notes = document.getElementById('newScheduleNotes')?.value?.trim() || '';
+  console.log('Schedule info:', { schedule_type, start_time, end_time, day_of_week });
+  
+  // Course Duration
+  const start_date = document.getElementById('newStartDate')?.value || '';
+  const end_date = document.getElementById('newEndDate')?.value || '';
+  
+  // Instructors
+  console.log('Collecting instructors...');
+  let instructors;
+  try {
+    instructors = collectNewInstructorsData();
+  } catch (error) {
+    console.error('Error collecting instructor data:', error);
+    instructors = [];
+  }
+  const teacherId = document.getElementById('newTeacherSelect')?.value || '';
+  
+  // Target Audience
+  console.log('Collecting audience info...');
+  const targetAudienceElement = document.getElementById('newTargetAudience');
+  const target_audience = targetAudienceElement ? Array.from(targetAudienceElement.selectedOptions).map(opt => opt.value).join(',') : '';
+  const prerequisites = document.getElementById('newPrerequisites')?.value?.trim() || '';
+  const min_age = parseInt(document.getElementById('newMinAge')?.value) || null;
+  const max_students = parseInt(document.getElementById('newMaxStudents')?.value) || null;
+  
+  // Additional Information
+  console.log('Collecting additional info...');
+  const certification = document.getElementById('newCertification')?.value || '';
+  const difficulty = document.getElementById('newDifficulty')?.value || '';
+  const constraints = document.getElementById('newConstraints')?.value?.trim() || '';
+  const notes = document.getElementById('newNotes')?.value?.trim() || '';
+
+  console.log('All data collected successfully!');
+
+  // Validation
+  const validationErrors = [];
+  
+  // Required field validation
+  if (!name) validationErrors.push('Course name is required');
+  if (!description) validationErrors.push('Course description is required');
+  if (isNaN(total_hours) || total_hours <= 0) validationErrors.push('Valid total weekly hours is required');
+  if (isNaN(price) || price < 0) validationErrors.push('Valid price is required');
+  if (!schedule_type) validationErrors.push('Schedule type is required');
+  if (!start_date) validationErrors.push('Course start date is required');
+  if (!end_date) validationErrors.push('Course end date is required');
+  if (!teacherId) validationErrors.push('Primary instructor is required');
+  if (!target_audience) validationErrors.push('Target audience selection is required');
+  if (!difficulty) validationErrors.push('Difficulty level is required');
+  
+  // Fixed schedule validation
+  if (schedule_type === 'fixed') {
+      if (!start_time) validationErrors.push('Start time is required for fixed schedule');
+      if (!end_time) validationErrors.push('End time is required for fixed schedule');
+      if (!day_of_week) validationErrors.push('Course days are required for fixed schedule');
+      
+      // Validate time logic
+      if (start_time && end_time && start_time >= end_time) {
+          validationErrors.push('End time must be after start time');
+      }
+  }
+  
+  // Date validation
+  if (!validateNewDates()) {
+      const startDate = new Date(start_date);
+      const endDate = new Date(end_date);
+      const today = new Date();
+      
+      // Critical errors that prevent submission
+      if (startDate <= today) {
+          validationErrors.push('Course start date must be in the future');
+      }
+      if (endDate <= startDate) {
+          validationErrors.push('Course end date must be after start date');
+      }
+  }
+  
+  // Show validation errors if any
+  if (validationErrors.length > 0) {
+      alert('Please fix the following errors:\n• ' + validationErrors.join('\n• '));
+      return;
+  }
+  
+  // Confirmation for courses starting soon (but allow them)
+  const today = new Date();
+  const startDate = new Date(start_date);
+  const daysUntilStart = Math.ceil((startDate - today) / (1000 * 60 * 60 * 24));
+  
+  if (daysUntilStart < 7) {
+      const confirmed = confirm(
+          `⚠️ Warning: This course starts in ${daysUntilStart} days. ` +
+          'Starting a course with very short notice may not give enough time for preparation. ' +
+          'Are you sure you want to continue?'
+      );
+      if (!confirmed) return;
+  } else if (daysUntilStart < 30) {
+      const confirmed = confirm(
+          `⚠️ Notice: This course starts in ${daysUntilStart} days. ` +
+          'While this is allowed, starting a course with less than a month notice may not give enough time for student enrollment and proper preparation. ' +
+          'Do you want to continue?'
+      );
+      if (!confirmed) return;
+  }
+
+  // Conflict check temporarily disabled for debugging
+
+  const courseData = {
+    name,
+    description,
+    image_url,
+    tags,
+    total_hours,
+    price,
+    schedule_type,
+    start_time: schedule_type === 'fixed' ? start_time : null,
+    end_time: schedule_type === 'fixed' ? end_time : null,
+    day_of_week: schedule_type === 'fixed' ? day_of_week : null,
+    schedule_notes,
+    start_date,
+    end_date,
+    instructors: JSON.stringify(instructors),
+    target_audience,
+    prerequisites,
+    min_age,
+    max_students,
+    certification,
+    difficulty,
+    constraints,
+    notes,
+    teacher_id: parseInt(teacherId)
+  };
+
+  try {
+    console.log('📤 Submitting course data:', courseData);
+    console.log('🌐 Making fetch request to /api/courses...');
+    
+    const res = await fetch('/api/courses', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(courseData)
+    });
+
+    console.log('📨 Response received:', res.status, res.statusText);
+
+    if (!res.ok) {
+      const msg = await res.text();
+      console.error('❌ Server error:', msg);
+      throw new Error(msg);
+    }
+
+    const data = await res.json();
+    console.log('✅ Success response:', data);
+    alert(`✅ Course "${data.course ? data.course.name : name}" created successfully!\n\nCourse ID: ${data.id}\nYou can now start accepting enrollments.`);
+    closeAddModal();
+    location.reload();
+  } catch (err) {
+    console.error('💥 Error creating course:', err);
+    alert('❌ Failed to create course: ' + err.message + '\n\nPlease check your input and try again.');
+  }
+    });
+  }
+});
+*/
+
+// ========== NEW COMPREHENSIVE COURSE FORM FUNCTIONS ==========
+
+// Load available tags for course creation in manager
+async function loadAvailableTagsForManager() {
+    try {
+        const response = await fetch('/api/tags');
+        if (response.ok) {
+            const tags = await response.json();
+            const select = document.getElementById('newAvailableTags');
+            if (select) {
+                select.innerHTML = tags.map(tag => 
+                    `<option value="${tag.name}">${tag.name}</option>`
+                ).join('');
+                
+                // Add event listener for tag selection
+                select.addEventListener('change', updateNewTagsPreview);
+                document.getElementById('newCustomTags').addEventListener('input', updateNewTagsPreview);
+            }
+        }
+    } catch (error) {
+        console.error('Error loading tags:', error);
+    }
+}
+
+// Update tags preview for manager form
+function updateNewTagsPreview() {
+    const availableTags = Array.from(document.getElementById('newAvailableTags').selectedOptions).map(opt => opt.value);
+    const customTags = document.getElementById('newCustomTags').value
+        .split(',')
+        .map(tag => tag.trim())
+        .filter(tag => tag.length > 0);
+    
+    const allTags = [...availableTags, ...customTags];
+    const tagsList = document.getElementById('newTagsList');
+    
+    if (allTags.length === 0) {
+        tagsList.textContent = 'None selected';
+        tagsList.style.color = '#666';
+    } else {
+        tagsList.innerHTML = allTags.map(tag => 
+            `<span style="background: #3498db; color: white; padding: 2px 8px; border-radius: 12px; margin: 2px; display: inline-block; font-size: 12px;">${tag}</span>`
+        ).join('');
+        tagsList.style.color = 'inherit';
+    }
+}
+
+// Toggle schedule fields based on schedule type for manager form
+function toggleNewScheduleFields() {
+    const scheduleType = document.getElementById('newScheduleType').value;
+    const fixedFields = document.getElementById('newFixedScheduleFields');
+    const flexibleFields = document.getElementById('newFlexibleScheduleFields');
+    
+    // Hide all fields first
+    fixedFields.style.display = 'none';
+    flexibleFields.style.display = 'none';
+    
+    // Show relevant fields
+    if (scheduleType === 'fixed' || scheduleType === 'hybrid') {
+        fixedFields.style.display = 'block';
+    }
+    if (scheduleType === 'flexible' || scheduleType === 'hybrid') {
+        flexibleFields.style.display = 'block';
+    }
+    
+    // Update required fields
+    const startTime = document.getElementById('newStartTime');
+    const endTime = document.getElementById('newEndTime');
+    const days = document.getElementById('newDays');
+    
+    if (scheduleType === 'fixed') {
+        startTime.required = true;
+        endTime.required = true;
+        days.required = true;
+    } else {
+        startTime.required = false;
+        endTime.required = false;
+        days.required = false;
+    }
+}
+
+// Set minimum date to one month from today for manager form
+function setMinimumDateForManager() {
+    const today = new Date();
+    const nextWeek = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 7);
+    const minDate = nextWeek.toISOString().split('T')[0];
+    
+    const startDateInput = document.getElementById('newStartDate');
+    const endDateInput = document.getElementById('newEndDate');
+    
+    if (startDateInput) {
+        startDateInput.min = minDate;
+        // Set default to one month from now
+        const oneMonthFromNow = new Date(today.getFullYear(), today.getMonth() + 1, today.getDate());
+        startDateInput.value = oneMonthFromNow.toISOString().split('T')[0];
+    }
+    if (endDateInput) {
+        endDateInput.min = minDate;
+    }
+}
+
+// Validate course dates for manager form
+function validateNewDates() {
+    const startDate = new Date(document.getElementById('newStartDate').value);
+    const endDate = new Date(document.getElementById('newEndDate').value);
+    const today = new Date();
+    const oneWeekFromNow = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 7);
+    const oneMonthFromNow = new Date(today.getFullYear(), today.getMonth() + 1, today.getDate());
+    
+    const messageDiv = document.getElementById('newDateValidationMessage');
+    let message = '';
+    let isValid = true;
+    
+    // Check if start date is in the past
+    if (startDate <= today) {
+        message += '❌ Course start date must be in the future. ';
+        isValid = false;
+    }
+    // Check if start date is too soon (less than a week)
+    else if (startDate < oneWeekFromNow) {
+        message += '⚠️ Course starts very soon (less than a week). Make sure you have enough time for preparation. ';
+    }
+    // Check if start date is less than a month (but more than a week)
+    else if (startDate < oneMonthFromNow) {
+        message += '⚠️ Course starts in less than a month. This is allowed but may not give enough time for student enrollment and preparation. ';
+    }
+    
+    // Check if end date is after start date
+    if (endDate && startDate && endDate <= startDate) {
+        message += '❌ Course end date must be after the start date. ';
+        isValid = false;
+    }
+    
+    // Check if course duration is reasonable
+    if (startDate && endDate) {
+        const diffTime = Math.abs(endDate - startDate);
+        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+        
+        if (diffDays < 7) {
+            message += '⚠️ Course duration is very short (less than a week). Consider extending for better learning outcomes. ';
+        } else if (diffDays > 365) {
+            message += '⚠️ Course duration is very long (over a year). Consider breaking into smaller modules. ';
+        }
+    }
+    
+    // Display message
+    if (message) {
+        messageDiv.innerHTML = message;
+        messageDiv.style.display = 'block';
+        messageDiv.style.background = isValid ? '#fff3cd' : '#f8d7da';
+        messageDiv.style.color = isValid ? '#856404' : '#721c24';
+        messageDiv.style.border = `1px solid ${isValid ? '#ffeaa7' : '#f5c6cb'}`;
+    } else {
+        messageDiv.style.display = 'none';
+    }
+    
+    // Update end date minimum
+    if (startDate) {
+        const nextDay = new Date(startDate);
+        nextDay.setDate(nextDay.getDate() + 1);
+        document.getElementById('newEndDate').min = nextDay.toISOString().split('T')[0];
+    }
+    
+    return isValid;
+}
+
+// Add instructor field for manager form
+let newInstructorCount = 1;
+function addNewInstructorField() {
+    newInstructorCount++;
+    const instructorsList = document.getElementById('newInstructorsList');
+    const newInstructor = document.createElement('div');
+    newInstructor.className = 'instructor-entry';
+    newInstructor.style.cssText = 'margin-bottom: 10px; padding: 10px; border: 1px solid #eee; border-radius: 5px;';
+    
+    newInstructor.innerHTML = `
+        <div style="display: flex; justify-content: between; align-items: center; margin-bottom: 10px;">
+            <strong>Additional Instructor ${newInstructorCount - 1}</strong>
+            <button type="button" onclick="removeNewInstructorField(this)" style="background: #e74c3c; color: white; border: none; padding: 4px 8px; border-radius: 3px; cursor: pointer; margin-left: auto;">Remove</button>
+        </div>
+        <label for="newInstructor${newInstructorCount}">Instructor Name:</label>
+        <input type="text" id="newInstructor${newInstructorCount}" placeholder="Instructor name">
+        <label for="newInstructor${newInstructorCount}Email">Email:</label>
+        <input type="email" id="newInstructor${newInstructorCount}Email" placeholder="instructor@email.com">
+        <label for="newInstructor${newInstructorCount}Specialization">Specialization:</label>
+        <input type="text" id="newInstructor${newInstructorCount}Specialization" placeholder="e.g., Web Development, Data Science">
+    `;
+    
+    instructorsList.appendChild(newInstructor);
+}
+
+// Remove instructor field for manager form
+function removeNewInstructorField(button) {
+    button.closest('.instructor-entry').remove();
+}
+
+// Collect all instructors data for manager form
+function collectNewInstructorsData() {
+    const instructors = [];
+    const instructorEntries = document.querySelectorAll('#newInstructorsList .instructor-entry');
+    
+    // Get primary instructor from teacher select
+    const primaryTeacherId = document.getElementById('newTeacherSelect').value;
+    const primaryTeacherName = document.getElementById('newTeacherSelect').selectedOptions[0]?.textContent || '';
+    
+    if (primaryTeacherId) {
+        instructors.push({
+            id: primaryTeacherId,
+            name: primaryTeacherName.split(' (ID:')[0],
+            email: '',
+            specialization: '',
+            isPrimary: true
+        });
+    }
+    
+    // Get additional instructors
+    instructorEntries.forEach((entry, index) => {
+        const nameInput = entry.querySelector(`input[id^="newInstructor"][id$="${index === 0 ? '1' : index + 1}"]`);
+        const emailInput = entry.querySelector(`input[id^="newInstructor"][id$="${index === 0 ? '1' : index + 1}Email"]`);
+        const specializationInput = entry.querySelector(`input[id^="newInstructor"][id$="${index === 0 ? '1' : index + 1}Specialization"]`);
+        
+        if (nameInput && nameInput.value.trim()) {
+            instructors.push({
+                name: nameInput.value.trim(),
+                email: emailInput ? emailInput.value.trim() : '',
+                specialization: specializationInput ? specializationInput.value.trim() : '',
+                isPrimary: false
+            });
+        }
+    });
+    
+    return instructors;
+}
+
+// ========== END NEW FUNCTIONS ==========
+
+// Profile Management Functions
+let profileDropdownOpen = false;
+
+function toggleProfileDropdown() {
+    const dropdown = document.getElementById('profileDropdown');
+    profileDropdownOpen = !profileDropdownOpen;
+    
+    if (profileDropdownOpen) {
+        dropdown.classList.add('show');
+    } else {
+        dropdown.classList.remove('show');
+    }
+}
+
+// Close dropdown when clicking outside
+document.addEventListener('click', function(event) {
+    const profileContainer = document.querySelector('.profile-container');
+    const dropdown = document.getElementById('profileDropdown');
+    
+    if (!profileContainer.contains(event.target) && profileDropdownOpen) {
+        dropdown.classList.remove('show');
+        profileDropdownOpen = false;
+    }
+});
+
+function handleImageUpload(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    
+    // Validate file type
+    if (!file.type.startsWith('image/')) {
+        showStatus('Please select a valid image file.', 'error');
+        return;
+    }
+    
+    // Validate file size (max 5MB)
+    if (file.size > 5 * 1024 * 1024) {
+        showStatus('Image size must be less than 5MB.', 'error');
+        return;
+    }
+    
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        const imageData = e.target.result;
+        
+        // Update UI immediately
+        updateProfileImages(imageData);
+        
+        // Try to save to server
+        saveProfileImage(imageData)
+            .then(success => {
+                if (success) {
+                    showStatus('Profile image updated successfully!', 'success');
+                } else {
+                    // Server failed, use localStorage fallback
+                    saveProfileImageLocally(imageData);
+                    showStatus('Profile image saved locally (server unavailable).', 'success');
+                }
+            })
+            .catch(error => {
+                // Server error, use localStorage fallback
+                saveProfileImageLocally(imageData);
+                showStatus('Profile image saved locally (server unavailable).', 'success');
+            });
+    };
+    reader.readAsDataURL(file);
+}
+
+function updateProfileImages(imageData) {
+    const profileImg = document.getElementById('profileImg');
+    const profilePreviewImg = document.getElementById('profilePreviewImg');
+    
+    if (profileImg) profileImg.src = imageData;
+    if (profilePreviewImg) profilePreviewImg.src = imageData;
+}
+
+async function saveProfileImage(imageData) {
+    const currentUser = JSON.parse(localStorage.getItem('currentUser') || '{}');
+    console.log('🔍 Current user from localStorage:', currentUser);
+    
+    if (!currentUser.id) {
+        console.log('❌ No user ID found in localStorage');
+        return false;
+    }
+    
+    console.log('📸 Uploading profile image for user:', currentUser.id);
+    
+    try {
+        const response = await fetch('/api/profile/image', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                userId: currentUser.id,
+                imageData: imageData
+            })
+        });
+        
+        console.log('📋 Upload response status:', response.status, response.ok ? 'OK' : 'Failed');
+        
+        if (response.ok) {
+            const result = await response.json();
+            console.log('✅ Upload successful:', result);
+        } else {
+            const error = await response.text();
+            console.log('❌ Upload failed:', error);
+        }
+        
+        return response.ok;
+    } catch (error) {
+        console.error('Error saving profile image:', error);
+        return false;
+    }
+}
+
+function saveProfileImageLocally(imageData) {
+    const currentUser = JSON.parse(localStorage.getItem('currentUser') || '{}');
+    localStorage.setItem(`profile_image_${currentUser.id}`, imageData);
+}
+
+function removeProfileImage() {
+    const defaultImage = "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHZpZXdCb3g9IjAgMCA0MCA0MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGNpcmNsZSBjeD0iMjAiIGN5PSIyMCIgcj0iMjAiIGZpbGw9IiM0ZDREM0IiLz4KPGC0cmNsZSBjeD0iMjAiIGN5PSIxNiIgcj0iNiIgZmlsbD0iI0ZGRkZGRiIvPgo8cGF0aCBkPSJNMzAgMzJDMzAgMjcuNTggMjUuNTIgMjQgMjAgMjRTMTAgMjcuNTggMTAgMzIiIGZpbGw9IiNGRkZGRkYiLz4KPC9zdmc+";
+    
+    // Update UI immediately
+    updateProfileImages(defaultImage);
+    
+    // Try to remove from server
+    removeProfileImageFromServer()
+        .then(success => {
+            if (success) {
+                showStatus('Profile image removed successfully!', 'success');
+            } else {
+                // Server failed, use localStorage fallback
+                removeProfileImageLocally();
+                showStatus('Profile image removed locally (server unavailable).', 'success');
+            }
+        })
+        .catch(error => {
+            // Server error, use localStorage fallback
+            removeProfileImageLocally();
+            showStatus('Profile image removed locally (server unavailable).', 'success');
+        });
+}
+
+async function removeProfileImageFromServer() {
+    const currentUser = JSON.parse(localStorage.getItem('currentUser') || '{}');
+    if (!currentUser.id) return false;
+    
+    try {
+        const response = await fetch('/api/profile/image', {
+            method: 'DELETE',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                userId: currentUser.id
+            })
+        });
+        
+        return response.ok;
+    } catch (error) {
+        console.error('Error removing profile image:', error);
+        return false;
+    }
+}
+
+function removeProfileImageLocally() {
+    const currentUser = JSON.parse(localStorage.getItem('currentUser') || '{}');
+    localStorage.removeItem(`profile_image_${currentUser.id}`);
+}
+
+function showStatus(message, type) {
+    const statusDiv = document.getElementById('uploadStatus');
+    statusDiv.textContent = message;
+    statusDiv.className = `status-message ${type}`;
+    statusDiv.style.display = 'block';
+    
+    setTimeout(() => {
+        statusDiv.style.display = 'none';
+    }, 3000);
+}
+
+async function loadProfileImage(userId) {
+    console.log('🔍 Loading profile image for user ID:', userId);
+    
+    if (!userId) {
+        console.warn('⚠️ No user ID provided to loadProfileImage');
+        return;
+    }
+    
+    // Try to load from server first
+    try {
+        console.log('🔍 Fetching profile image from server...');
+        const response = await fetch(`/api/profile/image/${userId}`);
+        if (response.ok) {
+            const data = await response.json();
+            console.log('✅ Server response:', data);
+            if (data.imageUrl) {
+                // Server returns imageUrl, not imageData
+                updateProfileImages(data.imageUrl);
+                console.log('✅ Profile image loaded from server');
+                return;
+            }
+        } else {
+            console.log('📝 No profile image found on server');
+        }
+    } catch (error) {
+        console.error('❌ Error loading profile image from server:', error);
+    }
+    
+    // Fallback to localStorage
+    const localImage = localStorage.getItem(`profile_image_${userId}`);
+    if (localImage) {
+        console.log('✅ Profile image loaded from localStorage');
+        updateProfileImages(localImage);
+    } else {
+        console.log('📝 No profile image found in localStorage either');
+    }
+}
+
+
+    function signOut() {
+      fetch('/api/logout', {
+        method: 'POST'
+      })
+      .then(res => {
+        if (res.ok) {
+          window.location.href = 'login.html';
+        } else {
+          alert('Sign out failed');
+        }
+      })
+      .catch(err => {
+        console.error('Error signing out:', err);
+        alert('Error signing out');
+      });
+    }
+  </script>
+
+<div id="editCourseModal" class="modal" style="display:none;">
+  <div class="modal-content" style="max-width:800px; max-height:90vh; overflow-y:auto; padding: 2rem;">
+    <h2 style="color: var(--primary-color); text-align:center; margin-bottom:1.5rem;">✏️ Edit Course</h2>
+    <form id="editCourseForm" class="form-grid">
+      
+      <!-- Basic Information Section -->
+      <fieldset style="border: 1px solid #ddd; padding: 15px; margin-bottom: 15px; border-radius: 5px;">
+        <legend style="font-weight: bold; color: #2c3e50;">Basic Information</legend>
+        
+        <div class="form-row">
+          <label for="editCourseName">📌 Course Name <span style="color: red;">*</span></label>
+          <input type="text" id="editCourseName" required placeholder="Enter course name">
+        </div>
+        
+        <div class="form-row">
+          <label for="editCourseDesc">📝 Course Description <span style="color: red;">*</span></label>
+          <textarea id="editCourseDesc" rows="4" required placeholder="Provide a detailed description of the course content, objectives, and benefits"></textarea>
+        </div>
+        
+        <div class="form-row">
+          <label for="editCourseImage">🖼️ Course Image URL (optional)</label>
+          <input type="text" id="editCourseImage" placeholder="https://example.com/course-image.jpg">
+        </div>
+      </fieldset>
+
+      <!-- Course Tags Section -->
+      <fieldset style="border: 1px solid #ddd; padding: 15px; margin-bottom: 15px; border-radius: 5px;">
+        <legend style="font-weight: bold; color: #2c3e50;">Course Tags</legend>
+        
+        <div class="form-row">
+          <label for="editAvailableTags">🏷️ Select from Available Tags</label>
+          <select id="editAvailableTags" multiple style="min-height: 100px; width: 100%; margin-bottom: 10px;">
+            <!-- Will be populated dynamically -->
+          </select>
+        </div>
+        
+        <div class="form-row">
+          <label for="editCustomTags">➕ Add Custom Tags (comma-separated)</label>
+          <input type="text" id="editCustomTags" placeholder="e.g., Advanced, Professional Certificate, Beginner Friendly">
+        </div>
+        
+        <div id="editSelectedTagsPreview" style="margin-top: 10px; padding: 10px; background: #f8f9fa; border-radius: 5px; min-height: 30px;">
+          <strong>Selected Tags:</strong> <span id="editTagsList">None selected</span>
+        </div>
+      </fieldset>
+
+      <!-- Schedule & Timing Section -->
+      <fieldset style="border: 1px solid #ddd; padding: 15px; margin-bottom: 15px; border-radius: 5px;">
+        <legend style="font-weight: bold; color: #2c3e50;">Schedule & Timing</legend>
+        
+        <div class="form-row" style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+          <div>
+            <label for="editCourseHours">⏱ Total Weekly Hours <span style="color: red;">*</span></label>
+            <input type="number" id="editCourseHours" min="1" max="168" required placeholder="e.g., 20">
+          </div>
+          <div>
+            <label for="editPrice">💰 Course Price ($) <span style="color: red;">*</span></label>
+            <input type="number" id="editPrice" min="0" step="0.01" required placeholder="e.g., 1299.99">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <label for="editScheduleType">📅 Schedule Type <span style="color: red;">*</span></label>
+          <select id="editScheduleType" required onchange="toggleEditScheduleFields()">
+            <option value="">Select schedule type</option>
+            <option value="fixed">Fixed Schedule (specific days/times)</option>
+            <option value="flexible">Flexible Schedule (arranged with instructor)</option>
+            <option value="self-paced">Self-Paced Learning</option>
+            <option value="hybrid">Hybrid (mix of scheduled and flexible)</option>
+          </select>
+        </div>
+
+        <div id="editFixedScheduleFields" style="display: none; margin-top: 15px;">
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+            <div>
+              <label for="editStartTime">🕐 Daily Start Time</label>
+              <input type="time" id="editStartTime">
+            </div>
+            <div>
+              <label for="editEndTime">🕕 Daily End Time</label>
+              <input type="time" id="editEndTime">
+            </div>
+          </div>
+          
+          <div class="form-row">
+            <label for="editDays">📆 Course Days (Select multiple)</label>
+            <select id="editDays" multiple style="min-height: 120px;">
+              <option value="Sunday">Sunday</option>
+              <option value="Monday">Monday</option>
+              <option value="Tuesday">Tuesday</option>
+              <option value="Wednesday">Wednesday</option>
+              <option value="Thursday">Thursday</option>
+              <option value="Friday">Friday</option>
+              <option value="Saturday">Saturday</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="editFlexibleScheduleFields" style="display: none; margin-top: 15px;">
+          <div class="form-row">
+            <label for="editScheduleNotes">📋 Schedule Notes</label>
+            <textarea id="editScheduleNotes" rows="3" placeholder="Describe the flexible scheduling options available (e.g., evening sessions, weekend availability, etc.)"></textarea>
+          </div>
+        </div>
+      </fieldset>
+
+      <!-- Course Duration Section -->
+      <fieldset style="border: 1px solid #ddd; padding: 15px; margin-bottom: 15px; border-radius: 5px;">
+        <legend style="font-weight: bold; color: #2c3e50;">Course Duration</legend>
+        
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+          <div class="form-row">
+            <label for="editStartDate">📅 Course Start Date <span style="color: red;">*</span></label>
+            <input type="date" id="editStartDate" required onchange="validateEditDates()">
+            <small style="color: #666;">Must be at least 1 month from today</small>
+          </div>
+          <div class="form-row">
+            <label for="editEndDate">🏁 Course End Date <span style="color: red;">*</span></label>
+            <input type="date" id="editEndDate" required onchange="validateEditDates()">
+            <small style="color: #666;">Must be after start date</small>
+          </div>
+        </div>
+        
+        <div id="editDateValidationMessage" style="margin-top: 10px; padding: 10px; border-radius: 5px; display: none;"></div>
+      </fieldset>
+
+      <!-- Instructors Section -->
+      <fieldset style="border: 1px solid #ddd; padding: 15px; margin-bottom: 15px; border-radius: 5px;">
+        <legend style="font-weight: bold; color: #2c3e50;">Instructors</legend>
+        
+        <div class="form-row">
+          <label for="editTeacherSelect">👩‍🏫 Assign Primary Instructor (optional)</label>
+          <select id="editTeacherSelect">
+            <option value="">-- No instructor assigned --</option>
+            <!-- Will be populated dynamically -->
+          </select>
+        </div>
+
+        <div class="form-row">
+          <label for="editInstructorRequirements">📋 Instructor Requirements</label>
+          <textarea id="editInstructorRequirements" rows="3" placeholder="Describe any specific qualifications or experience required for instructors"></textarea>
+        </div>
+      </fieldset>
+
+      <!-- Course Requirements & Prerequisites -->
+      <fieldset style="border: 1px solid #ddd; padding: 15px; margin-bottom: 15px; border-radius: 5px;">
+        <legend style="font-weight: bold; color: #2c3e50;">Requirements & Prerequisites</legend>
+        
+        <div class="form-row">
+          <label for="editPrerequisites">📚 Prerequisites (optional)</label>
+          <textarea id="editPrerequisites" rows="3" placeholder="List any prerequisites or recommended prior knowledge"></textarea>
+        </div>
+        
+        <div class="form-row">
+          <label for="editMaterials">📦 Required Materials/Equipment (optional)</label>
+          <textarea id="editMaterials" rows="3" placeholder="List any materials, software, or equipment students need"></textarea>
+        </div>
+      </fieldset>
+
+      <!-- Additional Information -->
+      <fieldset style="border: 1px solid #ddd; padding: 15px; margin-bottom: 15px; border-radius: 5px;">
+        <legend style="font-weight: bold; color: #2c3e50;">Additional Information</legend>
+        
+        <div class="form-row">
+          <label for="editMaxStudents">👥 Maximum Students <span style="color: red;">*</span></label>
+          <input type="number" id="editMaxStudents" min="1" max="100" required placeholder="e.g., 25">
+          <small style="color: #666;">Maximum number of students that can enroll</small>
+        </div>
+        
+        <div class="form-row">
+          <label for="editAgeGroup">🎯 Target Age Group</label>
+          <select id="editAgeGroup">
+            <option value="">Select age group</option>
+            <option value="kids">Kids (5-12)</option>
+            <option value="teens">Teens (13-17)</option>
+            <option value="adults">Adults (18+)</option>
+            <option value="seniors">Seniors (55+)</option>
+            <option value="all">All Ages</option>
+          </select>
+        </div>
+        
+        <div class="form-row">
+          <label for="editDifficultyLevel">📊 Difficulty Level</label>
+          <select id="editDifficultyLevel">
+            <option value="">Select difficulty</option>
+            <option value="beginner">Beginner</option>
+            <option value="intermediate">Intermediate</option>
+            <option value="advanced">Advanced</option>
+            <option value="expert">Expert</option>
+          </select>
+        </div>
+        
+        <div class="form-row">
+          <label for="editCertification">🏆 Certification Available</label>
+          <select id="editCertification">
+            <option value="no">No Certification</option>
+            <option value="completion">Certificate of Completion</option>
+            <option value="achievement">Certificate of Achievement</option>
+            <option value="professional">Professional Certification</option>
+          </select>
+        </div>
+        
+        <div class="form-row">
+          <label for="editSpecialNotes">📝 Special Notes (optional)</label>
+          <textarea id="editSpecialNotes" rows="3" placeholder="Any additional information about the course"></textarea>
+        </div>
+      </fieldset>
+
+      <div class="form-buttons">
+        <button type="button" class="btn secondary-btn" onclick="closeEditModal()">Cancel</button>
+        <button type="submit" class="btn success-btn">Save Changes</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+// Modal-based edit logic
+let currentEditCourseId = null;
+function editCourse(id, currentName, currentHours, currentTeacherId) {
+  currentEditCourseId = id;
+  
+  // Fetch full course details from server
+  Promise.all([
+    fetch(`/api/courses/${id}`), // Get full course details
+    fetch('/api/users'), // Get teachers list
+    fetch('/api/tags') // Get available tags
+  ])
+  .then(async ([courseRes, usersRes, tagsRes]) => {
+    const course = courseRes.ok ? await courseRes.json() : {};
+    const users = usersRes.ok ? await usersRes.json() : [];
+    const tags = tagsRes.ok ? await tagsRes.json() : [];
+    
+    // Populate teachers dropdown
+    const teacherSelect = document.getElementById('editTeacherSelect');
+    teacherSelect.innerHTML = '<option value="">-- No instructor assigned --</option>';
+    users.filter(u => u.role === 'teacher').forEach(t => {
+      const opt = document.createElement('option');
+      opt.value = t.id;
+      opt.textContent = `${t.name} (ID: ${t.id})`;
+      teacherSelect.appendChild(opt);
+    });
+    
+    // Populate available tags
+    const availableTagsSelect = document.getElementById('editAvailableTags');
+    availableTagsSelect.innerHTML = '';
+    tags.forEach(tag => {
+      const opt = document.createElement('option');
+      opt.value = tag.name;
+      opt.textContent = tag.name;
+      availableTagsSelect.appendChild(opt);
+    });
+    
+    // Fill basic information
+    document.getElementById('editCourseName').value = course.course_name || currentName || '';
+    document.getElementById('editCourseDesc').value = course.description || '';
+    document.getElementById('editCourseImage').value = course.image_url || '';
+    
+    // Fill schedule & timing
+    document.getElementById('editCourseHours').value = course.total_hours || currentHours || '';
+    document.getElementById('editPrice').value = course.price || '';
+    document.getElementById('editScheduleType').value = course.schedule_type || '';
+    
+    // Show/hide schedule fields based on type
+    toggleEditScheduleFields();
+    
+    // Fill schedule details
+    if (course.start_time) document.getElementById('editStartTime').value = course.start_time;
+    if (course.end_time) document.getElementById('editEndTime').value = course.end_time;
+    if (course.course_days) {
+      const days = course.course_days.split(',');
+      const daysSelect = document.getElementById('editDays');
+      Array.from(daysSelect.options).forEach(option => {
+        option.selected = days.includes(option.value);
+      });
+    }
+    document.getElementById('editScheduleNotes').value = course.schedule_notes || '';
+    
+    // Fill duration
+    if (course.start_date) {
+      const startDate = new Date(course.start_date);
+      document.getElementById('editStartDate').value = startDate.toISOString().split('T')[0];
+    }
+    if (course.end_date) {
+      const endDate = new Date(course.end_date);
+      document.getElementById('editEndDate').value = endDate.toISOString().split('T')[0];
+    }
+    
+    // Fill instructor info
+    teacherSelect.value = course.teacher_id || currentTeacherId || '';
+    document.getElementById('editInstructorRequirements').value = course.instructor_requirements || '';
+    
+    // Fill requirements & prerequisites
+    document.getElementById('editPrerequisites').value = course.prerequisites || '';
+    document.getElementById('editMaterials').value = course.required_materials || '';
+    
+    // Fill additional information
+    document.getElementById('editMaxStudents').value = course.max_students || 25;
+    document.getElementById('editAgeGroup').value = course.target_age_group || '';
+    document.getElementById('editDifficultyLevel').value = course.difficulty_level || '';
+    document.getElementById('editCertification').value = course.certification_type || 'no';
+    document.getElementById('editSpecialNotes').value = course.special_notes || '';
+    
+    // Handle tags
+    if (course.tags) {
+      const courseTags = course.tags.split(',').map(tag => tag.trim());
+      
+      // Select existing tags in available tags dropdown
+      Array.from(availableTagsSelect.options).forEach(option => {
+        option.selected = courseTags.includes(option.value);
+      });
+      
+      // Update tags preview
+      updateEditTagsPreview();
+    }
+    
+    // Show modal
+    document.getElementById('editCourseModal').style.display = 'flex';
+  })
+  .catch(err => {
+    console.error('Error loading course details:', err);
+    
+    // Fallback to basic information if full details fail
+    fetch('/api/users')
+      .then(res => res.json())
+      .then(users => {
+        const teacherSelect = document.getElementById('editTeacherSelect');
+        teacherSelect.innerHTML = '<option value="">-- No instructor assigned --</option>';
+        users.filter(u => u.role === 'teacher').forEach(t => {
+          const opt = document.createElement('option');
+          opt.value = t.id;
+          opt.textContent = `${t.name} (ID: ${t.id})`;
+          teacherSelect.appendChild(opt);
+        });
+        
+        // Fill basic info with passed parameters
+        document.getElementById('editCourseName').value = currentName || '';
+        document.getElementById('editCourseHours').value = currentHours || '';
+        teacherSelect.value = currentTeacherId || '';
+        
+        // Set default values for required fields
+        document.getElementById('editMaxStudents').value = 25;
+        document.getElementById('editCertification').value = 'no';
+        
+        document.getElementById('editCourseModal').style.display = 'flex';
+      })
+      .catch(() => {
+        alert('Failed to load course details');
+      });
+  });
+}
+
+// Toggle schedule fields for edit form
+function toggleEditScheduleFields() {
+  const scheduleType = document.getElementById('editScheduleType').value;
+  const fixedFields = document.getElementById('editFixedScheduleFields');
+  const flexibleFields = document.getElementById('editFlexibleScheduleFields');
+  
+  // Hide all fields first
+  fixedFields.style.display = 'none';
+  flexibleFields.style.display = 'none';
+  
+  // Show relevant fields based on schedule type
+  if (scheduleType === 'fixed' || scheduleType === 'hybrid') {
+    fixedFields.style.display = 'block';
+  }
+  if (scheduleType === 'flexible' || scheduleType === 'hybrid') {
+    flexibleFields.style.display = 'block';
+  }
+}
+
+// Validate date fields for edit form
+function validateEditDates() {
+  const startDate = new Date(document.getElementById('editStartDate').value);
+  const endDate = new Date(document.getElementById('editEndDate').value);
+  const today = new Date();
+  const oneMonthFromNow = new Date(today.getFullYear(), today.getMonth() + 1, today.getDate());
+  
+  const messageDiv = document.getElementById('editDateValidationMessage');
+  let isValid = true;
+  let message = '';
+  
+  if (startDate && startDate < oneMonthFromNow) {
+    isValid = false;
+    message = '⚠️ Start date must be at least 1 month from today.';
+  } else if (startDate && endDate && startDate >= endDate) {
+    isValid = false;
+    message = '⚠️ End date must be after the start date.';
+  } else if (startDate && endDate && startDate < endDate) {
+    const duration = Math.ceil((endDate - startDate) / (1000 * 60 * 60 * 24));
+    message = `✅ Course duration: ${duration} days`;
+  }
+  
+  if (message) {
+    messageDiv.style.display = 'block';
+    messageDiv.textContent = message;
+    messageDiv.style.backgroundColor = isValid ? 'rgba(40, 167, 69, 0.1)' : 'rgba(244, 113, 116, 0.1)';
+    messageDiv.style.color = isValid ? '#28a745' : '#F47174';
+    messageDiv.style.border = `1px solid ${isValid ? 'rgba(40, 167, 69, 0.3)' : 'rgba(244, 113, 116, 0.3)'}`;
+  } else {
+    messageDiv.style.display = 'none';
+  }
+}
+
+// Update tags preview for edit form
+function updateEditTagsPreview() {
+  const availableTags = document.getElementById('editAvailableTags');
+  const customTags = document.getElementById('editCustomTags').value;
+  const tagsList = document.getElementById('editTagsList');
+  
+  let selectedTags = [];
+  
+  // Get selected available tags
+  Array.from(availableTags.selectedOptions).forEach(option => {
+    selectedTags.push(option.value);
+  });
+  
+  // Get custom tags
+  if (customTags.trim()) {
+    const customTagArray = customTags.split(',').map(tag => tag.trim()).filter(tag => tag);
+    selectedTags = selectedTags.concat(customTagArray);
+  }
+  
+  // Update display
+  if (selectedTags.length > 0) {
+    tagsList.textContent = selectedTags.join(', ');
+  } else {
+    tagsList.textContent = 'None selected';
+  }
+}
+
+// Add event listeners for edit form tag updates
+document.addEventListener('DOMContentLoaded', function() {
+  const editAvailableTags = document.getElementById('editAvailableTags');
+  const editCustomTags = document.getElementById('editCustomTags');
+  
+  if (editAvailableTags) {
+    editAvailableTags.addEventListener('change', updateEditTagsPreview);
+  }
+  
+  if (editCustomTags) {
+    editCustomTags.addEventListener('input', updateEditTagsPreview);
+  }
+});
+
+document.getElementById('editCourseForm').addEventListener('submit', async function (e) {
+  e.preventDefault();
+  
+  // Basic validation
+  const name = document.getElementById('editCourseName').value.trim();
+  const description = document.getElementById('editCourseDesc').value.trim();
+  const total_hours = parseInt(document.getElementById('editCourseHours').value.trim());
+  const price = parseFloat(document.getElementById('editPrice').value.trim());
+  const max_students = parseInt(document.getElementById('editMaxStudents').value.trim());
+  
+  if (!name || !description || isNaN(total_hours) || total_hours <= 0 || isNaN(price) || price < 0 || isNaN(max_students) || max_students <= 0) {
+    alert("Please fill all required fields with valid values.");
+    return;
+  }
+  
+  // Build course data object with all fields
+  const courseData = {
+    name: name,
+    description: description,
+    total_hours: total_hours,
+    price: price,
+    max_students: max_students,
+    image_url: document.getElementById('editCourseImage').value.trim() || null,
+    schedule_type: document.getElementById('editScheduleType').value || null,
+    start_time: document.getElementById('editStartTime').value || null,
+    end_time: document.getElementById('editEndTime').value || null,
+    schedule_notes: document.getElementById('editScheduleNotes').value.trim() || null,
+    start_date: document.getElementById('editStartDate').value || null,
+    end_date: document.getElementById('editEndDate').value || null,
+    instructor_requirements: document.getElementById('editInstructorRequirements').value.trim() || null,
+    prerequisites: document.getElementById('editPrerequisites').value.trim() || null,
+    required_materials: document.getElementById('editMaterials').value.trim() || null,
+    target_age_group: document.getElementById('editAgeGroup').value || null,
+    difficulty_level: document.getElementById('editDifficultyLevel').value || null,
+    certification_type: document.getElementById('editCertification').value || 'no',
+    special_notes: document.getElementById('editSpecialNotes').value.trim() || null
+  };
+  
+  // Handle teacher assignment
+  const teacherId = document.getElementById('editTeacherSelect').value;
+  if (teacherId) {
+    courseData.teacher_id = parseInt(teacherId);
+  }
+  
+  // Handle course days (for fixed schedule)
+  const daysSelect = document.getElementById('editDays');
+  if (daysSelect && courseData.schedule_type === 'fixed') {
+    const selectedDays = Array.from(daysSelect.selectedOptions).map(option => option.value);
+    if (selectedDays.length > 0) {
+      courseData.course_days = selectedDays.join(',');
+    }
+  }
+  
+  // Handle tags
+  const availableTags = Array.from(document.getElementById('editAvailableTags').selectedOptions).map(option => option.value);
+  const customTags = document.getElementById('editCustomTags').value.trim();
+  let allTags = [...availableTags];
+  
+  if (customTags) {
+    const customTagArray = customTags.split(',').map(tag => tag.trim()).filter(tag => tag);
+    allTags = allTags.concat(customTagArray);
+  }
+  
+  if (allTags.length > 0) {
+    courseData.tags = allTags.join(', ');
+  }
+  
+  try {
+    const res = await fetch(`/api/courses/${currentEditCourseId}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(courseData)
+    });
+    
+    if (!res.ok) {
+      const errorText = await res.text();
+      throw new Error(errorText);
+    }
+    
+    alert(`Course "${name}" updated successfully!`);
+    closeEditModal();
+    location.reload(); // Refresh to show updated course
+  } catch (err) {
+    console.error('Error updating course:', err);
+    alert('Failed to update course: ' + err.message);
+  }
+});
+
+function closeEditModal() {
+  document.getElementById('editCourseModal').style.display = 'none';
+  document.getElementById('editCourseForm').reset();
+}
+
+// Send Email Functions
+
+// Legacy function for backward compatibility (can be removed later)
+async function openSendEmailModal(courseId, courseName) {
+  console.log('Opening send email modal for course:', courseName, 'with all customers');
+  
+  // Store the course context
+  window.currentEmailCourseId = courseId;
+  window.currentEmailCourseName = courseName;
+  
+  document.getElementById('sendEmailModal').style.display = 'flex';
+  document.getElementById('emailCourseName').textContent = courseName;
+  
+  try {
+    // Fetch customers from pending purchases - using existing working endpoint
+    const purchasesResponse = await fetch('/api/purchases');
+    const purchases = await purchasesResponse.json();
+    
+    if (!purchasesResponse.ok) {
+      throw new Error(purchases.message || 'Failed to fetch customers');
+    }
+    
+    // Fetch school representatives
+    const repsResponse = await fetch('/api/users/representatives');
+    const representatives = await repsResponse.json();
+    
+    if (!repsResponse.ok) {
+      throw new Error(representatives.message || 'Failed to fetch representatives');
+    }
+    
+    // Transform purchases to unique customers
+    const customersMap = new Map();
+    purchases.forEach(purchase => {
+      if (!customersMap.has(purchase.email)) {
+        customersMap.set(purchase.email, {
+          name: purchase.name,
+          email: purchase.email,
+          phone: purchase.phone,
+          type: 'Customer',
+          details: 'Pending Purchase Request',
+          recipient_type: 'customer'
+        });
+      }
+    });
+    
+    // Add school representatives (only those with school_id indicating they represent schools with courses)
+    representatives.forEach(rep => {
+      if (rep.school_id && rep.email && !customersMap.has(rep.email)) {
+        customersMap.set(rep.email, {
+          name: rep.name,
+          email: rep.email,
+          phone: '', // Representatives might not have phone in this table
+          type: 'School Rep',
+          details: 'School Representative',
+          recipient_type: 'school_rep'
+        });
+      }
+    });
+    
+    const recipients = Array.from(customersMap.values())
+      .sort((a, b) => {
+        // Sort order: School Reps first, then Customers
+        const typeOrder = { 'school_rep': 0, 'customer': 1 };
+        const aOrder = typeOrder[a.recipient_type] || 2;
+        const bOrder = typeOrder[b.recipient_type] || 2;
+        
+        if (aOrder !== bOrder) {
+          return aOrder - bOrder;
+        }
+        return a.name.localeCompare(b.name);
+      });
+      
+    console.log('Fetched email recipients:', recipients);
+    populateCustomersList(recipients);
+  } catch (error) {
+    console.error('Error fetching customers:', error);
+    alert('❌ Failed to load customers: ' + error.message);
+  }
+}
+
+function populateCustomersList(recipients) {
+  console.log('Populating recipients list with:', recipients);
+  const container = document.getElementById('enrollmentsList');
+  console.log('Container element:', container);
+  
+  if (recipients.length === 0) {
+    container.innerHTML = '<p style="color: #666;">No recipients found.</p>';
+    return;
+  }
+  
+  container.innerHTML = recipients.map(recipient => {
+    let typeColor, typeIcon;
+    
+    if (recipient.recipient_type === 'school_rep') {
+      typeColor = '#9c27b0'; // Purple for school reps
+      typeIcon = '🏢';
+    } else if (recipient.recipient_type === 'school') {
+      typeColor = '#2196f3'; // Blue for schools
+      typeIcon = '🏫';
+    } else {
+      typeColor = '#ff9800'; // Orange for customers
+      typeIcon = '👤';
+    }
+    
+    return `
+      <div style="margin: 10px 0; padding: 12px; border: 1px solid #ccc; border-radius: 5px; background: white;">
+        <label style="display: flex; align-items: flex-start; cursor: pointer;">
+          <input type="checkbox" class="enrollment-checkbox" value="${recipient.email}" style="margin-right: 10px; margin-top: 5px;" checked>
+          <div style="flex: 1;">
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <strong>${recipient.name}</strong>
+              <span style="background: ${typeColor}20; color: ${typeColor}; padding: 2px 8px; border-radius: 12px; font-size: 0.7em; font-weight: bold;">
+                ${typeIcon} ${recipient.type}
+              </span>
+            </div>
+            <small style="color: #666;">${recipient.email}${recipient.phone ? ' • ' + recipient.phone : ''}</small><br>
+            ${recipient.details ? `<small style="color: #888;">${recipient.details}</small>` : ''}
+          </div>
+        </label>
+      </div>
+    `;
+  }).join('');
+  
+  console.log('Recipients list populated successfully');
+}
+
+function closeSendEmailModal() {
+  document.getElementById('sendEmailModal').style.display = 'none';
+  window.currentEmailCourseId = null;
+  window.currentEmailCourseName = null;
+}
+
+async function sendSelectedEmails() {
+  const selectedEmails = Array.from(document.querySelectorAll('.enrollment-checkbox:checked')).map(cb => cb.value);
+  const subject = document.getElementById('emailSubject').value.trim();
+  const message = document.getElementById('emailMessage').value.trim();
+  
+  if (selectedEmails.length === 0) {
+    alert('Please select at least one recipient.');
+    return;
+  }
+  
+  if (!subject || !message) {
+    alert('Please fill in both subject and message.');
+    return;
+  }
+  
+  try {
+    const response = await fetch('/api/send-course-emails', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        courseId: window.currentEmailCourseId || null, // Use the stored course context
+        emails: selectedEmails,
+        subject,
+        message
+      })
+    });
+    
+    if (response.ok) {
+      const result = await response.json();
+      alert(`✅ Emails sent successfully to ${result.sentCount} recipients!`);
+      closeSendEmailModal();
+    } else {
+      const error = await response.text();
+      throw new Error(error);
+    }
+  } catch (error) {
+    console.error('Error sending emails:', error);
+    alert('❌ Failed to send emails: ' + error.message);
+  }
+}
+</script>
+
+<script>
+// School Management Functions
+let allSchools = [];
+let allCourses = [];
+
+// Load all schools and their courses
+async function loadSchoolData() {
+  console.log('Loading school data...');
+  try {
+    // Load schools
+    console.log('Fetching schools from /api/schools');
+    const schoolsResponse = await fetch('/api/schools');
+    console.log('Schools response status:', schoolsResponse.status);
+    
+    if (!schoolsResponse.ok) {
+      throw new Error(`Schools API returned ${schoolsResponse.status}: ${schoolsResponse.statusText}`);
+    }
+    
+    allSchools = await schoolsResponse.json();
+    console.log('Schools loaded:', allSchools);
+    
+    // Load all courses for dropdown
+    console.log('Fetching courses from /api/courses');
+    const coursesResponse = await fetch('/api/courses');
+    console.log('Courses response status:', coursesResponse.status);
+    
+    if (!coursesResponse.ok) {
+      throw new Error(`Courses API returned ${coursesResponse.status}: ${coursesResponse.statusText}`);
+    }
+    
+    allCourses = await coursesResponse.json();
+    console.log('Courses loaded:', allCourses);
+    
+    displaySchools();
+    console.log('School data display completed');
+  } catch (error) {
+    console.error('Error loading school data:', error);
+    document.getElementById('schoolsList').innerHTML = '<p style="color: var(--danger-color);">Failed to load school data: ' + error.message + '</p>';
+  }
+}
+
+function displaySchools() {
+  const container = document.getElementById('schoolsList');
+  
+  if (!allSchools || allSchools.length === 0) {
+    container.innerHTML = '<div class="no-courses">No schools found. Add a school to get started.</div>';
+    return;
+  }
+  
+  container.innerHTML = allSchools.map(school => `
+    <div class="school-card">
+      <div class="school-header">
+        <div class="school-info">
+          <h3>${school.name}</h3>
+          <div class="location">📍 ${school.location || 'No location specified'}</div>
+          ${school.email ? `<div class="location">📧 ${school.email}</div>` : ''}
+          ${school.phone ? `<div class="location">📞 ${school.phone}</div>` : ''}
+          <div class="representative-info">
+            <strong>👤 Representative:</strong> ${school.representative_name ? 
+              `${school.representative_name} (${school.representative_email})` : 
+              '<span style="color: var(--text-muted);">N/A</span>'}
+          </div>
+        </div>
+        <div class="school-actions">
+          <button class="btn primary-btn" onclick="editSchool(${school.id})">✏️ Edit</button>
+          <button class="btn success-btn" onclick="assignCourse(${school.id})">➕ Add Course</button>
+          <button class="btn danger-btn" onclick="deleteSchool(${school.id}, '${school.name}')">🗑️ Delete</button>
+        </div>
+      </div>
+      
+      <div class="school-courses">
+        <h4>📚 Assigned Courses (${school.courses ? school.courses.length : 0})</h4>
+        <div class="courses-grid" id="school-courses-${school.id}">
+          ${displaySchoolCourses(school.courses || [])}
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function displaySchoolCourses(courses) {
+  console.log('displaySchoolCourses called with:', courses);
+  if (!courses || courses.length === 0) {
+    return '<div class="no-courses">No courses assigned to this school yet.</div>';
+  }
+  
+  const html = courses.map(course => {
+    console.log('Rendering course:', course);
+    const isCompleted = course.end_date && new Date(course.end_date) < new Date();
+    const isUpcoming = course.start_date && new Date(course.start_date) > new Date();
+    
+    let status = 'active';
+    let statusText = 'Active';
+    
+    if (isCompleted) {
+      status = 'completed';
+      statusText = 'Completed';
+    } else if (isUpcoming) {
+      status = 'upcoming';
+      statusText = 'Upcoming';
+    }
+    
+    const courseHtml = `
+      <div class="course-item ${isCompleted ? 'completed' : ''}">
+        <div class="course-name">${course.course_name || course.name}</div>
+        <div class="course-details">
+          <div><strong>Group:</strong> ${course.group_name}</div>
+          <div><strong>Teacher:</strong> ${course.teacher_name || 'Not assigned'}</div>
+          <div><strong>Students:</strong> ${course.current_students || 0}/${course.max_students || 20}</div>
+          <div><strong>Duration:</strong> ${course.total_hours || 0}h</div>
+          <div><span class="course-status status-${status}">${statusText}</span></div>
+        </div>
+        <div class="course-actions">
+          <button class="btn primary-btn" onclick="editCourseAssignment(${course.group_id})" title="Edit Course">✏️</button>
+          ${!isCompleted ? `<button class="btn accent-btn" onclick="markCourseCompleted(${course.group_id})" title="Mark Complete">✅</button>` : ''}
+          <button class="btn danger-btn" onclick="removeCourseFromSchool(${course.group_id}, '${course.course_name}')" title="Remove Course">🗑️</button>
+        </div>
+      </div>
+    `;
+    console.log('Generated HTML for course:', courseHtml);
+    return courseHtml;
+  }).join('');
+  
+  console.log('Final HTML:', html);
+  return html;
+}
+
+function formatDate(dateString) {
+  return new Date(dateString).toLocaleDateString();
+}
+
+// Representative Management Functions
+async function openRepresentativeManager() {
+  document.getElementById('representativeModal').classList.add('show');
+  await loadAllRepresentatives();
+  await loadCurrentRepresentatives();
+}
+
+function closeRepresentativeModal() {
+  document.getElementById('representativeModal').classList.remove('show');
+}
+
+async function loadAllRepresentatives() {
+  try {
+    const response = await fetch('/api/users/representatives');
+    const representatives = await response.json();
+    
+    const container = document.getElementById('allRepresentativesList');
+    
+    if (representatives.length === 0) {
+      container.innerHTML = '<p style="text-align: center; color: var(--text-muted);">No school representatives found.</p>';
+      return;
+    }
+    
+    container.innerHTML = representatives.map(rep => {
+      const currentSchool = allSchools.find(s => s.id === rep.school_id);
+      return `
+        <div class="representative-item">
+          <div class="representative-info">
+            <strong>${rep.name}</strong>
+            <small>${rep.email} - ${rep.role}</small>
+            ${currentSchool ? `<small>Currently: <strong>${currentSchool.name}</strong></small>` : '<small style="color: var(--text-muted);">No school assigned</small>'}
+          </div>
+          <div class="representative-actions">
+            ${!currentSchool ? `
+              <select id="schoolSelect_${rep.id}" style="margin-right: 10px;">
+                <option value="">Select school...</option>
+                ${allSchools.map(school => `<option value="${school.id}">${school.name}</option>`).join('')}
+              </select>
+              <button class="btn success-btn" onclick="assignRepresentative(${rep.id})">Assign</button>
+            ` : `
+              <button class="btn accent-btn" onclick="changeRepresentativeSchool(${rep.id})">Change</button>
+              <button class="btn danger-btn" onclick="removeRepresentative(${rep.id})">Remove</button>
+            `}
+          </div>
+        </div>
+      `;
+    }).join('');
+  } catch (error) {
+    console.error('Error loading all representatives:', error);
+    document.getElementById('allRepresentativesList').innerHTML = '<p style="color: var(--danger-color);">Failed to load representatives</p>';
+  }
+}
+
+async function assignRepresentative(userId) {
+  const schoolSelect = document.getElementById(`schoolSelect_${userId}`) || document.getElementById('schoolSelect');
+  const schoolId = schoolSelect ? schoolSelect.value : null;
+  
+  if (!schoolId) {
+    alert('Please select a school');
+    return;
+  }
+
+  try {
+    const response = await fetch(`/api/users/${userId}/assign-school`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ school_id: schoolId })
+    });
+
+    const data = await response.json();
+    
+    if (response.ok) {
+      alert('Representative assigned successfully!');
+      await loadAllRepresentatives();
+      await loadCurrentRepresentatives();
+      // Refresh school data to show updated representatives
+      await loadSchoolData();
+    } else {
+      alert(data.error || 'Failed to assign representative');
+    }
+  } catch (error) {
+    console.error('Error assigning representative:', error);
+    alert('Error assigning representative');
+  }
+}
+
+async function removeRepresentative(userId) {
+  if (!confirm('Are you sure you want to remove this representative assignment?')) {
+    return;
+  }
+
+  try {
+    const response = await fetch(`/api/users/${userId}/assign-school`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ school_id: null })
+    });
+
+    const data = await response.json();
+    
+    if (response.ok) {
+      alert('Representative assignment removed successfully!');
+      await loadAllRepresentatives();
+      await loadCurrentRepresentatives();
+      // Refresh school data to show updated representatives
+      await loadSchoolData();
+    } else {
+      alert(data.error || 'Failed to remove representative assignment');
+    }
+  } catch (error) {
+    console.error('Error removing representative:', error);
+    alert('Error removing representative assignment');
+  }
+}
+
+async function changeRepresentativeSchool(userId) {
+  const schoolOptions = allSchools.map(school => `${school.id}: ${school.name}`).join('\n');
+  const newSchoolId = prompt(`Current schools:\n${schoolOptions}\n\nEnter school ID to assign (or leave empty to remove assignment):`);
+  
+  if (newSchoolId === null) return; // User cancelled
+  
+  const schoolId = newSchoolId.trim() === '' ? null : parseInt(newSchoolId);
+  
+  // Validate school ID if provided
+  if (schoolId !== null && (!allSchools.find(s => s.id === schoolId))) {
+    alert('Invalid school ID. Please enter a valid school ID from the list above.');
+    return;
+  }
+
+  try {
+    const response = await fetch(`/api/users/${userId}/assign-school`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ school_id: schoolId })
+    });
+
+    const data = await response.json();
+    
+    if (response.ok) {
+      alert(schoolId ? 'Representative school changed successfully!' : 'Representative assignment removed successfully!');
+      await loadAllRepresentatives();
+      await loadCurrentRepresentatives();
+      await loadSchoolData();
+    } else {
+      alert(data.error || 'Failed to change representative assignment');
+    }
+  } catch (error) {
+    console.error('Error changing representative assignment:', error);
+    alert('Error changing representative assignment');
+  }
+}
+
+async function loadCurrentRepresentatives() {
+  try {
+    const response = await fetch('/api/users/representatives');
+    const representatives = await response.json();
+    
+    const container = document.getElementById('representativesList');
+    
+    if (representatives.length === 0) {
+      container.innerHTML = '<p style="text-align: center; color: var(--text-muted);">No school representatives assigned.</p>';
+      return;
+    }
+    
+    container.innerHTML = representatives.map(rep => {
+      const school = allSchools.find(s => s.id === rep.school_id);
+      return `
+        <div class="representative-item">
+          <div class="representative-info">
+            <strong>${rep.name}</strong>
+            <small>${rep.email} - ${school ? school.name : 'Unknown School'}</small>
+          </div>
+          <div class="representative-actions">
+            <button class="btn accent-btn" onclick="editRepresentative(${rep.id})">Edit</button>
+            <button class="btn danger-btn" onclick="removeRepresentative(${rep.id})">Remove</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+    
+    // Refresh school data to update representative display
+    console.log('Refreshing school data to show updated representatives...');
+    await loadSchoolData();
+  } catch (error) {
+    console.error('Error loading representatives:', error);
+    document.getElementById('representativesList').innerHTML = '<p style="color: var(--danger-color);">Failed to load representatives</p>';
+  }
+}
+
+// New function to populate school dropdowns
+async function populateSchoolDropdowns() {
+  try {
+    // Populate edit representative school dropdown
+    const editRepSchoolSelect = document.getElementById('editRepSchool');
+    if (editRepSchoolSelect && allSchools) {
+      editRepSchoolSelect.innerHTML = '<option value="">Select a school...</option>' + 
+        allSchools.map(school => `<option value="${school.id}">${school.name}</option>`).join('');
+    }
+  } catch (error) {
+    console.error('Error populating school dropdowns:', error);
+  }
+}
+
+// Edit representative function
+async function editRepresentative(repId) {
+  try {
+    // Get representative details
+    const response = await fetch('/api/users/representatives');
+    const representatives = await response.json();
+    const rep = representatives.find(r => r.id === repId);
+    
+    if (!rep) {
+      alert('Representative not found');
+      return;
+    }
+    
+    // Populate edit form
+    document.getElementById('editRepId').value = rep.id;
+    document.getElementById('editRepName').value = rep.name;
+    document.getElementById('editRepEmail').value = rep.email;
+    document.getElementById('editRepSchool').value = rep.school_id || '';
+    
+    // Ensure school dropdown is populated
+    await populateSchoolDropdowns();
+    document.getElementById('editRepSchool').value = rep.school_id || '';
+    
+    // Show edit modal
+    document.getElementById('editRepresentativeModal').classList.add('show');
+  } catch (error) {
+    console.error('Error loading representative for edit:', error);
+    alert('Error loading representative details');
+  }
+}
+
+// Update representative function
+async function updateRepresentative() {
+  const repId = document.getElementById('editRepId').value;
+  const name = document.getElementById('editRepName').value.trim();
+  const email = document.getElementById('editRepEmail').value.trim();
+  const schoolId = document.getElementById('editRepSchool').value;
+  
+  console.log('Update Representative Debug Info:');
+  console.log('Rep ID:', repId);
+  console.log('Name:', name);
+  console.log('Email:', email);
+  console.log('School ID:', schoolId);
+  
+  if (!name || !email) {
+    alert('Please fill in all required fields (Name and Email)');
+    return;
+  }
+  
+  try {
+    const requestBody = { 
+      name, 
+      email, 
+      school_id: schoolId || null
+    };
+    
+    console.log('Request body:', requestBody);
+    
+    const response = await fetch(`/api/users/representatives/${repId}`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(requestBody)
+    });
+    
+    const data = await response.json();
+    
+    console.log('Response status:', response.status);
+    console.log('Response data:', data);
+    
+    if (response.ok) {
+      alert('School representative updated successfully!');
+      closeEditRepresentativeModal();
+      await loadCurrentRepresentatives();
+      // Refresh school data to show updated representatives
+      await loadSchoolData();
+    } else {
+      alert(data.error || 'Failed to update representative');
+    }
+  } catch (error) {
+    console.error('Error updating representative:', error);
+    alert('Error updating representative');
+  }
+}
+
+// Close edit representative modal
+function closeEditRepresentativeModal() {
+  document.getElementById('editRepresentativeModal').classList.remove('show');
+}
+
+async function editSchool(schoolId) {
+  const school = allSchools.find(s => s.id === schoolId);
+  
+  if (!school) {
+    console.error('School not found in allSchools array');
+    alert('Error: School not found. Please refresh the page and try again.');
+    return;
+  }
+  
+  document.getElementById('schoolModalTitle').textContent = 'Edit School';
+  document.getElementById('editSchoolId').value = school.id;
+  document.getElementById('editSchoolName').value = school.name || '';
+  document.getElementById('editSchoolLocation').value = school.location || '';
+  document.getElementById('editSchoolEmail').value = school.email || '';
+  document.getElementById('editSchoolPhone').value = school.phone || '';
+  
+  // Load current representative
+  await loadSchoolRepresentative(schoolId);
+  
+  // Reset representative search section
+  document.getElementById('repSearchSection').style.display = 'none';
+  document.getElementById('repSearchableSelect').value = '';
+  document.getElementById('repSearchResult').innerHTML = '';
+  selectedRepresentative = null;
+  closeRepDropdown();
+  
+  document.getElementById('schoolEditModal').classList.add('show');
+}
+
+async function loadSchoolRepresentative(schoolId) {
+  try {
+    const response = await fetch(`/api/schools/${schoolId}/representative`);
+    const data = await response.json();
+    
+    const repDisplay = document.getElementById('currentRepresentative');
+    const removeBtn = document.getElementById('removeRepBtn');
+    
+    if (response.ok && data.representative) {
+      const rep = data.representative;
+      repDisplay.innerHTML = `
+        <div class="rep-info">
+          <div class="rep-details">
+            <strong>${rep.name}</strong>
+            <small>${rep.email}</small>
+          </div>
+        </div>
+      `;
+      removeBtn.style.display = 'inline-block';
+    } else {
+      repDisplay.innerHTML = '<div class="no-rep">No representative assigned</div>';
+      removeBtn.style.display = 'none';
+    }
+  } catch (error) {
+    console.error('Error loading representative:', error);
+    document.getElementById('currentRepresentative').innerHTML = '<div class="no-rep">Error loading representative</div>';
+    document.getElementById('removeRepBtn').style.display = 'none';
+  }
+}
+
+// Representative management functions for school edit
+let allRepresentatives = []; // Store all representatives for filtering
+let selectedRepresentative = null; // Store currently selected representative
+
+function changeRepresentative() {
+  const searchSection = document.getElementById('repSearchSection');
+  const isHidden = searchSection.style.display === 'none';
+  
+  if (isHidden) {
+    // Load school representatives when showing the section
+    loadSchoolRepresentativesDropdown();
+  }
+  
+  searchSection.style.display = isHidden ? 'block' : 'none';
+}
+
+async function loadSchoolRepresentativesDropdown() {
+  try {
+    const response = await fetch('/api/users/representatives');
+    const representatives = await response.json();
+    
+    if (response.ok && representatives.length > 0) {
+      // Filter to only show representatives who have the school_representative role or are assigned to schools
+      allRepresentatives = representatives.filter(rep => 
+        rep.role === 'school_representative' || rep.school_id
+      );
+      
+      populateDropdownOptions(allRepresentatives);
+      updateRepSearchCount(allRepresentatives.length, allRepresentatives.length);
+    } else {
+      allRepresentatives = [];
+      populateDropdownOptions([]);
+      updateRepSearchCount(0, 0);
+    }
+    
+    // Clear search input and selection
+    document.getElementById('repSearchableSelect').value = '';
+    selectedRepresentative = null;
+    closeRepDropdown();
+  } catch (error) {
+    console.error('Error loading representatives:', error);
+    alert('Error loading representatives list');
+  }
+}
+
+function populateDropdownOptions(representatives) {
+  const optionsContainer = document.getElementById('repDropdownOptions');
+  optionsContainer.innerHTML = '';
+  
+  if (representatives.length === 0) {
+    const option = document.createElement('div');
+    option.className = 'dropdown-option no-results';
+    option.textContent = 'No school representatives found';
+    optionsContainer.appendChild(option);
+    return;
+  }
+  
+  representatives.forEach(rep => {
+    const option = document.createElement('div');
+    option.className = 'dropdown-option';
+    option.innerHTML = `
+      <div style="font-weight: 600;">${rep.name}</div>
+      <div style="font-size: 0.85em; color: #666;">${rep.email} - ${rep.role}</div>
+      ${rep.school_id ? '<div style="font-size: 0.8em; color: #f39c12;">Currently assigned to another school</div>' : ''}
+    `;
+    
+    option.addEventListener('click', () => selectRepOption(rep, option));
+    optionsContainer.appendChild(option);
+  });
+}
+
+function toggleRepDropdown() {
+  const dropdown = document.getElementById('repDropdownOptions');
+  const arrow = document.querySelector('.dropdown-arrow');
+  const input = document.getElementById('repSearchableSelect');
+  
+  if (dropdown.style.display === 'none') {
+    dropdown.style.display = 'block';
+    arrow.classList.add('open');
+    input.removeAttribute('readonly');
+    input.focus();
+    // Show all options when opening
+    populateDropdownOptions(allRepresentatives);
+  } else {
+    closeRepDropdown();
+  }
+}
+
+function closeRepDropdown() {
+  const dropdown = document.getElementById('repDropdownOptions');
+  const arrow = document.querySelector('.dropdown-arrow');
+  const input = document.getElementById('repSearchableSelect');
+  
+  dropdown.style.display = 'none';
+  arrow.classList.remove('open');
+  input.setAttribute('readonly', 'true');
+}
+
+function filterRepOptions(searchTerm) {
+  searchTerm = searchTerm.toLowerCase().trim();
+  
+  if (!searchTerm) {
+    // Show all representatives if search is empty
+    populateDropdownOptions(allRepresentatives);
+    updateRepSearchCount(allRepresentatives.length, allRepresentatives.length);
+    return;
+  }
+  
+  // Filter representatives based on name or email
+  const filteredReps = allRepresentatives.filter(rep => 
+    rep.name.toLowerCase().includes(searchTerm) || 
+    rep.email.toLowerCase().includes(searchTerm)
+  );
+  
+  populateDropdownOptions(filteredReps);
+  updateRepSearchCount(filteredReps.length, allRepresentatives.length);
+}
+
+function selectRepOption(rep, optionElement) {
+  selectedRepresentative = rep;
+  
+  // Update input display
+  const input = document.getElementById('repSearchableSelect');
+  input.value = `${rep.name} (${rep.email})`;
+  
+  // Highlight selected option
+  document.querySelectorAll('.dropdown-option').forEach(opt => opt.classList.remove('selected'));
+  optionElement.classList.add('selected');
+  
+  // Close dropdown
+  closeRepDropdown();
+  
+  // Show the selected representative info
+  const resultDiv = document.getElementById('repSearchResult');
+  resultDiv.innerHTML = `
+    <div class="rep-info">
+      <div class="rep-details">
+        <strong>${rep.name}</strong>
+        <small>${rep.email} - Role: ${rep.role}</small>
+        ${rep.school_id ? `<br><small style="color: #f39c12;">Currently assigned to another school</small>` : ''}
+      </div>
+      <button class="btn success-btn" onclick="assignRepToSchool(${rep.id}, '${rep.name}')">Assign</button>
+    </div>
+  `;
+  resultDiv.className = 'rep-search-result rep-found';
+  resultDiv.style.display = 'block';
+}
+
+function updateRepSearchCount(shown, total) {
+  const countDiv = document.getElementById('repSearchCount');
+  if (total === 0) {
+    countDiv.textContent = 'No representatives available';
+  } else if (shown === total) {
+    countDiv.textContent = `Showing all ${total} representative${total !== 1 ? 's' : ''}`;
+  } else {
+    countDiv.textContent = `Showing ${shown} of ${total} representative${total !== 1 ? 's' : ''}`;
+  }
+}
+
+async function selectRepresentative() {
+  if (!selectedRepresentative) {
+    alert('Please select a representative from the dropdown');
+    return;
+  }
+  
+  // The assignment is handled by the assign button in the result display
+  // This function is kept for compatibility but the actual assignment
+  // happens through the selectRepOption -> assignRepToSchool flow
+}
+
+// Keep the old function for backward compatibility but make it use the new dropdown approach
+async function searchForRepresentative() {
+  // Deprecated - now using searchable dropdown
+  console.log('searchForRepresentative is deprecated, use searchable dropdown instead');
+}
+
+// Close dropdown when clicking outside
+document.addEventListener('click', function(event) {
+  const repContainer = document.querySelector('#repSearchSection .searchable-select-container');
+  const courseContainer = document.querySelector('#courseAssignModal .searchable-select-container');
+  
+  // Close representative dropdown if clicking outside
+  if (repContainer && !repContainer.contains(event.target)) {
+    closeRepDropdown();
+  }
+  
+  // Close course dropdown if clicking outside
+  if (courseContainer && !courseContainer.contains(event.target)) {
+    closeCourseDropdown();
+  }
+});
+
+async function assignRepToSchool(userId, userName) {
+  const schoolId = document.getElementById('editSchoolId').value;
+  
+  if (!confirm(`Assign ${userName} as representative for this school?`)) {
+    return;
+  }
+
+  try {
+    const response = await fetch(`/api/users/${userId}/assign-school`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ school_id: schoolId })
+    });
+
+    if (response.ok) {
+      alert('Representative assigned successfully!');
+      await loadSchoolRepresentative(schoolId);
+      document.getElementById('repSearchSection').style.display = 'none';
+      document.getElementById('repSearchableSelect').value = '';
+      document.getElementById('repSearchResult').innerHTML = '';
+      selectedRepresentative = null;
+      closeRepDropdown();
+    } else {
+      const data = await response.json();
+      alert(data.error || 'Failed to assign representative');
+    }
+  } catch (error) {
+    console.error('Error assigning representative:', error);
+    alert('Error assigning representative');
+  }
+}
+
+async function removeCurrentRepresentative() {
+  const schoolId = document.getElementById('editSchoolId').value;
+  
+  if (!confirm('Remove current representative from this school?')) {
+    return;
+  }
+
+  try {
+    // Get current representative first
+    const response = await fetch(`/api/schools/${schoolId}/representative`);
+    const data = await response.json();
+    
+    if (response.ok && data.representative) {
+      const removeResponse = await fetch(`/api/users/${data.representative.id}/assign-school`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ school_id: null })
+      });
+
+      if (removeResponse.ok) {
+        alert('Representative removed successfully!');
+        await loadSchoolRepresentative(schoolId);
+      } else {
+        const removeData = await removeResponse.json();
+        alert(removeData.error || 'Failed to remove representative');
+      }
+    }
+  } catch (error) {
+    console.error('Error removing representative:', error);
+    alert('Error removing representative');
+  }
+}
+
+function closeSchoolModal() {
+  document.getElementById('schoolEditModal').classList.remove('show');
+}
+
+// Handle school form submission
+document.getElementById('schoolEditForm').addEventListener('submit', async function(e) {
+  e.preventDefault();
+  
+  const schoolId = document.getElementById('editSchoolId').value;
+  const isEdit = !!schoolId;
+  
+  const schoolData = {
+    name: document.getElementById('editSchoolName').value,
+    location: document.getElementById('editSchoolLocation').value,
+    email: document.getElementById('editSchoolEmail').value,
+    phone: document.getElementById('editSchoolPhone').value
+  };
+  
+  try {
+    const url = isEdit ? `/api/schools/${schoolId}` : '/api/schools';
+    const method = isEdit ? 'PUT' : 'POST';
+    
+    const response = await fetch(url, {
+      method: method,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(schoolData)
+    });
+    
+    if (response.ok) {
+      closeSchoolModal();
+      refreshSchoolData();
+      alert(isEdit ? '✅ School updated successfully!' : '✅ School added successfully!');
+    } else {
+      throw new Error('Failed to save school');
+    }
+  } catch (error) {
+    console.error('Error saving school:', error);
+    alert('❌ Failed to save school');
+  }
+});
+
+async function deleteSchool(schoolId, schoolName) {
+  if (!confirm(`Are you sure you want to delete "${schoolName}"? This will also remove all course assignments.`)) {
+    return;
+  }
+  
+  try {
+    const response = await fetch(`/api/schools/${schoolId}`, { method: 'DELETE' });
+    if (response.ok) {
+      refreshSchoolData();
+      alert('✅ School deleted successfully!');
+    } else {
+      throw new Error('Failed to delete school');
+    }
+  } catch (error) {
+    console.error('Error deleting school:', error);
+    alert('❌ Failed to delete school');
+  }
+}
+
+// Course Assignment Functions
+// Course Assignment Functions
+let selectedCourse = null; // Store currently selected course
+
+function assignCourse(schoolId) {
+  const school = allSchools.find(s => s.id === schoolId);
+  if (!school) return;
+  
+  document.getElementById('assignSchoolId').value = schoolId;
+  
+  // Populate course dropdown with searchable functionality
+  populateCourseDropdownOptions(allCourses);
+  updateCourseSearchCount(allCourses.length, allCourses.length);
+  
+  // Clear selection
+  document.getElementById('assignCourseSearchable').value = '';
+  selectedCourse = null;
+  closeCourseDropdown();
+  
+  document.getElementById('courseAssignModal').classList.add('show');
+}
+
+function populateCourseDropdownOptions(courses) {
+  const optionsContainer = document.getElementById('courseDropdownOptions');
+  optionsContainer.innerHTML = '';
+  
+  if (courses.length === 0) {
+    const option = document.createElement('div');
+    option.className = 'dropdown-option no-results';
+    option.textContent = 'No courses found';
+    optionsContainer.appendChild(option);
+    return;
+  }
+  
+  courses.forEach(course => {
+    const option = document.createElement('div');
+    option.className = 'dropdown-option';
+    option.innerHTML = `
+      <div style="font-weight: 600;">${course.course_name || course.name}</div>
+      <div style="font-size: 0.85em; color: #666;">
+        Teacher: ${course.teacher || 'Unknown'} | Hours: ${course.total_hours || 'N/A'}
+      </div>
+      <div style="font-size: 0.8em; color: #888;">
+        ${course.price ? `Price: $${course.price}` : 'Price: N/A'} | 
+        ${course.difficulty ? `Level: ${course.difficulty}` : 'Level: N/A'}
+      </div>
+    `;
+    
+    option.addEventListener('click', () => selectCourseOption(course, option));
+    optionsContainer.appendChild(option);
+  });
+}
+
+function toggleCourseDropdown() {
+  const dropdown = document.getElementById('courseDropdownOptions');
+  const arrow = document.querySelector('.course-dropdown-arrow');
+  const input = document.getElementById('assignCourseSearchable');
+  
+  if (dropdown.style.display === 'none') {
+    dropdown.style.display = 'block';
+    arrow.classList.add('open');
+    input.removeAttribute('readonly');
+    input.focus();
+    // Show all options when opening
+    populateCourseDropdownOptions(allCourses);
+    updateCourseSearchCount(allCourses.length, allCourses.length);
+  } else {
+    closeCourseDropdown();
+  }
+}
+
+function closeCourseDropdown() {
+  const dropdown = document.getElementById('courseDropdownOptions');
+  const arrow = document.querySelector('.course-dropdown-arrow');
+  const input = document.getElementById('assignCourseSearchable');
+  
+  dropdown.style.display = 'none';
+  arrow.classList.remove('open');
+  input.setAttribute('readonly', 'true');
+}
+
+function filterCourseOptions(searchTerm) {
+  searchTerm = searchTerm.toLowerCase().trim();
+  
+  if (!searchTerm) {
+    // Show all courses if search is empty
+    populateCourseDropdownOptions(allCourses);
+    updateCourseSearchCount(allCourses.length, allCourses.length);
+    return;
+  }
+  
+  // Filter courses based on name, teacher, or other attributes
+  const filteredCourses = allCourses.filter(course => 
+    (course.course_name || course.name || '').toLowerCase().includes(searchTerm) ||
+    (course.teacher || '').toLowerCase().includes(searchTerm) ||
+    (course.difficulty || '').toLowerCase().includes(searchTerm) ||
+    (course.tags || '').toLowerCase().includes(searchTerm)
+  );
+  
+  populateCourseDropdownOptions(filteredCourses);
+  updateCourseSearchCount(filteredCourses.length, allCourses.length);
+}
+
+function selectCourseOption(course, optionElement) {
+  selectedCourse = course;
+  
+  // Update input display
+  const input = document.getElementById('assignCourseSearchable');
+  input.value = `${course.course_name || course.name} (by ${course.teacher || 'Unknown'})`;
+  
+  // Highlight selected option
+  document.querySelectorAll('#courseDropdownOptions .dropdown-option').forEach(opt => opt.classList.remove('selected'));
+  optionElement.classList.add('selected');
+  
+  // Close dropdown
+  closeCourseDropdown();
+}
+
+function updateCourseSearchCount(shown, total) {
+  const countDiv = document.getElementById('courseSearchCount');
+  if (total === 0) {
+    countDiv.textContent = 'No courses available';
+  } else if (shown === total) {
+    countDiv.textContent = `Showing all ${total} course${total !== 1 ? 's' : ''}`;
+  } else {
+    countDiv.textContent = `Showing ${shown} of ${total} course${total !== 1 ? 's' : ''}`;
+  }
+}
+
+function closeCourseAssignModal() {
+  document.getElementById('courseAssignModal').classList.remove('show');
+  // Clear selection when closing modal
+  selectedCourse = null;
+  document.getElementById('assignCourseSearchable').value = '';
+  closeCourseDropdown();
+}
+
+// Handle course assignment form
+document.getElementById('courseAssignForm').addEventListener('submit', async function(e) {
+  e.preventDefault();
+  
+  // Validate that a course is selected
+  if (!selectedCourse) {
+    alert('Please select a course from the dropdown');
+    return;
+  }
+  
+  const assignmentData = {
+    school_id: parseInt(document.getElementById('assignSchoolId').value),
+    course_id: parseInt(selectedCourse.id || selectedCourse.course_id),
+    group_name: document.getElementById('assignGroupName').value,
+    max_students: parseInt(document.getElementById('assignMaxStudents').value)
+  };
+  
+  try {
+    const response = await fetch('/api/school-groups', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(assignmentData)
+    });
+    
+    if (response.ok) {
+      closeCourseAssignModal();
+      refreshSchoolData();
+      alert('✅ Course assigned successfully!');
+    } else {
+      const error = await response.text();
+      throw new Error(error);
+    }
+  } catch (error) {
+    console.error('Error assigning course:', error);
+    alert('❌ Failed to assign course: ' + error.message);
+  }
+});
+
+async function removeCourseFromSchool(groupId, courseName) {
+  if (!confirm(`Are you sure you want to remove "${courseName}" from this school?`)) {
+    return;
+  }
+  
+  try {
+    const response = await fetch(`/api/school-groups/${groupId}`, { method: 'DELETE' });
+    if (response.ok) {
+      refreshSchoolData();
+      alert('✅ Course removed successfully!');
+    } else {
+      throw new Error('Failed to remove course');
+    }
+  } catch (error) {
+    console.error('Error removing course:', error);
+    alert('❌ Failed to remove course');
+  }
+}
+
+// Edit course assignment (group details)
+function editCourseAssignment(groupId) {
+  // Find the course assignment details
+  let courseAssignment = null;
+  
+  for (let school of allSchools) {
+    const course = school.courses?.find(c => c.group_id === groupId);
+    if (course) {
+      courseAssignment = course;
+      break;
+    }
+  }
+  
+  if (!courseAssignment) {
+    alert('Course assignment not found');
+    return;
+  }
+  
+  const newGroupName = prompt('Enter new group name:', courseAssignment.group_name);
+  if (!newGroupName || newGroupName.trim() === '') {
+    return;
+  }
+  
+  const newMaxStudents = prompt('Enter maximum students:', courseAssignment.max_students || 20);
+  if (!newMaxStudents || isNaN(newMaxStudents) || newMaxStudents < 1) {
+    alert('Please enter a valid number for maximum students');
+    return;
+  }
+  
+  updateCourseAssignment(groupId, newGroupName.trim(), parseInt(newMaxStudents));
+}
+
+async function updateCourseAssignment(groupId, groupName, maxStudents) {
+  try {
+    const response = await fetch(`/api/school-groups/${groupId}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        group_name: groupName,
+        max_students: maxStudents
+      })
+    });
+    
+    if (response.ok) {
+      alert('✅ Course assignment updated successfully!');
+      await loadSchoolData();
+    } else {
+      const data = await response.json();
+      alert(`❌ ${data.error || 'Failed to update course assignment'}`);
+    }
+  } catch (error) {
+    console.error('Error updating course assignment:', error);
+    alert('❌ Failed to update course assignment');
+  }
+}
+
+async function markCourseCompleted(groupId) {
+  if (!confirm('Mark this course as completed? This will remove it from the school and allow re-enrollment.')) {
+    return;
+  }
+  
+  try {
+    const response = await fetch(`/api/school-groups/${groupId}/complete`, { 
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' }
+    });
+    
+    if (response.ok) {
+      refreshSchoolData();
+      alert('✅ Course marked as completed!');
+    } else {
+      throw new Error('Failed to mark course as completed');
+    }
+  } catch (error) {
+    console.error('Error marking course completed:', error);
+    alert('❌ Failed to mark course as completed');
+  }
+}
+
+function refreshSchoolData() {
+  loadSchoolData();
+}
+
+// Initialize school management when page loads
+document.addEventListener('DOMContentLoaded', async function() {
+  try {
+    console.log('DOM loaded, initializing manager page...');
+    
+    // Manager name will be set after fetching current user data
+    // Don't use localStorage for name as it might contain old data
+    
+    // Profile image will be loaded after user authentication
+
+    // Set initial loading state for school management
+    const schoolsList = document.getElementById('schoolsList');
+    if (schoolsList) {
+      schoolsList.innerHTML = '<div class="loading-spinner" style="text-align: center; padding: 2rem;"><div class="spinner"></div><p>Loading schools...</p></div>';
+    }
+
+    // Load all data in parallel but ensure school data loads first
+    console.log('Starting data load...');
+    await loadSchoolData(); // Load school data first
+    
+    // Load other essential data that was in the original DOMContentLoaded
+    console.log('Loading additional data...');
+    
+    // Load purchases
+    if (typeof loadPurchases === 'function') {
+      loadPurchases();
+    }
+    
+    // Load course stats (from original code)
+    try {
+      const coursesResponse = await fetch('/api/courses');
+      if (coursesResponse.ok) {
+        const courses = await coursesResponse.json();
+        const totalCoursesElement = document.getElementById('totalCourses');
+        if (totalCoursesElement) {
+          totalCoursesElement.innerHTML = `${courses.length}<br><small>Total Courses</small>`;
+        }
+        
+        const courseList = document.getElementById('courseList');
+        if (courseList) {
+          if (!courses.length) {
+            courseList.innerHTML = '<p style="text-align:center; color:var(--text-muted);">No courses added yet.</p>';
+          } else {
+            courseList.innerHTML = courses.map(course => `
+              <div class="course-item">
+                <span>${course.course_name} (by ${course.teacher || 'N/A'}, ${course.total_hours} hrs)</span>
+                <div>
+                  <button class="btn accent-btn" onclick="editCourse(${course.id}, '${(course.course_name || '').replace(/'/g, "\\'")}', ${course.total_hours}, '${course.teacher_id || ''}')">Edit</button>
+                  <button class="btn danger-btn" onclick="deleteCourse(${course.id}, '${(course.course_name || '').replace(/'/g, "\\'")}')">Delete</button>
+                  <button class="btn accent-btn" onclick="window.location.href='tag-manager.html?course_id=${course.id}'">Tags</button>
+                  <button class="btn primary-btn" onclick="openSendEmailModal(${course.id}, '${(course.course_name || '').replace(/'/g, "\\'")}')">📧 Email</button>
+                </div>
+              </div>
+            `).join('');
+          }
+        }
+      }
+    } catch (error) {
+      console.error('Error loading courses:', error);
+    }
+
+    console.log('All data loaded successfully');
+
+    // Load current user information for header display
+    try {
+      const userResponse = await fetch('/api/current-user');
+      if (userResponse.ok) {
+        const user = await userResponse.json();
+        // Store user in localStorage for profile image functionality
+        localStorage.setItem('currentUser', JSON.stringify(user));
+        
+        const userText = document.getElementById('userText');
+        if (userText) {
+          userText.innerHTML = `${user.name} (<a href="#" id="roleLink" style="color:var(--text-light); text-decoration:underline;">${user.role}</a>)`;
+          
+          // Make the role link clickable to go back to appropriate page
+          const roleLink = document.getElementById('roleLink');
+          if (roleLink) {
+            roleLink.onclick = () => {
+              if (user.role === 'manager') {
+                window.location.href = 'manager.html';
+              } else if (user.role === 'teacher') {
+                window.location.href = 'teacher.html';
+              }
+            };
+          }
+        }
+        
+        // Update the welcome section with the user's name
+        const managerName = document.getElementById('managerName');
+        if (managerName) {
+          managerName.textContent = user.name;
+        }
+        
+        // Load profile image using the user ID from API response
+        console.log('🔍 Loading profile image for user ID:', user.id);
+        await loadProfileImage(user.id);
+        
+      } else {
+        throw new Error('Failed to fetch user data');
+      }
+    } catch (error) {
+      console.error('Error loading user data:', error);
+      const userText = document.getElementById('userText');
+      if (userText) {
+        userText.textContent = 'Manager';
+      }
+    }
+
+    // Load teachers count for stats
+    try {
+      const teachersResponse = await fetch('/api/teachers/count');
+      if (teachersResponse.ok) {
+        const teachersData = await teachersResponse.json();
+        const totalTeachersElement = document.getElementById('totalTeachers');
+        if (totalTeachersElement) {
+          totalTeachersElement.innerHTML = `${teachersData.total}<br><small>Total Teachers</small>`;
+        }
+      } else {
+        throw new Error('Failed to fetch teachers count');
+      }
+    } catch (error) {
+      console.error('Error loading teachers count:', error);
+      const totalTeachersElement = document.getElementById('totalTeachers');
+      if (totalTeachersElement) {
+        totalTeachersElement.innerHTML = `Error<br><small>Total Teachers</small>`;
+      }
+    }
+
+    // Set up add course form listener
+    const addCourseForm = document.getElementById('addCourseForm');
+    if (addCourseForm) {
+      addCourseForm.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        const name = document.getElementById('newCourseName')?.value?.trim() || '';
+        const description = document.getElementById('newCourseDesc')?.value?.trim() || '';
+        const image_url = document.getElementById('newCourseImage')?.value?.trim() || '';
+        const total_hours = parseInt(document.getElementById('newCourseHours')?.value?.trim()) || 0;
+        
+        // Optional server fields (removed from required validation)
+        const schedule_type = 'fixed'; // Default since we removed the selector
+        const start_date = document.getElementById('newStartDate')?.value || '';
+        const end_date = document.getElementById('newEndDate')?.value || '';
+        const targetAudienceElement = document.getElementById('newTargetAudience');
+        const target_audience = targetAudienceElement ? Array.from(targetAudienceElement.selectedOptions).map(opt => opt.value).join(',') || 'general' : 'general';
+        const difficulty = document.getElementById('newDifficulty')?.value || 'beginner';
+        
+        // Schedule fields - always collect these now
+        const start_time = document.getElementById('newStartTime')?.value || '';
+        const end_time = document.getElementById('newEndTime')?.value || '';
+        const daysElement = document.getElementById('newDays');
+        const days = daysElement ? Array.from(daysElement.selectedOptions).map(opt => opt.value).join(',') : '';
+        const schedule_notes = document.getElementById('newScheduleNotes')?.value?.trim() || '';
+    
+        // Course Tags - get from both available tags select and custom tags input
+        const availableTagsElement = document.getElementById('newAvailableTags');
+        const availableTags = availableTagsElement ? Array.from(availableTagsElement.selectedOptions).map(opt => opt.value) : [];
+        const customTagsElement = document.getElementById('newCustomTags');
+        const customTags = customTagsElement && customTagsElement.value ? customTagsElement.value.split(',').map(tag => tag.trim()).filter(tag => tag) : [];
+        const selectedTags = [...availableTags, ...customTags];
+    
+        // Duration and Scheduling (using null-safe access)
+        const duration_weeks = parseInt(document.getElementById('newCourseDuration')?.value) || 0;
+        const schedule_flexibility = document.getElementById('newScheduleFlexibility')?.value || '';
+    
+        // Pricing (using null-safe access)
+        const price = parseFloat(document.getElementById('newCoursePrice')?.value) || 0;
+        const discount_percentage = parseFloat(document.getElementById('newCourseDiscount')?.value) || 0;
+    
+        if (!name || !description || !total_hours) {
+          alert('Please fill in the required fields: Course Name, Description, and Total Hours');
+          return;
+        }
+
+        const courseData = {
+          name,
+          description,
+          image_url,
+          total_hours,
+          schedule_type,
+          start_date,
+          end_date,
+          target_audience,
+          difficulty,
+          start_time,
+          end_time,
+          days,
+          schedule_notes,
+          tags: selectedTags,
+          duration_weeks,
+          schedule_flexibility,
+          price,
+          discount_percentage
+        };        try {
+          const response = await fetch('/api/courses', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(courseData)
+          });
+    
+          if (response.ok) {
+            alert('Course added successfully!');
+            closeAddModal();
+            // Reload the page to refresh all data
+            location.reload();
+          } else {
+            const error = await response.text();
+            alert('Error adding course: ' + error);
+          }
+        } catch (error) {
+          console.error('Error adding course:', error);
+          alert('Error adding course: ' + error.message);
+        }
+      });
+    }
+
+  } catch (error) {
+    console.error('Error during initialization:', error);
+    const schoolsList = document.getElementById('schoolsList');
+    if (schoolsList) {
+      schoolsList.innerHTML = '<p style="color: var(--danger-color);">Failed to initialize: ' + error.message + '</p>';
+    }
+  }
+});
+
+// Close modals when clicking outside
+document.addEventListener('click', function(e) {
+  if (e.target.classList.contains('modal')) {
+    e.target.classList.remove('show');
+  }
+});
+</script>
+
+<div id="addCourseModal" class="modal" style="display:none;">
+  <div class="modal-content" style="max-width:800px; max-height:90vh; overflow-y:auto; padding: 2rem;">
+    <span class="close" onclick="closeAddModal()">&times;</span>
+    <h2 style="color: var(--primary-color); text-align:center; margin-bottom:1.5rem;">📘 Add New Course</h2>
+    <form id="addCourseForm" class="form-grid">
+      
+      <!-- Basic Information Section -->
+      <fieldset style="border: 1px solid #ddd; padding: 15px; margin-bottom: 15px; border-radius: 5px;">
+        <legend style="font-weight: bold; color: #2c3e50;">Basic Information</legend>
+        
+        <div class="form-row">
+          <label for="newCourseName">📌 Course Name <span style="color: red;">*</span></label>
+          <input type="text" id="newCourseName" required placeholder="Enter course name">
+        </div>
+        
+        <div class="form-row">
+          <label for="newCourseDesc">📝 Course Description <span style="color: red;">*</span></label>
+          <textarea id="newCourseDesc" rows="4" required placeholder="Provide a detailed description of the course content, objectives, and benefits"></textarea>
+        </div>
+        
+        <div class="form-row">
+          <label for="newCourseImage">🖼️ Course Image URL (optional)</label>
+          <input type="text" id="newCourseImage" placeholder="https://example.com/course-image.jpg">
+        </div>
+      </fieldset>
+
+      <!-- Course Tags Section -->
+      <fieldset style="border: 1px solid #ddd; padding: 15px; margin-bottom: 15px; border-radius: 5px;">
+        <legend style="font-weight: bold; color: #2c3e50;">Course Tags</legend>
+        
+        <div class="form-row">
+          <label for="newAvailableTags">🏷️ Select from Available Tags</label>
+          <select id="newAvailableTags" multiple style="min-height: 100px; width: 100%; margin-bottom: 10px;">
+            <!-- Will be populated dynamically -->
+          </select>
+        </div>
+        
+        <div class="form-row">
+          <label for="newCustomTags">➕ Add Custom Tags (comma-separated)</label>
+          <input type="text" id="newCustomTags" placeholder="e.g., Advanced, Professional Certificate, Beginner Friendly">
+        </div>
+        
+        <div id="newSelectedTagsPreview" style="margin-top: 10px; padding: 10px; background: #f8f9fa; border-radius: 5px; min-height: 30px;">
+          <strong>Selected Tags:</strong> <span id="newTagsList">None selected</span>
+        </div>
+      </fieldset>
+
+      <!-- Schedule & Timing Section -->
+      <fieldset style="border: 1px solid #ddd; padding: 15px; margin-bottom: 15px; border-radius: 5px;">
+        <legend style="font-weight: bold; color: #2c3e50;">Schedule & Timing</legend>
+        
+        <div class="form-row" style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+          <div>
+            <label for="newCourseHours">⏱ Total Weekly Hours <span style="color: red;">*</span></label>
+            <input type="number" id="newCourseHours" min="1" max="168" required placeholder="e.g., 20">
+          </div>
+          <div>
+            <label for="newPrice">💰 Course Price ($) <span style="color: red;">*</span></label>
+            <input type="number" id="newPrice" min="0" step="0.01" required placeholder="e.g., 1299.99">
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 15px;">
+          <div>
+            <label for="newStartTime">� Daily Start Time</label>
+            <input type="time" id="newStartTime">
+          </div>
+          <div>
+            <label for="newEndTime">🕕 Daily End Time</label>
+            <input type="time" id="newEndTime">
+          </div>
+        </div>
+
+        
+        <div class="form-row" style="margin-top: 15px;">
+          <label for="newDays">📆 Course Days (Select multiple)</label>
+          <select id="newDays" multiple style="min-height: 120px;">
+            <option value="Sunday">Sunday</option>
+            <option value="Monday">Monday</option>
+            <option value="Tuesday">Tuesday</option>
+            <option value="Wednesday">Wednesday</option>
+            <option value="Thursday">Thursday</option>
+            <option value="Friday">Friday</option>
+            <option value="Saturday">Saturday</option>
+          </select>
+        </div>
+
+        <div class="form-row" style="margin-top: 15px;">
+          <label for="newScheduleNotes">📋 Schedule Notes</label>
+          <textarea id="newScheduleNotes" rows="3" placeholder="Add any additional scheduling information or notes"></textarea>
+        </div>
+      </fieldset>
+
+      <!-- Course Duration Section -->
+      <fieldset style="border: 1px solid #ddd; padding: 15px; margin-bottom: 15px; border-radius: 5px;">
+        <legend style="font-weight: bold; color: #2c3e50;">Course Duration</legend>
+        
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+          <div class="form-row">
+            <label for="newStartDate">📅 Course Start Date <span style="color: red;">*</span></label>
+            <input type="date" id="newStartDate" required onchange="validateNewDates()">
+            <small style="color: #666;">Must be at least 1 month from today</small>
+          </div>
+          <div class="form-row">
+            <label for="newEndDate">🏁 Course End Date <span style="color: red;">*</span></label>
+            <input type="date" id="newEndDate" required onchange="validateNewDates()">
+            <small style="color: #666;">Must be after start date</small>
+          </div>
+        </div>
+        
+        <div id="newDateValidationMessage" style="margin-top: 10px; padding: 10px; border-radius: 5px; display: none;"></div>
+      </fieldset>
+
+      <!-- Instructors Section -->
+      <fieldset style="border: 1px solid #ddd; padding: 15px; margin-bottom: 15px; border-radius: 5px;">
+        <legend style="font-weight: bold; color: #2c3e50;">Instructors</legend>
+        
+        <div class="form-row">
+          <label for="newTeacherSelect">👩‍🏫 Primary Instructor <span style="color: red;">*</span></label>
+          <select id="newTeacherSelect" required>
+            <option value="">-- Select a Teacher --</option>
+          </select>
+        </div>
+      </fieldset>
+
+      <!-- Target Audience Section -->
+      <fieldset style="border: 1px solid #ddd; padding: 15px; margin-bottom: 15px; border-radius: 5px;">
+        <legend style="font-weight: bold; color: #2c3e50;">Target Audience (Optional)</legend>
+        
+        <div class="form-row">
+          <label for="newTargetAudience">🎯 Target Audience</label>
+          <select id="newTargetAudience" multiple style="min-height: 100px;">
+            <option value="beginner">Complete Beginners</option>
+            <option value="intermediate">Intermediate Learners</option>
+            <option value="advanced">Advanced Students</option>
+            <option value="professionals">Working Professionals</option>
+            <option value="students">College Students</option>
+            <option value="career-changers">Career Changers</option>
+            <option value="entrepreneurs">Entrepreneurs</option>
+            <option value="freelancers">Freelancers</option>
+          </select>
+        </div>
+        
+        <div class="form-row">
+          <label for="newPrerequisites">📚 Prerequisites</label>
+          <textarea id="newPrerequisites" rows="3" placeholder="List any required knowledge, skills, or experience (e.g., Basic programming knowledge, High school mathematics)"></textarea>
+        </div>
+        
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 15px;">
+          <div class="form-row">
+            <label for="newMinAge">🔞 Minimum Age</label>
+            <input type="number" id="newMinAge" min="0" placeholder="e.g., 16">
+          </div>
+          <div class="form-row">
+            <label for="newMaxStudents">👥 Maximum Students</label>
+            <input type="number" id="newMaxStudents" min="1" placeholder="e.g., 25">
+          </div>
+        </div>
+      </fieldset>
+
+      <!-- Additional Information Section -->
+      <fieldset style="border: 1px solid #ddd; padding: 15px; margin-bottom: 15px; border-radius: 5px;">
+        <legend style="font-weight: bold; color: #2c3e50;">Additional Information</legend>
+        
+        <div class="form-row">
+          <label for="newCertification">🏆 Certification Offered</label>
+          <select id="newCertification">
+            <option value="">No certification</option>
+            <option value="completion">Certificate of Completion</option>
+            <option value="professional">Professional Certification</option>
+            <option value="industry">Industry-Recognized Certification</option>
+          </select>
+        </div>
+        
+        <div class="form-row">
+          <label for="newDifficulty">📊 Difficulty Level <span style="color: red;">*</span></label>
+          <select id="newDifficulty" required>
+            <option value="">Select difficulty</option>
+            <option value="beginner">Beginner</option>
+            <option value="intermediate">Intermediate</option>
+            <option value="advanced">Advanced</option>
+            <option value="expert">Expert</option>
+          </select>
+        </div>
+        
+        <div class="form-row">
+          <label for="newConstraints">⚠️ Special Requirements/Constraints</label>
+          <textarea id="newConstraints" rows="3" placeholder="Any special requirements, software needs, hardware requirements, or scheduling constraints"></textarea>
+        </div>
+        
+        <div class="form-row">
+          <label for="newNotes">📝 Additional Notes</label>
+          <textarea id="newNotes" rows="3" placeholder="Any additional information about the course"></textarea>
+        </div>
+      </fieldset>
+
+      <div class="form-buttons" style="margin-top: 20px; border-top: 1px solid #ddd; padding-top: 15px;">
+        <button type="button" class="btn secondary-btn" onclick="closeAddModal()">Cancel</button>
+        <button type="submit" class="btn success-btn">Create Course</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Send Email Modal -->
+<div id="sendEmailModal" class="modal" style="display:none;">
+  <div class="modal-content" style="max-width:700px; max-height:80vh; overflow-y:auto; padding: 2rem;">
+    <h2 style="color: var(--primary-color); text-align:center; margin-bottom:1.5rem;">📧 Send Course Notification Email</h2>
+    
+    <div id="emailModalContent">
+      <p><strong>Course:</strong> <span id="emailCourseName"></span></p>
+      
+      <div style="margin: 20px 0;">
+        <h3>Select Recipients:</h3>
+        <div id="enrollmentsList" style="max-height: 300px; overflow-y: auto; border: 1px solid #ddd; padding: 10px; background: #f9f9f9;">
+          <!-- Will be populated by JavaScript -->
+        </div>
+      </div>
+      
+      <div style="margin: 20px 0;">
+        <label for="emailSubject"><strong>Email Subject:</strong></label>
+        <input type="text" id="emailSubject" style="width: 100%; padding: 8px; margin-top: 5px;" placeholder="Enter email subject">
+      </div>
+      
+      <div style="margin: 20px 0;">
+        <label for="emailMessage"><strong>Email Message:</strong></label>
+        <textarea id="emailMessage" rows="6" style="width: 100%; padding: 8px; margin-top: 5px;" placeholder="Enter your message here..."></textarea>
+      </div>
+      
+      <div style="margin: 20px 0; text-align: center;">
+        <button class="btn success-btn" onclick="sendSelectedEmails()" style="margin-right: 10px;">Send Emails</button>
+        <button class="btn secondary-btn" onclick="closeSendEmailModal()">Cancel</button>
+      </div>
+    </div>
+    
+    <div id="emailLoadingMessage" style="display: none; text-align: center; padding: 20px;">
+      <p>Loading enrollment requests...</p>
+    </div>
+  </div>
+</div>
+
+
+
+</body>
+</html>

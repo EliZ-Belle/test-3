@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Student Survey - YRZ</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    body {
+      background: linear-gradient(to right, #e0f7fa, #e1bee7);
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      animation: fadeIn 1s ease-in;
+      margin: 0;
+      padding: 0;
+    }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    .main {
+      max-width: 700px;
+      margin: 2rem auto;
+      background: white;
+      padding: 2rem;
+      border-radius: 10px;
+      box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+      animation: slideIn 0.6s ease-in-out;
+    }
+    @keyframes slideIn { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    h2 { color: #4a148c; }
+    label { font-weight: bold; }
+    select, input[type="text"], .add-btn {
+      font-size: 1rem;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      padding: 8px;
+      width: 100%;
+      max-width: 400px;
+      margin: 5px 0;
+    }
+    .loader {
+      margin: 2rem auto;
+      border: 6px solid #f3f3f3;
+      border-top: 6px solid #664094;
+      border-radius: 50%;
+      width: 60px;
+      height: 60px;
+      animation: spin 1s linear infinite;
+    }
+    @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    canvas#surveyPie {
+      width: 140px !important;
+      height: 140px !important;
+      display: block;
+      margin: 2rem auto 0 auto;
+    }
+    .course-container {
+      display: flex;
+      justify-content: center;
+      padding: 1rem 0;
+    }
+    .course-card {
+      width: 250px;
+      cursor: pointer;
+      text-align: center;
+      border: 1px solid #ccc;
+      border-radius: 10px;
+      padding: 10px;
+      background: white;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.06);
+      transition: transform 0.2s ease;
+    }
+    .course-card:hover { transform: scale(1.05); }
+    .course-card img {
+      width: 100%;
+      border-radius: 10px;
+    }
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.6);
+      justify-content: center;
+      align-items: center;
+      z-index: 9999;
+    }
+    .modal-content {
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      max-width: 400px;
+      width: 90%;
+    }
+    .add-btn, .close-btn {
+      background: #8e4ae2;
+      color: white;
+      font-weight: bold;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 8px;
+      margin-top: 1rem;
+      cursor: pointer;
+    }
+    .close-btn { background: #888; margin-left: 10px; }
+  </style>
+</head>
+<body>
+  <div class="user-area">
+    <span id="userText">Guest</span>
+    <button class="home-btn" onclick="window.location.href='home.html'">Home</button>
+  </div>
+
+  <div class="main">
+    <h2>What Should You Study?</h2>
+    <p>Answer a few personality-driven questions to reveal your ideal course!</p>
+
+    <form id="surveyForm">
+      <label>1. What activities do you enjoy most?</label><br>
+      <select name="activity">
+        <option value="realistic">Building or fixing things</option>
+        <option value="investigative">Doing research and solving problems</option>
+        <option value="artistic">Creating art or expressing yourself</option>
+        <option value="social">Helping or teaching people</option>
+        <option value="enterprising">Leading or persuading others</option>
+        <option value="conventional">Organizing, planning, or managing data</option>
+      </select><br><br>
+
+      <label>2. Which school subjects do you like the most?</label><br>
+      <select name="subject">
+        <option value="math">Math</option>
+        <option value="science">Science</option>
+        <option value="art">Art or Design</option>
+        <option value="language">Languages / History</option>
+        <option value="tech">Computers / Technology</option>
+        <option value="sports">Physical Education</option>
+      </select><br><br>
+
+      <label>3. How do you prefer to learn?</label><br>
+      <select name="learning">
+        <option value="visual">Watching videos or diagrams</option>
+        <option value="hands-on">Doing hands-on activities</option>
+        <option value="reading">Reading and taking notes</option>
+        <option value="collaborative">Talking and discussing in groups</option>
+      </select><br><br>
+
+      <label>4. What kind of problems do you like to solve?</label><br>
+      <select name="problem">
+        <option value="technical">Technical or mechanical problems</option>
+        <option value="creative">Creative challenges</option>
+        <option value="social">People or relationship issues</option>
+        <option value="strategic">Strategic or logical puzzles</option>
+      </select><br><br>
+
+      <label>5. What kind of environment do you feel most energized in?</label><br>
+      <select name="environment">
+        <option value="lab">Lab or workshop</option>
+        <option value="studio">Art studio or creative space</option>
+        <option value="classroom">Classroom or discussion group</option>
+        <option value="outdoors">Outdoors or physical space</option>
+        <option value="office">Quiet office or organized setting</option>
+      </select><br><br>
+
+      <button type="submit" class="add-btn">Discover My Course</button>
+    </form>
+
+    <div id="result" style="margin-top:2rem;"></div>
+    <canvas id="surveyPie"></canvas>
+  </div>
+
+  <div class="modal" id="modal"><div class="modal-content" id="modalContent"></div></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+    document.getElementById('surveyForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      const form = new FormData(e.target);
+      const data = Object.fromEntries(form.entries());
+      const output = document.getElementById('result');
+
+      output.innerHTML = `<div class="loader"></div>`;
+      e.target.style.display = 'none';
+
+      setTimeout(async () => {
+        const res = await fetch('/api/survey/recommend', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data)
+        });
+
+        const result = await res.json();
+        output.innerHTML = '';
+        e.target.style.display = '';
+
+        if (res.ok && result.course) {
+          output.innerHTML = `
+            <h3>🧠 Your Personality Insight</h3>
+            <p>You enjoy <strong>${data.activity}</strong> activities, prefer <strong>${data.learning}</strong> learning, and thrive in <strong>${data.environment}</strong> environments.</p>
+
+            <h3>🎯 Recommended Course</h3>
+            <div class="course-container">
+              <div class="course-card" onclick="showModal(${result.course.course_id})">
+                <img src="${result.course.image_url || 'https://images.unsplash.com/photo-1524995997946-a1c2e315a42f?auto=format&fit=crop&w=800&q=80'}" alt="${result.course.name}">
+                <h3>${result.course.name}</h3>
+              </div>
+            </div>
+
+            <h3>💡 Why This Course Fits You</h3>
+            <p>This course fits your personality by supporting your strength in <strong>${data.problem}</strong> and learning style (<strong>${data.learning}</strong>). You’ll explore your passion for <strong>${data.subject}</strong> while growing in <strong>${data.environment}</strong>.</p>
+
+            <h3>📈 How This Course Will Help You Improve</h3>
+            <p>It will challenge you where you’re less confident and build on your existing strengths.</p>
+          `;
+
+          const tagScores = {};
+          Object.values(data).forEach(val => { tagScores[val] = (tagScores[val] || 0) + 1; });
+          const labels = Object.keys(tagScores);
+          const values = Object.values(tagScores);
+
+          new Chart(document.getElementById('surveyPie'), {
+            type: 'pie',
+            data: {
+              labels,
+              datasets: [{
+                label: 'Survey Leaning',
+                data: values,
+                backgroundColor: ['#4db6ac', '#9575cd', '#ffb74d', '#81c784', '#f06292', '#7986cb'],
+                borderWidth: 1
+              }]
+            },
+            options: {
+              animation: { animateScale: true },
+              plugins: { legend: { position: 'bottom' } }
+            }
+          });
+        } else {
+          output.textContent = result.message || 'Hmm... we couldn’t find a match.';
+        }
+      }, 5000);
+    });
+
+    function showModal(courseId) {
+      fetch('/api/courses/' + courseId)
+        .then(res => res.json())
+        .then(course => {
+          const modal = document.getElementById('modal');
+          const content = document.getElementById('modalContent');
+          content.innerHTML = `
+            <h2>${course.name}</h2>
+            <p><strong>Total Hours:</strong> ${course.total_hours}</p>
+            <p><strong>Teacher:</strong> ${course.teacher || 'N/A'}</p>
+            <p><strong>Description:</strong> ${course.description || 'No description provided.'}</p>
+            <button class="add-btn" onclick="purchaseCourse(${course.course_id}, '${course.name.replace(/'/g, "\\'")}')">🛒 Purchase</button>
+            <button class="close-btn" onclick="document.getElementById('modal').style.display='none'">Close</button>
+          `;
+          modal.style.display = 'flex';
+        });
+    }
+
+    function purchaseCourse(courseId, courseName) {
+      const name = prompt(`Enter your name to purchase "${courseName}"`);
+      const phone = prompt("Enter your phone:");
+      const message = prompt("Any message?");
+      if (!name || !phone) {
+        alert("Name and phone are required.");
+        return;
+      }
+
+      fetch('/api/purchase', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ courseId, name, phone, message })
+      })
+      .then(res => res.ok ? alert("✅ Purchase request sent!") : res.text().then(msg => alert("❌ " + msg)))
+      .catch(err => alert("Error: " + err.message));
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Update Attendance</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="user-area">
+    <span id="userText">Loading...</span>
+    <button class="signout-btn-small" onclick="signOut()">Sign Out</button>
+    <button class="home-btn" onclick="window.location.href='home.html'">Home</button>
+  </div>
+
+  <h2 id="attendanceTitle" style="text-align:center;">Update Attendance</h2>
+  
+  <!-- Group Selection Area (hidden by default) -->
+  <div id="groupSelectionArea" style="text-align:center; margin: 1rem 0; display: none;">
+    <label for="groupSelect" style="display: block; margin-bottom: 0.5rem; font-weight: bold;">Select Group:</label>
+    <select id="groupSelect" style="padding: 8px; font-size: 16px; margin-bottom: 1rem;" onchange="loadGroupStudents()">
+      <option value="">-- Choose a Group --</option>
+    </select>
+  </div>
+  
+  <div id="attendanceContainer" class="section"></div>
+  <div style="text-align:center; margin-top:1rem;">
+    <button class="add-btn" onclick="submitAttendance()">Submit Attendance</button>
+  </div>
+
+  <script>
+    let attendanceData = [];
+    const urlParams = new URLSearchParams(window.location.search);
+    const courseId = urlParams.get('course_id');
+    const groupId = urlParams.get('group_id');
+
+    fetch('/api/current-user')
+      .then(res => res.ok ? res.json() : Promise.reject())
+      .then(user => {
+        document.getElementById('userText').innerHTML = `${user.name} (<a href="#" style="color:#2f56f7; text-decoration:underline;" onclick="goToRole('${user.role}')">${user.role}</a>)`;
+        localStorage.setItem('currentTeacherId', user.id);
+        if (!courseId) throw new Error('Missing course ID');
+        localStorage.setItem('currentCourseId', courseId);
+        if (groupId) localStorage.setItem('currentGroupId', groupId);
+        return fetch(`/api/attendance/students/${courseId}`);
+      })
+      .then(res => res.json())
+      .then(students => {
+        window.allStudents = students; // Store all students globally
+        
+        if (!students.length) {
+          document.getElementById('attendanceContainer').innerHTML = '<p>No students enrolled in this course.</p>';
+          return;
+        }
+        
+        // Check if there are multiple groups
+        const groups = getUniqueGroups(students);
+        
+        if (groups.length > 1 && !groupId) {
+          // Multiple groups exist and no specific group selected - show group selector
+          showGroupSelection(groups);
+        } else {
+          // Single group or specific group selected - show students directly
+          loadStudentsForDisplay(students, groupId);
+        }
+      })
+      .catch(err => {
+        console.error('Error:', err);
+        document.getElementById('attendanceContainer').innerHTML = '<p style="color:red;">FAILED TO LOAD STUDENT DATA</p>';
+      });
+
+    // Helper function to get unique groups from students
+    function getUniqueGroups(students) {
+      const groups = [];
+      const seenGroups = new Set();
+      
+      students.forEach(student => {
+        if (student.group_id && student.group_name && !seenGroups.has(student.group_id)) {
+          seenGroups.add(student.group_id);
+          groups.push({
+            group_id: student.group_id,
+            group_name: student.group_name
+          });
+        }
+      });
+      
+      return groups;
+    }
+
+    // Show group selection dropdown
+    function showGroupSelection(groups) {
+      const groupSelectionArea = document.getElementById('groupSelectionArea');
+      const groupSelect = document.getElementById('groupSelect');
+      
+      // Populate dropdown with groups
+      groupSelect.innerHTML = '<option value="">-- Choose a Group --</option>';
+      groups.forEach(group => {
+        const option = document.createElement('option');
+        option.value = group.group_id;
+        option.textContent = group.group_name;
+        groupSelect.appendChild(option);
+      });
+      
+      // Show the selection area
+      groupSelectionArea.style.display = 'block';
+      
+      // Hide submit button until group is selected
+      document.querySelector('.add-btn').style.display = 'none';
+    }
+
+    // Load students when group is selected
+    function loadGroupStudents() {
+      const selectedGroupId = document.getElementById('groupSelect').value;
+      
+      if (!selectedGroupId) {
+        document.getElementById('attendanceContainer').innerHTML = '';
+        document.querySelector('.add-btn').style.display = 'none';
+        return;
+      }
+      
+      loadStudentsForDisplay(window.allStudents, selectedGroupId);
+      document.querySelector('.add-btn').style.display = 'block';
+    }
+
+    // Display students for a specific group or all students
+    function loadStudentsForDisplay(allStudents, selectedGroupId) {
+      const container = document.getElementById('attendanceContainer');
+      
+      // Filter students by group if specified
+      let filteredStudents = selectedGroupId 
+        ? allStudents.filter(student => student.group_id && student.group_id.toString() === selectedGroupId.toString())
+        : allStudents;
+      
+      if (!filteredStudents.length) {
+        container.innerHTML = '<p>No students found for the selected group.</p>';
+        return;
+      }
+      
+      // Generate student list
+      const rows = filteredStudents.map(student => `
+        <div class="course-item">
+          <span>${student.student_name}</span>
+          ${student.group_name ? `<small style="color: #666;"> (${student.group_name})</small>` : ''}
+          <label><input type="radio" name="attendance_${student.student_id}" value="yes"> Yes</label>
+          <label><input type="radio" name="attendance_${student.student_id}" value="no"> No</label>
+          <input type="hidden" name="type_${student.student_id}" value="${student.type || 'legacy_student'}">
+          ${student.group_id ? `<input type="hidden" name="group_${student.student_id}" value="${student.group_id}">` : ''}
+        </div>
+      `).join('');
+      
+      container.innerHTML = rows;
+      attendanceData = filteredStudents;
+      
+      // Update title
+      if (selectedGroupId && filteredStudents[0] && filteredStudents[0].group_name) {
+        document.getElementById('attendanceTitle').textContent = `Update Attendance - ${filteredStudents[0].group_name}`;
+      }
+    }
+
+    function submitAttendance() {
+      const teacherId = localStorage.getItem('currentTeacherId');
+      const courseId = localStorage.getItem('currentCourseId');
+
+      if (!teacherId || !courseId) {
+        alert('Missing teacher or course information.');
+        return;
+      }
+
+      const date = prompt("Enter attendance date (YYYY-MM-DD):", new Date().toISOString().split('T')[0]);
+      if (!date) {
+        alert("Date is required.");
+        return;
+      }
+
+      const records = attendanceData.map(student => {
+        const value = document.querySelector(`input[name='attendance_${student.student_id}']:checked`);
+        const typeInput = document.querySelector(`input[name='type_${student.student_id}']`);
+        const groupInput = document.querySelector(`input[name='group_${student.student_id}']`);
+        
+        const record = {
+          student_id: student.student_id,
+          teacher_id: parseInt(teacherId),
+          course_id: parseInt(courseId),
+          date,
+          status: value ? value.value : 'no',
+          type: typeInput ? typeInput.value : 'legacy_student'
+        };
+        
+        // Add group_id for group-based students
+        if (student.type === 'group_student' && student.group_id) {
+          record.group_id = student.group_id;
+        }
+        
+        return record;
+      });
+
+      fetch('/api/attendance', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ records })
+      })
+      .then(res => {
+        if (res.ok) alert('Attendance submitted successfully!');
+        else res.text().then(msg => alert('Failed to submit: ' + msg));
+      })
+      .catch(err => alert('Error submitting attendance: ' + err.message));
+    }
+
+    function goToRole(role) {
+      if (role === 'teacher') window.location.href = 'teacher.html';
+      else if (role === 'manager') window.location.href = 'manager.html';
+    }
+
+    function signOut() {
+      fetch('/api/logout', { method: 'POST' })
+        .then(res => res.ok ? window.location.href = 'index.html' : alert('Sign out failed'))
+        .catch(err => alert('Error signing out: ' + err.message));
+    }
+  </script>
+
+  <div style="text-align:center; margin-top: 1rem;">
+    <button class="home-btn" onclick="window.location.href='teacher.html'">← Back to Dashboard</button>
+  </div>
+
+</body>
+</html>

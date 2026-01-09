@@ -1,0 +1,1702 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Course Catalog</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#4a9e91"> <link rel="manifest" href="manifest.json">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&family=Roboto:wght@300;400;700&display=swap" rel="stylesheet">
+  
+  <style>
+    /* --- CSS Variables - MUST be consistent across all pages --- */
+    :root {
+      --primary-color: #57b5a8;     /* Teal - your main brand color */
+      --secondary-color: #bbc4c2;   /* Light gray - for secondary elements/backgrounds */
+      --accent-color: #7A60FF;      /* Brighter Purple for specific emphasis/links - NEW */
+      --danger-color: #F47174;      /* Softer coral-red for delete/danger actions */
+      --success-color: #57b5a8;     /* Teal - same as primary for success */
+      --survey-color: #6f3eac;      /* Darker purple for survey elements */
+
+      --text-dark: #2c3e50;         /* Darker text for better contrast - NEW */
+      --text-light: #ffffff;         /* Light text on dark backgrounds */
+      --text-muted: #7f8c8d;        /* Muted text for smaller descriptions - NEW */
+      --background-light: #ffffff;   /* White background for cards/sections */
+      --background-dark: #ecf0f1;    /* Lighter gray for general page background - NEW */
+
+      --border-color-light: #dfe6e9; /* Lighter border for inputs - NEW */
+      --border-color-general: #ebf0f2; /* Even lighter for general elements - NEW */
+      --shadow-light: rgba(0,0,0,0.03); /* Very light shadow - NEW */
+      --shadow-small: rgba(0,0,0,0.07); /* Slightly more prominent - NEW */
+      --shadow-medium: rgba(0,0,0,0.12); /* For hover effects - NEW */
+      --shadow-large: rgba(0,0,0,0.18);
+      --shadow-heavy: rgba(0,0,0,0.25);
+
+      --border-radius-small: 6px;    /* Slightly larger radius - NEW */
+      --border-radius-medium: 12px;  /* Slightly larger radius - NEW */
+      --border-radius-large: 20px;   /* Slightly larger radius - NEW */
+      --border-radius-pill: 30px;    /* Slightly larger radius - NEW */
+
+      --transition-speed: 0.3s ease-in-out; /* Smoother transition - NEW */
+      --font-family-heading: 'Poppins', sans-serif; /* For headings - NEW */
+      --font-family-body: 'Roboto', sans-serif; /* For body text - NEW */
+    }
+
+    /* --- General Body Styles --- */
+    body {
+      font-family: var(--font-family-body);
+      margin: 0;
+      background: var(--background-dark);
+      color: var(--text-dark);
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased; /* Smoother fonts */
+      -moz-osx-font-smoothing: grayscale; /* Smoother fonts */
+    }
+
+    /* --- Header Bar (consistent with other pages) --- */
+    .header-bar {
+      background: var(--primary-color);
+      padding: 1rem 2rem; 
+      position: sticky;
+      top: 0;
+      width: 100%;
+      box-shadow: 0 2px 6px var(--shadow-small);
+      z-index: 100;
+    }
+
+    .user-area {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 12px;
+      color: var(--text-light);
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+    .user-area #userText a {
+      color: var(--text-light); 
+      text-decoration: underline;
+    }
+
+    /* --- Main Content Wrapper --- */
+    .main-content-wrapper {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 1.5rem;
+        flex-grow: 1;
+        width: 100%;
+    }
+
+    /* --- Hero Section --- */
+    .hero-section {
+        background: linear-gradient(135deg, var(--primary-color) 0%, #4a9e91 100%);
+        color: var(--text-light);
+        padding: 4.5rem 2rem; /* Slightly more padding */
+        text-align: center;
+        margin-bottom: 3rem; /* More space below hero */
+        box-shadow: 0 4px 15px var(--shadow-small); /* Lighter shadow */
+        border-bottom-left-radius: var(--border-radius-large);
+        border-bottom-right-radius: var(--border-radius-large);
+        position: relative; /* For potential background patterns */
+        overflow: hidden;
+    }
+    .hero-section h1 {
+        font-family: var(--font-family-heading); /* Poppins for headings */
+        font-size: 3.8rem; /* Larger heading */
+        margin-bottom: 0.75rem;
+        font-weight: 700;
+        letter-spacing: -1.5px; /* Tighter letter spacing */
+        text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    .hero-section p {
+        font-size: 1.4rem; /* Larger sub-heading */
+        opacity: 0.95;
+        max-width: 750px;
+        margin: 0.5rem auto 1.5rem auto;
+        font-weight: 300; /* Lighter weight for sub-heading */
+    }
+
+    /* --- Filter Bar --- */
+    .filter-bar {
+      display: flex;
+      justify-content: center;
+      gap: 20px; /* Increased gap */
+      margin-bottom: 3rem; /* More space below filter */
+      flex-wrap: wrap;
+      padding: 1.5rem 1rem; /* More padding */
+      background: var(--background-light);
+      border-radius: var(--border-radius-large);
+      box-shadow: 0 8px 20px var(--shadow-small); /* More prominent shadow */
+      border: 1px solid var(--border-color-general); /* Subtle border */
+    }
+    .filter-bar label {
+      font-weight: 600;
+      color: var(--text-dark);
+      font-size: 1.05rem; /* Slightly larger font */
+      display: flex;
+      align-items: center;
+    }
+    .filter-bar select,
+    .filter-bar input[type="text"] {
+      padding: 0.75rem 1.2rem; /* More padding */
+      font-size: 1rem; /* Slightly larger font */
+      border: 1px solid var(--border-color-light);
+      border-radius: var(--border-radius-medium); /* More rounded */
+      background: var(--background-dark); /* Use darker background for input fields */
+      color: var(--text-dark);
+      transition: border-color var(--transition-speed), box-shadow var(--transition-speed);
+    }
+    .filter-bar select:focus,
+    .filter-bar input[type="text"]:focus {
+      outline: none;
+      border-color: var(--accent-color); /* Accent color on focus */
+      box-shadow: 0 0 0 4px rgba(122, 96, 255, 0.2); /* Soft glow */
+    }
+
+    /* --- Course Container Grid --- */
+    .course-grid {
+      display: grid;
+      gap: 2.5rem; /* Increased gap for more breathing room */
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); /* Larger min width */
+      padding-bottom: 4rem; /* Generous padding at the bottom */
+    }
+
+    /* --- Course Card --- */
+    .course-card {
+      background: var(--background-light);
+      border-radius: var(--border-radius-large);
+      box-shadow: 0 10px 30px var(--shadow-light); /* Softer initial shadow */
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform var(--transition-speed), box-shadow var(--transition-speed);
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      border: 1px solid var(--border-color-general); /* Subtle border */
+    }
+    .course-card:hover {
+      transform: translateY(-10px) rotateX(2deg); /* More dynamic lift and slight tilt */
+      box-shadow: 0 20px 40px var(--shadow-small); /* More noticeable shadow on hover */
+    }
+    .course-card img {
+      width: 100%;
+      height: 220px; /* Taller images */
+      object-fit: cover;
+      transition: transform var(--transition-speed), filter var(--transition-speed);
+    }
+    .course-card:hover img {
+        transform: scale(1.05); /* More pronounced zoom */
+        filter: brightness(0.95); /* Slightly darken image on hover */
+    }
+    .course-info {
+      padding: 1.8rem; /* More padding */
+      flex-grow: 1;
+      display: flex;
+      flex-direction: column;
+    }
+    .course-info h3 {
+      font-family: var(--font-family-heading);
+      font-size: 1.8rem; /* Larger heading */
+      color: var(--primary-color);
+      margin-top: 0;
+      margin-bottom: 0.8rem;
+      line-height: 1.3;
+      font-weight: 700;
+    }
+    .course-info .desc {
+      font-size: 1rem; /* Slightly larger description */
+      margin: 0 0 1.2rem 0;
+      color: var(--text-muted);
+      flex-grow: 1;
+    }
+    .course-info .meta-item {
+      font-size: 0.95rem; /* Slightly larger meta info */
+      color: var(--text-dark);
+      margin-bottom: 0.5rem; /* More space between meta items */
+      display: flex;
+      align-items: center;
+      gap: 10px; /* More space for icon */
+      font-weight: 500;
+    }
+    .course-info .meta-item i { /* Icons for meta info */
+        color: var(--accent-color);
+        font-size: 1.2em; /* Larger icons */
+    }
+    .meta-group {
+        border-top: 1px solid var(--border-color-general);
+        padding-top: 1.5rem; /* More padding */
+        margin-top: 1.5rem;
+    }
+    .purchase-btn-container {
+        text-align: center;
+        margin-top: 2rem; /* More space above button */
+    }
+
+    /* --- Buttons (Base and specific styles) --- */
+    .btn {
+      cursor: pointer;
+      border: none;
+      border-radius: var(--border-radius-pill); 
+      padding: 0.8rem 1.8rem; /* More padding */
+      font-weight: 600;
+      font-size: 1rem; /* Slightly larger font */
+      transition: background-color var(--transition-speed), transform 0.2s ease, box-shadow 0.2s ease;
+      user-select: none;
+      white-space: nowrap;
+      display: inline-block;
+      text-decoration: none;
+      box-shadow: 0 4px 10px var(--shadow-small); /* Default button shadow */
+    }
+
+    .primary-btn { 
+      background: var(--primary-color);
+      color: var(--text-light);
+    }
+    .primary-btn:hover {
+      background: #4a9e91; 
+      transform: translateY(-3px); /* More pronounced lift */
+      box-shadow: 0 6px 15px var(--shadow-medium);
+    }
+
+    .danger-btn { 
+      background: var(--danger-color); 
+      color: var(--text-light);
+    }
+    .danger-btn:hover {
+      background: #dc5659; 
+      transform: translateY(-3px);
+      box-shadow: 0 6px 15px var(--shadow-medium);
+    }
+
+    .secondary-btn { 
+      background: var(--secondary-color); 
+      color: var(--text-dark);
+    }
+    .secondary-btn:hover {
+      background: #a9b2b0; 
+      transform: translateY(-3px);
+      box-shadow: 0 6px 15px var(--shadow-medium);
+    }
+
+    .accent-btn {
+      background: var(--accent-color);
+      color: var(--text-light);
+    }
+    .accent-btn:hover {
+      background: #6a4fd1; /* Darker accent */
+      transform: translateY(-3px);
+      box-shadow: 0 6px 15px var(--shadow-medium);
+    }
+
+    .success-btn {
+      background: linear-gradient(45deg, var(--success-color), #4CAF50); /* Subtle gradient for success */
+      color: var(--text-light);
+    }
+    .success-btn:hover {
+      background: linear-gradient(45deg, #4CAF50, var(--success-color));
+      transform: translateY(-3px);
+      box-shadow: 0 6px 15px var(--shadow-medium);
+    }
+
+    /* Add Course Button container */
+    #addCourseButtonContainer {
+        text-align: center;
+        margin-top: 4rem; /* More space */
+        margin-bottom: 4rem;
+    }
+    #addCourseButtonContainer .btn {
+        padding: 1.2rem 2.5rem; /* Larger button */
+        font-size: 1.2rem;
+        border-radius: var(--border-radius-large); /* More rounded */
+        box-shadow: 0 6px 15px var(--shadow-small);
+    }
+    #addCourseButtonContainer .btn:hover {
+        box-shadow: 0 8px 20px var(--shadow-medium);
+    }
+
+    /* --- Modal Styling --- */
+    .modal {
+      position: fixed;
+      display: flex;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.7); /* Darker overlay */
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s ease-out; /* Smoother fade */
+    }
+    .modal.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-content {
+      background: var(--background-light);
+      padding: 3rem; /* More padding */
+      border-radius: var(--border-radius-large);
+      width: 90%;
+      max-width: 650px; /* Slightly larger modal */
+      max-height: 90vh; /* Prevent modal from being taller than viewport */
+      overflow-y: auto; /* Allow scrolling if content is too tall */
+      box-shadow: 0 20px 40px var(--shadow-medium); /* Prominent shadow */
+      text-align: center;
+      transform: translateY(-30px) scale(0.95); /* Start slightly higher and smaller */
+      transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.4s ease-out; /* Bounce effect */
+    }
+
+    /* Custom scrollbar for modal content */
+    .modal-content::-webkit-scrollbar {
+      width: 8px;
+    }
+    .modal-content::-webkit-scrollbar-track {
+      background: var(--background-dark);
+      border-radius: 4px;
+    }
+    .modal-content::-webkit-scrollbar-thumb {
+      background: var(--primary-color);
+      border-radius: 4px;
+    }
+    .modal-content::-webkit-scrollbar-thumb:hover {
+      background: #4a9e91;
+    }
+    .modal.active .modal-content {
+        transform: translateY(0) scale(1);
+    }
+
+    .modal-content h2 {
+      font-family: var(--font-family-heading);
+      font-size: 2.2rem; /* Larger heading */
+      color: var(--primary-color);
+      margin-top: 0;
+      margin-bottom: 1.8rem; /* More space below heading */
+      font-weight: 700;
+    }
+    .modal-content p {
+        margin-bottom: 1rem; /* More space */
+        font-size: 1.1rem; /* Larger text */
+        line-height: 1.6;
+        color: var(--text-dark);
+        text-align: left;
+    }
+    .modal-content p strong {
+        color: var(--primary-color);
+    }
+    .modal-content ul {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        text-align: left;
+    }
+    .modal-content ul li {
+        margin-bottom: 8px; /* More space */
+        color: var(--text-muted);
+        font-size: 1rem;
+    }
+
+    .modal-content input[type="text"],
+    .modal-content input[type="email"],
+    .modal-content input[type="number"],
+    .modal-content input[type="time"],
+    .modal-content textarea,
+    .modal-content select {
+      width: calc(100% - 28px); /* Account for padding and border */
+      padding: 14px; /* More padding */
+      margin: 0.8rem 0; /* More margin */
+      border: 1px solid var(--border-color-light);
+      border-radius: var(--border-radius-medium);
+      font-size: 1rem; /* Larger font */
+      font-family: var(--font-family-body);
+      transition: border-color var(--transition-speed), box-shadow var(--transition-speed);
+      background: var(--background-dark); /* Consistent input background */
+    }
+    .modal-content input:focus,
+    .modal-content textarea:focus,
+    .modal-content select:focus {
+      outline: none;
+      border-color: var(--accent-color);
+      box-shadow: 0 0 0 4px rgba(122, 96, 255, 0.2);
+    }
+    .modal-content label {
+        display: block;
+        text-align: left;
+        margin-top: 1.2rem; /* More space */
+        margin-bottom: 0.6rem;
+        font-weight: 600;
+        color: var(--text-dark);
+    }
+
+    .modal-buttons {
+        display: flex;
+        justify-content: center;
+        gap: 20px; /* More gap */
+        margin-top: 2.5rem; /* More space */
+        flex-wrap: wrap;
+    }
+    .modal-btn {
+        padding: 1rem 2rem; /* Larger buttons */
+        font-size: 1rem;
+        border-radius: var(--border-radius-pill); /* More rounded */
+    }
+    .modal-btn.cancel {
+        background: var(--secondary-color);
+        color: var(--text-dark);
+        box-shadow: 0 4px 10px var(--shadow-small);
+    }
+    .modal-btn.cancel:hover {
+        background: #a9b2b0;
+    }
+    .modal-btn.submit {
+        background: var(--primary-color);
+        color: var(--text-light);
+        box-shadow: 0 4px 10px var(--shadow-small);
+    }
+    .modal-btn.submit:hover {
+        background: #4a9e91;
+    }
+    
+    /* Responsive Adjustments */
+    @media (max-width: 768px) {
+        .hero-section { padding: 3rem 1rem; }
+        .hero-section h1 { font-size: 2.8rem; }
+        .hero-section p { font-size: 1.2rem; }
+        .user-area { justify-content: center; flex-wrap: wrap; }
+        .filter-bar { flex-direction: column; align-items: center; gap: 10px; padding: 1rem; }
+        .filter-bar select, .filter-bar input[type="text"] { width: calc(100% - 2.5rem); padding: 10px; }
+        .course-grid { gap: 1.5rem; grid-template-columns: 1fr; }
+        .course-card img { height: 180px; }
+        .course-info { padding: 1.2rem; }
+        .course-info h3 { font-size: 1.6rem; }
+        .course-info .desc { font-size: 0.9rem; }
+        
+        /* Enhanced modal responsive adjustments */
+        .modal-content { 
+            padding: 1.5rem; 
+            max-height: 95vh; /* More height on mobile */
+            margin: 10px; /* Add margins on mobile */
+            width: calc(100% - 20px); /* Account for margins */
+        }
+        .modal-content h2 { font-size: 1.8rem; margin-bottom: 1.2rem; }
+        .modal-content p { font-size: 1rem; }
+        .modal-buttons { flex-direction: column; gap: 10px; }
+        .modal-btn { width: 100%; padding: 0.8rem; }
+        #addCourseButtonContainer .btn { padding: 0.8rem 1.5rem; font-size: 1rem; }
+    }
+
+    /* Additional adjustments for very small screens */
+    @media (max-width: 480px) {
+        .modal {
+            padding: 10px; /* Add padding to modal container */
+        }
+        .modal-content {
+            padding: 1rem;
+            max-height: 98vh; /* Almost full height on very small screens */
+            margin: 5px;
+            width: calc(100% - 10px);
+        }
+        .modal-content h2 { font-size: 1.5rem; margin-bottom: 1rem; }
+        .modal-content input[type="text"],
+        .modal-content input[type="email"],
+        .modal-content input[type="number"],
+        .modal-content input[type="time"],
+        .modal-content textarea,
+        .modal-content select {
+            padding: 10px;
+            margin: 0.5rem 0;
+        }
+    }
+  </style>
+</head>
+<body>
+<header class="header-bar">
+  <div class="user-area">
+    <span id="userText">Loading...</span>
+    <button class="btn danger-btn" onclick="signOut()">Sign Out</button>
+    <button class="btn secondary-btn" onclick="window.location.href='home.html'">Home</button>
+  </div>
+</header>
+
+<div class="hero-section">
+  <h1>Discover Your Next Skill!</h1>
+  <p>Explore a world of knowledge with our curated selection of top-quality courses. Your learning journey starts here!</p>
+</div>
+
+<main class="main-content-wrapper">
+  <div class="filter-bar">
+    <label for="searchCourses">Search Courses:</label>
+    <input type="text" id="searchCourses" placeholder="Search by name, teacher, description...">
+  </div>
+
+  <div class="course-grid" id="courseContainer">
+    </div>
+
+  <div id="addCourseButtonContainer">
+    </div>
+</main>
+
+<div class="modal" id="modal">
+  <div class="modal-content" id="modalContent">
+    </div>
+</div>
+
+<div class="modal" id="purchaseModal">
+  <div class="modal-content">
+    <h2>Enroll in Course</h2>
+    <p>Please provide your details so we can assist you with your enrollment.</p>
+    <label for="buyerName">Your Name: <span style="color: red;">*</span></label>
+    <input type="text" id="buyerName" placeholder="Full Name">
+    <label for="buyerEmail">Email Address: <span style="color: red;">*</span></label>
+    <input type="email" id="buyerEmail" placeholder="your.email@example.com">
+    <label for="buyerPhone">Phone Number: <span style="color: red;">*</span></label>
+    <input type="text" id="buyerPhone" placeholder="e.g., +1234567890">
+    <label for="buyerMsg">Your Message (optional):</label>
+    <textarea id="buyerMsg" placeholder="Any questions or special requests?"></textarea>
+    <div class="modal-buttons">
+      <button class="btn primary-btn modal-btn submit" onclick="submitPurchase()">Submit Request</button>
+      <button class="btn secondary-btn modal-btn cancel" onclick="closeModal('purchaseModal')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let currentUser = null;
+let allCourses = []; // Store all courses for filtering
+
+// Helper functions for modals
+function openModal(modalId) {
+    document.getElementById(modalId).classList.add('active');
+}
+
+function closeModal(modalId) {
+    document.getElementById(modalId).classList.remove('active');
+}
+
+// Global variable for current course in purchase modal (to avoid passing ID directly to onclick)
+let currentPurchaseCourseId = null; 
+
+// --- User & Initial Data Loading ---
+async function initializePage() {
+    try {
+        // Fetch current user
+        const userRes = await fetch('/api/current-user');
+        if (userRes.ok) {
+            currentUser = await userRes.json();
+            const userText = document.getElementById('userText');
+            userText.innerHTML = `${currentUser.name} (<a href="#" id="roleLink" style="color:var(--text-light);text-decoration:underline;">${currentUser.role}</a>)`;
+            document.getElementById('roleLink').onclick = () => {
+                if (currentUser.role === 'manager') window.location.href = 'manager.html';
+                else if (currentUser.role === 'teacher') window.location.href = 'teacher.html';
+            };
+            // Show Add Course button for managers
+            if (currentUser.role === 'manager') {
+                const addBtn = document.createElement('button');
+                addBtn.className = 'btn primary-btn';
+                addBtn.textContent = '✨ Add New Course';
+                addBtn.onclick = showAddCourseModal;
+                document.getElementById('addCourseButtonContainer').appendChild(addBtn);
+            }
+        } else {
+            document.getElementById('userText').textContent = 'Guest';
+        }
+
+        // Fetch courses
+        const coursesRes = await fetch('/api/courses');
+
+        if (coursesRes.ok) {
+            allCourses = await coursesRes.json();
+            applyFilters(); // Initial render after loading all data
+        } else {
+            console.error("Failed to load courses.");
+            document.getElementById('courseContainer').innerHTML = `<p style="grid-column: 1 / -1; text-align:center; color:var(--danger-color);">Failed to load courses. Please try again.</p>`;
+        }
+
+    } catch (err) {
+        console.error('Initialization error:', err);
+        document.getElementById('userText').textContent = 'Guest';
+        document.getElementById('courseContainer').innerHTML = `<p style="grid-column: 1 / -1; text-align:center; color:var(--danger-color);">An error occurred while loading data.</p>`;
+    }
+}
+
+// --- Filtering Logic ---
+document.getElementById('searchCourses').addEventListener('input', applyFilters);
+
+function applyFilters() {
+    const searchTerm = document.getElementById('searchCourses').value.toLowerCase();
+
+    let filteredCourses = allCourses;
+
+    // Filter by search term (name, teacher, description, tags)
+    if (searchTerm) {
+        filteredCourses = filteredCourses.filter(course =>
+            course.course_name.toLowerCase().includes(searchTerm) ||
+            (course.teacher && course.teacher.toLowerCase().includes(searchTerm)) ||
+            (course.description && course.description.toLowerCase().includes(searchTerm)) ||
+            (course.tags && course.tags.toLowerCase().includes(searchTerm))
+        );
+    }
+    
+    renderCourses(filteredCourses);
+}
+
+// --- Course Rendering ---
+function renderCourses(data) {
+    const container = document.getElementById('courseContainer');
+    container.innerHTML = ''; // Clear existing cards
+    
+    if (data.length === 0) {
+        container.innerHTML = `<p style="grid-column: 1 / -1; text-align: center; color: var(--text-muted); font-size: 1.1rem; padding: 2rem;">
+                                No courses found matching your criteria. Try adjusting your filters!</p>`;
+        return;
+    }
+
+    data.forEach(course => {
+        const card = document.createElement('div');
+        card.className = 'course-card';
+        
+        // Process schedule display
+        let scheduleDisplay = '';
+        if (course.schedule_type) {
+            switch (course.schedule_type) {
+                case 'fixed':
+                    if (course.day_of_week && course.start_time && course.end_time) {
+                        const days = course.day_of_week.split(',').map(d => d.trim()).slice(0, 2);
+                        scheduleDisplay = `📅 ${days.join(', ')} ${course.start_time.slice(0, 5)}-${course.end_time.slice(0, 5)}`;
+                    } else {
+                        scheduleDisplay = '📅 Fixed Schedule';
+                    }
+                    break;
+                case 'flexible':
+                    scheduleDisplay = '🔄 Flexible Schedule';
+                    break;
+                case 'self-paced':
+                    scheduleDisplay = '⏰ Self-Paced';
+                    break;
+                case 'hybrid':
+                    scheduleDisplay = '🔀 Hybrid Schedule';
+                    break;
+                default:
+                    scheduleDisplay = '📅 Schedule TBD';
+            }
+        }
+        
+        // Process price display
+        const priceDisplay = course.price > 0 ? `$${parseFloat(course.price).toFixed(2)}` : 'Free';
+        
+        // Process difficulty display with color
+        const difficultyColors = {
+            'beginner': '#27ae60',
+            'intermediate': '#f39c12', 
+            'advanced': '#e74c3c',
+            'expert': '#8e44ad'
+        };
+        const difficultyColor = difficultyColors[course.difficulty] || '#95a5a6';
+        
+        // Process target audience
+        const targetAudience = course.target_audience ? 
+            course.target_audience.split(',').map(t => t.trim()).slice(0, 2).join(', ') : 
+            'General Audience';
+        
+        // Process course duration
+        let durationDisplay = '';
+        if (course.start_date && course.end_date) {
+            const startDate = new Date(course.start_date);
+            const endDate = new Date(course.end_date);
+            const diffTime = Math.abs(endDate - startDate);
+            const diffWeeks = Math.ceil(diffTime / (1000 * 60 * 60 * 24 * 7));
+            durationDisplay = `📊 ${diffWeeks} weeks`;
+        }
+        
+        card.innerHTML = `
+            <img src="${course.image_url || 'https://images.unsplash.com/photo-1524995997946-a1c2e315a42f?auto=format&fit=crop&w=800&q=80'}" alt="${course.course_name}">
+            <div class="course-info">
+                <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 8px;">
+                    <h3 style="margin: 0; flex: 1;">${course.course_name}</h3>
+                    <span style="background: ${difficultyColor}; color: white; padding: 2px 8px; border-radius: 12px; font-size: 11px; font-weight: bold; margin-left: 8px;">
+                        ${course.difficulty ? course.difficulty.toUpperCase() : 'N/A'}
+                    </span>
+                </div>
+                
+                <p class="desc" style="color: #666; font-size: 14px; line-height: 1.4; margin-bottom: 12px;">
+                    ${(course.description || 'Dive deep into this exciting subject and unlock new potentials!').slice(0, 140)}...
+                </p>
+                
+                <div class="course-highlights" style="background: #f8f9fa; padding: 10px; border-radius: 8px; margin-bottom: 12px; font-size: 13px;">
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px;">
+                        <div>💰 <strong>${priceDisplay}</strong></div>
+                        <div>⏱️ <strong>${course.total_hours || '?'}h/week</strong></div>
+                        <div style="grid-column: 1 / -1;">${scheduleDisplay}</div>
+                        ${durationDisplay ? `<div style="grid-column: 1 / -1;">${durationDisplay}</div>` : ''}
+                    </div>
+                </div>
+                
+                <div class="meta-group" style="font-size: 12px; color: #666; margin-bottom: 12px;">
+                    <p class="meta-item" style="margin: 4px 0;"><i>👨‍🏫</i> <strong>Instructor:</strong> ${course.teacher || 'TBD'}</p>
+                    <p class="meta-item" style="margin: 4px 0;"><i>🎯</i> <strong>For:</strong> ${targetAudience}</p>
+                    ${course.tags ? `<p class="meta-item" style="margin: 4px 0;"><i>🏷️</i> <strong>Tags:</strong> ${course.tags}</p>` : ''}
+                    ${course.certification && course.certification !== '' ? `<p class="meta-item" style="margin: 4px 0;"><i>�</i> <strong>Certificate:</strong> ${course.certification}</p>` : ''}
+                </div>
+                
+                <div class="purchase-btn-container">
+                    <button class="btn success-btn" onclick="event.stopPropagation(); openPurchaseForm(${course.id})" style="width: 100%; padding: 10px; font-weight: bold;">
+                        Enroll Now ${course.price > 0 ? `- $${parseFloat(course.price).toFixed(2)}` : '- Free'}
+                    </button>
+                </div>
+            </div>`;
+        card.onclick = () => showCourseDetailsModal(course);
+        container.appendChild(card);
+    });
+}
+
+// --- Modals ---
+
+// Course Details Modal (Show / Edit / Delete / Auto-Assign)
+function showCourseDetailsModal(course) {
+    const content = document.getElementById('modalContent');
+    
+    // Process schedule information
+    let scheduleHTML = '<div style="color: #666;">📅 <strong>Schedule:</strong> Not configured</div>';
+    if (course.schedule_type) {
+        switch (course.schedule_type) {
+            case 'fixed':
+                if (course.day_of_week && course.start_time && course.end_time) {
+                    const days = course.day_of_week.split(',').map(d => d.trim());
+                    const start = course.start_time.slice(0, 5);
+                    const end = course.end_time.slice(0, 5);
+                    scheduleHTML = `
+                        <div style="margin-bottom: 10px;">
+                            <div style="color: #2c3e50; font-weight: bold; margin-bottom: 5px;">📅 Fixed Schedule</div>
+                            <ul style="margin:0; padding-left:1.2rem; color: #666;">
+                                ${days.map(day => `<li><strong>${day}:</strong> ${start} - ${end}</li>`).join('')}
+                            </ul>
+                        </div>
+                    `;
+                } else {
+                    scheduleHTML = '<div style="color: #666;">📅 <strong>Schedule:</strong> Fixed (times TBD)</div>';
+                }
+                break;
+            case 'flexible':
+                scheduleHTML = `
+                    <div style="margin-bottom: 10px;">
+                        <div style="color: #2c3e50; font-weight: bold;">🔄 Flexible Schedule</div>
+                        ${course.schedule_notes ? `<p style="color: #666; margin: 5px 0; font-style: italic;">${course.schedule_notes}</p>` : '<p style="color: #666; margin: 5px 0;">Arranged with instructor</p>'}
+                    </div>
+                `;
+                break;
+            case 'self-paced':
+                scheduleHTML = '<div style="color: #666; margin-bottom: 10px;">⏰ <strong>Self-Paced Learning</strong> - Study at your own pace</div>';
+                break;
+            case 'hybrid':
+                scheduleHTML = `
+                    <div style="margin-bottom: 10px;">
+                        <div style="color: #2c3e50; font-weight: bold;">🔀 Hybrid Schedule</div>
+                        <p style="color: #666; margin: 5px 0;">Combination of scheduled and flexible sessions</p>
+                        ${course.schedule_notes ? `<p style="color: #666; margin: 5px 0; font-style: italic;">${course.schedule_notes}</p>` : ''}
+                    </div>
+                `;
+                break;
+        }
+    }
+
+    // Process instructors information
+    let instructorsHTML = `<div style="color: #666;">👨‍🏫 <strong>Instructor:</strong> ${course.teacher || 'TBD'}</div>`;
+    if (course.instructors) {
+        try {
+            const instructors = JSON.parse(course.instructors);
+            if (instructors && instructors.length > 0) {
+                instructorsHTML = `
+                    <div style="margin-bottom: 10px;">
+                        <div style="color: #2c3e50; font-weight: bold; margin-bottom: 5px;">👨‍🏫 Course Instructors</div>
+                        <ul style="margin:0; padding-left:1.2rem; color: #666;">
+                            ${instructors.map(instructor => `
+                                <li>
+                                    <strong>${instructor.name}</strong>
+                                    ${instructor.isPrimary ? ' <span style="background: #27ae60; color: white; padding: 1px 6px; border-radius: 8px; font-size: 10px;">PRIMARY</span>' : ''}
+                                    ${instructor.specialization ? `<br><span style="font-size: 12px; color: #888;">🎯 ${instructor.specialization}</span>` : ''}
+                                    ${instructor.email ? `<br><span style="font-size: 12px; color: #888;">📧 ${instructor.email}</span>` : ''}
+                                </li>
+                            `).join('')}
+                        </ul>
+                    </div>
+                `;
+            }
+        } catch (e) {
+            console.error('Error parsing instructors:', e);
+        }
+    }
+
+    // Process course duration
+    let durationHTML = '';
+    if (course.start_date && course.end_date) {
+        const startDate = new Date(course.start_date);
+        const endDate = new Date(course.end_date);
+        const diffTime = Math.abs(endDate - startDate);
+        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+        const diffWeeks = Math.ceil(diffDays / 7);
+        
+        durationHTML = `
+            <div style="margin-bottom: 10px; color: #666;">
+                <strong>📅 Course Duration:</strong><br>
+                <span style="margin-left: 10px;">Start: ${startDate.toLocaleDateString()}</span><br>
+                <span style="margin-left: 10px;">End: ${endDate.toLocaleDateString()}</span><br>
+                <span style="margin-left: 10px;">Duration: ${diffWeeks} weeks (${diffDays} days)</span>
+            </div>
+        `;
+    }
+
+    // Process target audience
+    let audienceHTML = '';
+    if (course.target_audience) {
+        const audiences = course.target_audience.split(',').map(a => a.trim());
+        audienceHTML = `
+            <div style="margin-bottom: 10px; color: #666;">
+                <strong>🎯 Target Audience:</strong> ${audiences.join(', ')}
+            </div>
+        `;
+    }
+
+    // Process additional information
+    let additionalHTML = '';
+    const additionalInfo = [];
+    if (course.price > 0) additionalInfo.push(`💰 Price: $${parseFloat(course.price).toFixed(2)}`);
+    if (course.difficulty) additionalInfo.push(`📊 Difficulty: ${course.difficulty.charAt(0).toUpperCase() + course.difficulty.slice(1)}`);
+    if (course.certification && course.certification !== '') additionalInfo.push(`🏆 Certificate: ${course.certification}`);
+    if (course.min_age) additionalInfo.push(`🔞 Min Age: ${course.min_age}`);
+    if (course.max_students) additionalInfo.push(`👥 Max Students: ${course.max_students}`);
+    
+    if (additionalInfo.length > 0) {
+        additionalHTML = `
+            <div style="margin-bottom: 10px; color: #666;">
+                ${additionalInfo.map(info => `<div>${info}</div>`).join('')}
+            </div>
+        `;
+    }
+
+    content.innerHTML = `
+        <h2 style="color: var(--primary-color); margin-bottom: 15px;">${course.course_name}</h2>
+        
+        <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; margin-bottom: 15px;">
+            ${instructorsHTML}
+            <div style="color: #666; margin-top: 8px;">⏱️ <strong>Weekly Hours:</strong> ${course.total_hours || '?'} hours</div>
+            ${course.price !== undefined ? `<div style="color: #666; margin-top: 8px;">💰 <strong>Price:</strong> ${course.price > 0 ? '$' + parseFloat(course.price).toFixed(2) : 'Free'}</div>` : ''}
+        </div>
+
+        ${scheduleHTML}
+        ${durationHTML}
+        ${audienceHTML}
+        
+        ${course.description ? `
+            <div style="margin-bottom: 15px;">
+                <div style="color: #2c3e50; font-weight: bold; margin-bottom: 5px;">📝 Course Description</div>
+                <p style="color: #666; line-height: 1.5; margin: 0;">${course.description}</p>
+            </div>
+        ` : ''}
+        
+        ${course.prerequisites ? `
+            <div style="margin-bottom: 15px;">
+                <div style="color: #2c3e50; font-weight: bold; margin-bottom: 5px;">📚 Prerequisites</div>
+                <p style="color: #666; line-height: 1.5; margin: 0;">${course.prerequisites}</p>
+            </div>
+        ` : ''}
+        
+        ${course.tags ? `
+            <div style="margin-bottom: 15px;">
+                <div style="color: #2c3e50; font-weight: bold; margin-bottom: 5px;">🏷️ Tags</div>
+                <div style="color: #666;">
+                    ${course.tags.split(',').map(tag => tag.trim()).map(tag => 
+                        `<span style="background: #e9ecef; padding: 2px 8px; border-radius: 12px; margin: 2px; display: inline-block; font-size: 12px;">${tag}</span>`
+                    ).join('')}
+                </div>
+            </div>
+        ` : ''}
+        
+        ${additionalHTML}
+        
+        ${course.constraints ? `
+            <div style="margin-bottom: 15px;">
+                <div style="color: #2c3e50; font-weight: bold; margin-bottom: 5px;">⚠️ Special Requirements</div>
+                <p style="color: #666; line-height: 1.5; margin: 0;">${course.constraints}</p>
+            </div>
+        ` : ''}
+        
+        ${course.notes ? `
+            <div style="margin-bottom: 15px;">
+                <div style="color: #2c3e50; font-weight: bold; margin-bottom: 5px;">📝 Additional Notes</div>
+                <p style="color: #666; line-height: 1.5; margin: 0;">${course.notes}</p>
+            </div>
+        ` : ''}
+        
+        <div class="modal-buttons" style="margin-top: 20px; border-top: 1px solid #eee; padding-top: 15px;">
+            ${currentUser?.role === 'manager' ? `
+                <button class="btn secondary-btn modal-btn" onclick="editCourseModal(
+                    ${course.id},
+                    '${escapeJS(course.course_name)}',
+                    ${course.total_hours},
+                    '${escapeJS(course.description || '')}',
+                    '${escapeJS(course.image_url || '')}',
+                    '${escapeJS(course.day_of_week || '')}',
+                    '${course.start_time || ''}',
+                    '${course.end_time || ''}',
+                    '${escapeJS(course.tags || '')}'
+                )">Edit Course</button>
+                <button class="btn accent-btn modal-btn" onclick="autoAssign(${course.id})">⚙️ Auto Assign Teacher</button>
+                <button class="btn danger-btn modal-btn" onclick="deleteCourse(${course.id})">Delete Course</button>` : ''}
+            <button class="btn primary-btn modal-btn" onclick="closeModal('modal'); openPurchaseForm(${course.id})">🎓 Enroll in Course</button>
+            <button class="btn secondary-btn modal-btn cancel" onclick="closeModal('modal')">Close</button>
+        </div>
+    `;
+    openModal('modal');
+}
+
+// Edit Course Modal (for Manager)
+function editCourseModal(id, name, hours, desc, image, dayOfWeek, startTime, endTime, tags) {
+    const content = document.getElementById('modalContent');
+    content.innerHTML = `
+        <h2>Edit Course</h2>
+        <label for="editCourseName">Course Name:</label>
+        <input type="text" id="editCourseName" value="${name}" placeholder="Course Name">
+        
+        <label for="editCourseHours">Total Weekly Hours:</label>
+        <input type="number" id="editCourseHours" value="${hours}" placeholder="e.g., 40">
+        
+        <label for="editCourseDesc">Course Description:</label>
+        <textarea id="editCourseDesc" rows="4" placeholder="Brief description of the course">${desc}</textarea>
+        
+        <label for="editCourseImage">Image URL (optional):</label>
+        <input type="text" id="editCourseImage" value="${image}" placeholder="e.g., https://example.com/image.jpg">
+        
+        <label for="editStartTime">Start Time:</label>
+        <input type="time" id="editStartTime" value="${startTime}">
+        
+        <label for="editEndTime">End Time:</label>
+        <input type="time" id="editEndTime" value="${endTime}">
+        
+        <label for="editDays">Course Days (Select multiple):</label>
+        <select id="editDays" multiple style="min-height:120px;">
+            ${weekdays.map(day => `<option value="${day}">${day}</option>`).join('')}
+        </select>
+        
+        <label for="editTags">Tags (Comma-separated, e.g., Math, Science):</label>
+        <input type="text" id="editTags" value="${tags}" placeholder="e.g., Programming, Web Development">
+
+        <div class="modal-buttons">
+            <button class="btn primary-btn modal-btn submit" onclick="submitEditCourse(${id})">Save Changes</button>
+            <button class="btn secondary-btn modal-btn cancel" onclick="showCourseDetailsModal(allCourses.find(c => c.id === ${id}))">Cancel</button>
+        </div>
+    `;
+
+    // Pre-select days
+    setTimeout(() => {
+        const selectedDaysArr = (dayOfWeek || '').split(',').map(d => d.trim()).filter(Boolean);
+        const select = document.getElementById('editDays');
+        Array.from(select.options).forEach(opt => {
+            if (selectedDaysArr.includes(opt.value)) opt.selected = true;
+        });
+    }, 0); // Use setTimeout to ensure DOM is ready for selection
+
+    openModal('modal');
+}
+
+// Show Add New Course Modal (for Manager)
+function showAddCourseModal() {
+    const content = document.getElementById('modalContent');
+    content.innerHTML = `
+        <h2>Add New Course</h2>
+        <div style="max-height: 70vh; overflow-y: auto; padding-right: 10px;">
+            
+            <!-- Basic Information Section -->
+            <fieldset style="border: 1px solid #ddd; padding: 15px; margin-bottom: 15px; border-radius: 5px;">
+                <legend style="font-weight: bold; color: #2c3e50;">Basic Information</legend>
+                
+                <label for="addCourseName">Course Name: <span style="color: red;">*</span></label>
+                <input type="text" id="addCourseName" placeholder="Enter course name" required>
+                
+                <label for="addCourseDesc">Course Description: <span style="color: red;">*</span></label>
+                <textarea id="addCourseDesc" rows="4" placeholder="Provide a detailed description of the course content, objectives, and benefits" required></textarea>
+                
+                <label for="addCourseImage">Course Image URL (optional):</label>
+                <input type="text" id="addCourseImage" placeholder="https://example.com/course-image.jpg">
+            </fieldset>
+
+            <!-- Course Tags Section -->
+            <fieldset style="border: 1px solid #ddd; padding: 15px; margin-bottom: 15px; border-radius: 5px;">
+                <legend style="font-weight: bold; color: #2c3e50;">Course Tags</legend>
+                
+                <label for="addAvailableTags">Select from Available Tags:</label>
+                <select id="addAvailableTags" multiple style="min-height: 100px; width: 100%; margin-bottom: 10px;">
+                    <!-- Will be populated dynamically -->
+                </select>
+                
+                <label for="addCustomTags">Add Custom Tags (comma-separated):</label>
+                <input type="text" id="addCustomTags" placeholder="e.g., Advanced, Professional Certificate, Beginner Friendly">
+                
+                <div id="selectedTagsPreview" style="margin-top: 10px; padding: 10px; background: #f8f9fa; border-radius: 5px; min-height: 30px;">
+                    <strong>Selected Tags:</strong> <span id="tagsList">None selected</span>
+                </div>
+            </fieldset>
+
+            <!-- Schedule & Timing Section -->
+            <fieldset style="border: 1px solid #ddd; padding: 15px; margin-bottom: 15px; border-radius: 5px;">
+                <legend style="font-weight: bold; color: #2c3e50;">Schedule & Timing</legend>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px;">
+                    <div>
+                        <label for="addCourseHours">Total Weekly Hours: <span style="color: red;">*</span></label>
+                        <input type="number" id="addCourseHours" min="1" max="168" placeholder="e.g., 20" required>
+                    </div>
+                    <div>
+                        <label for="addPrice">Course Price ($): <span style="color: red;">*</span></label>
+                        <input type="number" id="addPrice" min="0" step="0.01" placeholder="e.g., 1299.99" required>
+                    </div>
+                </div>
+
+                <label for="addScheduleType">Schedule Type: <span style="color: red;">*</span></label>
+                <select id="addScheduleType" onchange="toggleScheduleFields()" required>
+                    <option value="">Select schedule type</option>
+                    <option value="fixed">Fixed Schedule (specific days/times)</option>
+                    <option value="flexible">Flexible Schedule (arranged with instructor)</option>
+                    <option value="self-paced">Self-Paced Learning</option>
+                    <option value="hybrid">Hybrid (mix of scheduled and flexible)</option>
+                </select>
+
+                <div id="fixedScheduleFields" style="display: none; margin-top: 15px;">
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                        <div>
+                            <label for="addStartTime">Daily Start Time:</label>
+                            <input type="time" id="addStartTime">
+                        </div>
+                        <div>
+                            <label for="addEndTime">Daily End Time:</label>
+                            <input type="time" id="addEndTime">
+                        </div>
+                    </div>
+                    
+                    <label for="addDays">Course Days (Select multiple):</label>
+                    <select id="addDays" multiple style="min-height: 120px;">
+                        ${weekdays.map(day => `<option value="${day}">${day}</option>`).join('')}
+                    </select>
+                </div>
+
+                <div id="flexibleScheduleFields" style="display: none; margin-top: 15px;">
+                    <label for="addScheduleNotes">Schedule Notes:</label>
+                    <textarea id="addScheduleNotes" rows="3" placeholder="Describe the flexible scheduling options available (e.g., evening sessions, weekend availability, etc.)"></textarea>
+                </div>
+            </fieldset>
+
+            <!-- Course Duration Section -->
+            <fieldset style="border: 1px solid #ddd; padding: 15px; margin-bottom: 15px; border-radius: 5px;">
+                <legend style="font-weight: bold; color: #2c3e50;">Course Duration</legend>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                    <div>
+                        <label for="addStartDate">Course Start Date: <span style="color: red;">*</span></label>
+                        <input type="date" id="addStartDate" required onchange="validateDates()">
+                        <small style="color: #666;">Must be at least one day from today</small>
+                    </div>
+                    <div>
+                        <label for="addEndDate">Course End Date: <span style="color: red;">*</span></label>
+                        <input type="date" id="addEndDate" required onchange="validateDates()">
+                        <small style="color: #666;">Must be after start date</small>
+                    </div>
+                </div>
+                
+                <div id="dateValidationMessage" style="margin-top: 10px; padding: 10px; border-radius: 5px; display: none;"></div>
+            </fieldset>
+
+            <!-- Instructors Section -->
+            <fieldset style="border: 1px solid #ddd; padding: 15px; margin-bottom: 15px; border-radius: 5px;">
+                <legend style="font-weight: bold; color: #2c3e50;">Instructors</legend>
+                
+                <div id="instructorsList">
+                    <div class="instructor-entry" style="margin-bottom: 10px; padding: 10px; border: 1px solid #eee; border-radius: 5px;">
+                        <label for="instructor1">Primary Instructor: <span style="color: red;">*</span></label>
+                        <input type="text" id="instructor1" placeholder="Instructor name" required>
+                        <label for="instructor1Email">Email:</label>
+                        <input type="email" id="instructor1Email" placeholder="instructor@email.com">
+                        <label for="instructor1Specialization">Specialization:</label>
+                        <input type="text" id="instructor1Specialization" placeholder="e.g., Web Development, Data Science">
+                    </div>
+                </div>
+                
+                <button type="button" onclick="addInstructorField()" style="background: #3498db; color: white; border: none; padding: 8px 15px; border-radius: 3px; cursor: pointer;">+ Add Another Instructor</button>
+            </fieldset>
+
+            <!-- Target Audience Section -->
+            <fieldset style="border: 1px solid #ddd; padding: 15px; margin-bottom: 15px; border-radius: 5px;">
+                <legend style="font-weight: bold; color: #2c3e50;">Target Audience</legend>
+                
+                <label for="addTargetAudience">Target Audience: <span style="color: red;">*</span></label>
+                <select id="addTargetAudience" multiple required style="min-height: 100px;">
+                    <option value="beginner">Complete Beginners</option>
+                    <option value="intermediate">Intermediate Learners</option>
+                    <option value="advanced">Advanced Students</option>
+                    <option value="professionals">Working Professionals</option>
+                    <option value="students">College Students</option>
+                    <option value="career-changers">Career Changers</option>
+                    <option value="entrepreneurs">Entrepreneurs</option>
+                    <option value="freelancers">Freelancers</option>
+                </select>
+                
+                <label for="addPrerequisites">Prerequisites:</label>
+                <textarea id="addPrerequisites" rows="3" placeholder="List any required knowledge, skills, or experience (e.g., Basic programming knowledge, High school mathematics)"></textarea>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 15px;">
+                    <div>
+                        <label for="addMinAge">Minimum Age:</label>
+                        <input type="number" id="addMinAge" min="0" placeholder="e.g., 16">
+                    </div>
+                    <div>
+                        <label for="addMaxStudents">Maximum Students:</label>
+                        <input type="number" id="addMaxStudents" min="1" placeholder="e.g., 25">
+                    </div>
+                </div>
+            </fieldset>
+
+            <!-- Additional Information Section -->
+            <fieldset style="border: 1px solid #ddd; padding: 15px; margin-bottom: 15px; border-radius: 5px;">
+                <legend style="font-weight: bold; color: #2c3e50;">Additional Information</legend>
+                
+                <label for="addCertification">Certification Offered:</label>
+                <select id="addCertification">
+                    <option value="">No certification</option>
+                    <option value="completion">Certificate of Completion</option>
+                    <option value="professional">Professional Certification</option>
+                    <option value="industry">Industry-Recognized Certification</option>
+                </select>
+                
+                <label for="addDifficulty">Difficulty Level:</label>
+                <select id="addDifficulty" required>
+                    <option value="">Select difficulty</option>
+                    <option value="beginner">Beginner</option>
+                    <option value="intermediate">Intermediate</option>
+                    <option value="advanced">Advanced</option>
+                    <option value="expert">Expert</option>
+                </select>
+                
+                <label for="addConstraints">Special Requirements/Constraints:</label>
+                <textarea id="addConstraints" rows="3" placeholder="Any special requirements, software needs, hardware requirements, or scheduling constraints"></textarea>
+                
+                <label for="addNotes">Additional Notes:</label>
+                <textarea id="addNotes" rows="3" placeholder="Any additional information about the course"></textarea>
+            </fieldset>
+        </div>
+
+        <div class="modal-buttons" style="margin-top: 20px; border-top: 1px solid #ddd; padding-top: 15px;">
+            <button class="btn primary-btn modal-btn submit" onclick="submitAddCourse()">Create Course</button>
+            <button class="btn secondary-btn modal-btn cancel" onclick="closeModal('modal')">Cancel</button>
+        </div>
+    `;
+    
+    // Load available tags and set up the form
+    loadAvailableTagsForCourse();
+    setMinimumDate();
+    openModal('modal');
+}
+
+// --- API Interactions ---
+
+// Load available tags for course creation
+async function loadAvailableTagsForCourse() {
+    try {
+        const response = await fetch('/api/tags');
+        if (response.ok) {
+            const tags = await response.json();
+            const select = document.getElementById('addAvailableTags');
+            if (select) {
+                select.innerHTML = tags.map(tag => 
+                    `<option value="${tag.name}">${tag.name}</option>`
+                ).join('');
+                
+                // Add event listener for tag selection
+                select.addEventListener('change', updateTagsPreview);
+                document.getElementById('addCustomTags').addEventListener('input', updateTagsPreview);
+            }
+        }
+    } catch (error) {
+        console.error('Error loading tags:', error);
+    }
+}
+
+// Update tags preview
+function updateTagsPreview() {
+    const availableTags = Array.from(document.getElementById('addAvailableTags').selectedOptions).map(opt => opt.value);
+    const customTags = document.getElementById('addCustomTags').value
+        .split(',')
+        .map(tag => tag.trim())
+        .filter(tag => tag.length > 0);
+    
+    const allTags = [...availableTags, ...customTags];
+    const tagsList = document.getElementById('tagsList');
+    
+    if (allTags.length === 0) {
+        tagsList.textContent = 'None selected';
+        tagsList.style.color = '#666';
+    } else {
+        tagsList.innerHTML = allTags.map(tag => 
+            `<span style="background: #3498db; color: white; padding: 2px 8px; border-radius: 12px; margin: 2px; display: inline-block; font-size: 12px;">${tag}</span>`
+        ).join('');
+        tagsList.style.color = 'inherit';
+    }
+}
+
+// Toggle schedule fields based on schedule type
+function toggleScheduleFields() {
+    const scheduleType = document.getElementById('addScheduleType').value;
+    const fixedFields = document.getElementById('fixedScheduleFields');
+    const flexibleFields = document.getElementById('flexibleScheduleFields');
+    
+    // Hide all fields first
+    fixedFields.style.display = 'none';
+    flexibleFields.style.display = 'none';
+    
+    // Show relevant fields
+    if (scheduleType === 'fixed' || scheduleType === 'hybrid') {
+        fixedFields.style.display = 'block';
+    }
+    if (scheduleType === 'flexible' || scheduleType === 'hybrid') {
+        flexibleFields.style.display = 'block';
+    }
+    
+    // Update required fields
+    const startTime = document.getElementById('addStartTime');
+    const endTime = document.getElementById('addEndTime');
+    const days = document.getElementById('addDays');
+    
+    if (scheduleType === 'fixed') {
+        startTime.required = true;
+        endTime.required = true;
+        days.required = true;
+    } else {
+        startTime.required = false;
+        endTime.required = false;
+        days.required = false;
+    }
+}
+
+// Set minimum date to one month from today
+function setMinimumDate() {
+    const today = new Date();
+    const oneMonthFromNow = new Date(today.getFullYear(), today.getMonth() + 1, today.getDate());
+    const minDate = oneMonthFromNow.toISOString().split('T')[0];
+    
+    const startDateInput = document.getElementById('addStartDate');
+    const endDateInput = document.getElementById('addEndDate');
+    
+    if (startDateInput) {
+        startDateInput.min = minDate;
+        startDateInput.value = minDate; // Set default to minimum date
+    }
+    if (endDateInput) {
+        endDateInput.min = minDate;
+    }
+}
+
+// Validate course dates
+function validateDates() {
+    const startDate = new Date(document.getElementById('addStartDate').value);
+    const endDate = new Date(document.getElementById('addEndDate').value);
+    const today = new Date();
+    const tomorrow = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1);
+    const oneWeekFromNow = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 7);
+    
+    const messageDiv = document.getElementById('dateValidationMessage');
+    let message = '';
+    let isValid = true;
+    
+    // Check if start date is in the future (at least tomorrow)
+    if (startDate < tomorrow) {
+        message += '❌ Course start date must be at least tomorrow. ';
+        isValid = false;
+    } else if (startDate < oneWeekFromNow) {
+        message += '⚠️ Course starts very soon. Consider allowing more time for enrollment and preparation. ';
+        // Don't mark as invalid - just a warning
+    }
+    
+    // Check if end date is after start date
+    if (endDate && startDate && endDate <= startDate) {
+        message += '❌ Course end date must be after the start date. ';
+        isValid = false;
+    }
+    
+    // Check if course duration is reasonable
+    if (startDate && endDate) {
+        const diffTime = Math.abs(endDate - startDate);
+        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+        
+        if (diffDays < 7) {
+            message += '⚠️ Course duration is very short (less than a week). Consider extending for better learning outcomes. ';
+        } else if (diffDays > 365) {
+            message += '⚠️ Course duration is very long (over a year). Consider breaking into smaller modules. ';
+        }
+    }
+    
+    // Display message
+    if (message) {
+        messageDiv.innerHTML = message;
+        messageDiv.style.display = 'block';
+        messageDiv.style.background = isValid ? '#fff3cd' : '#f8d7da';
+        messageDiv.style.color = isValid ? '#856404' : '#721c24';
+        messageDiv.style.border = `1px solid ${isValid ? '#ffeaa7' : '#f5c6cb'}`;
+    } else {
+        messageDiv.style.display = 'none';
+    }
+    
+    // Update end date minimum
+    if (startDate) {
+        const nextDay = new Date(startDate);
+        nextDay.setDate(nextDay.getDate() + 1);
+        document.getElementById('addEndDate').min = nextDay.toISOString().split('T')[0];
+    }
+    
+    return isValid;
+}
+
+// Add instructor field
+let instructorCount = 1;
+function addInstructorField() {
+    instructorCount++;
+    const instructorsList = document.getElementById('instructorsList');
+    const newInstructor = document.createElement('div');
+    newInstructor.className = 'instructor-entry';
+    newInstructor.style.cssText = 'margin-bottom: 10px; padding: 10px; border: 1px solid #eee; border-radius: 5px;';
+    
+    newInstructor.innerHTML = `
+        <div style="display: flex; justify-content: between; align-items: center; margin-bottom: 10px;">
+            <strong>Additional Instructor ${instructorCount - 1}</strong>
+            <button type="button" onclick="removeInstructorField(this)" style="background: #e74c3c; color: white; border: none; padding: 4px 8px; border-radius: 3px; cursor: pointer; margin-left: auto;">Remove</button>
+        </div>
+        <label for="instructor${instructorCount}">Instructor Name:</label>
+        <input type="text" id="instructor${instructorCount}" placeholder="Instructor name">
+        <label for="instructor${instructorCount}Email">Email:</label>
+        <input type="email" id="instructor${instructorCount}Email" placeholder="instructor@email.com">
+        <label for="instructor${instructorCount}Specialization">Specialization:</label>
+        <input type="text" id="instructor${instructorCount}Specialization" placeholder="e.g., Web Development, Data Science">
+    `;
+    
+    instructorsList.appendChild(newInstructor);
+}
+
+// Remove instructor field
+function removeInstructorField(button) {
+    button.closest('.instructor-entry').remove();
+}
+
+// Collect all instructors data
+function collectInstructorsData() {
+    const instructors = [];
+    const instructorEntries = document.querySelectorAll('.instructor-entry');
+    
+    instructorEntries.forEach((entry, index) => {
+        const nameInput = entry.querySelector(`input[id^="instructor"][id$="${index === 0 ? '1' : index + 1}"]`);
+        const emailInput = entry.querySelector(`input[id^="instructor"][id$="${index === 0 ? '1' : index + 1}Email"]`);
+        const specializationInput = entry.querySelector(`input[id^="instructor"][id$="${index === 0 ? '1' : index + 1}Specialization"]`);
+        
+        if (nameInput && nameInput.value.trim()) {
+            instructors.push({
+                name: nameInput.value.trim(),
+                email: emailInput ? emailInput.value.trim() : '',
+                specialization: specializationInput ? specializationInput.value.trim() : '',
+                isPrimary: index === 0
+            });
+        }
+    });
+    
+    return instructors;
+}
+
+async function submitEditCourse(courseId) {
+    const name = document.getElementById('editCourseName').value.trim();
+    const total_hours = parseInt(document.getElementById('editCourseHours').value.trim());
+    const description = document.getElementById('editCourseDesc').value.trim();
+    const image_url = document.getElementById('editCourseImage').value.trim();
+    const start_time = document.getElementById('editStartTime').value;
+    const end_time = document.getElementById('editEndTime').value;
+    const day_of_week = Array.from(document.getElementById('editDays').selectedOptions).map(opt => opt.value).join(',');
+    const tags = document.getElementById('editTags').value.trim();
+
+    if (!name || isNaN(total_hours) || !description) {
+        alert('Please fill all required fields: Course Name, Total Weekly Hours, Description.');
+        return;
+    }
+
+    try {
+        const res = await fetch(`/api/courses/${courseId}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name, total_hours, description, image_url, start_time, end_time, day_of_week, tags })
+        });
+        if (res.ok) {
+            alert('Course updated successfully!');
+            closeModal('modal');
+            initializePage(); // Re-fetch all data and re-render
+        } else {
+            const msg = await res.text();
+            alert('Failed to update course: ' + msg);
+        }
+    } catch (err) {
+        console.error('Error updating course:', err);
+        alert('Error updating course: ' + err.message);
+    }
+}
+
+async function submitAddCourse() {
+    // Basic Information
+    const name = document.getElementById('addCourseName').value.trim();
+    const description = document.getElementById('addCourseDesc').value.trim();
+    const image_url = document.getElementById('addCourseImage').value.trim();
+    
+    // Course Tags
+    const availableTags = Array.from(document.getElementById('addAvailableTags').selectedOptions).map(opt => opt.value);
+    const customTags = document.getElementById('addCustomTags').value
+        .split(',')
+        .map(tag => tag.trim())
+        .filter(tag => tag.length > 0);
+    const tags = [...availableTags, ...customTags].join(',');
+    
+    // Schedule & Timing
+    const total_hours = parseInt(document.getElementById('addCourseHours').value.trim());
+    const price = parseFloat(document.getElementById('addPrice').value.trim());
+    const schedule_type = document.getElementById('addScheduleType').value;
+    const start_time = document.getElementById('addStartTime').value;
+    const end_time = document.getElementById('addEndTime').value;
+    const day_of_week = Array.from(document.getElementById('addDays').selectedOptions).map(opt => opt.value).join(',');
+    const schedule_notes = document.getElementById('addScheduleNotes') ? document.getElementById('addScheduleNotes').value.trim() : '';
+    
+    // Course Duration
+    const start_date = document.getElementById('addStartDate').value;
+    const end_date = document.getElementById('addEndDate').value;
+    
+    // Instructors
+    const instructors = collectInstructorsData();
+    
+    // Target Audience
+    const target_audience = Array.from(document.getElementById('addTargetAudience').selectedOptions).map(opt => opt.value).join(',');
+    const prerequisites = document.getElementById('addPrerequisites').value.trim();
+    const min_age = parseInt(document.getElementById('addMinAge').value) || null;
+    const max_students = parseInt(document.getElementById('addMaxStudents').value) || null;
+    
+    // Additional Information
+    const certification = document.getElementById('addCertification').value;
+    const difficulty = document.getElementById('addDifficulty').value;
+    const constraints = document.getElementById('addConstraints').value.trim();
+    const notes = document.getElementById('addNotes').value.trim();
+
+    // Validation
+    const validationErrors = [];
+    
+    // Required field validation
+    if (!name) validationErrors.push('Course name is required');
+    if (!description) validationErrors.push('Course description is required');
+    if (isNaN(total_hours) || total_hours <= 0) validationErrors.push('Valid total weekly hours is required');
+    if (isNaN(price) || price < 0) validationErrors.push('Valid price is required');
+    if (!schedule_type) validationErrors.push('Schedule type is required');
+    if (!start_date) validationErrors.push('Course start date is required');
+    if (!end_date) validationErrors.push('Course end date is required');
+    if (instructors.length === 0) validationErrors.push('At least one instructor is required');
+    if (!target_audience) validationErrors.push('Target audience selection is required');
+    if (!difficulty) validationErrors.push('Difficulty level is required');
+    
+    // Fixed schedule validation
+    if (schedule_type === 'fixed') {
+        if (!start_time) validationErrors.push('Start time is required for fixed schedule');
+        if (!end_time) validationErrors.push('End time is required for fixed schedule');
+        if (!day_of_week) validationErrors.push('Course days are required for fixed schedule');
+        
+        // Validate time logic
+        if (start_time && end_time && start_time >= end_time) {
+            validationErrors.push('End time must be after start time');
+        }
+    }
+    
+    // Date validation
+    if (!validateDates()) {
+        // The validateDates function already shows warnings, but we check for critical errors
+        const startDate = new Date(start_date);
+        const endDate = new Date(end_date);
+        if (endDate <= startDate) {
+            validationErrors.push('Course end date must be after start date');
+        }
+    }
+    
+    // Show validation errors if any
+    if (validationErrors.length > 0) {
+        alert('Please fix the following errors:\n• ' + validationErrors.join('\n• '));
+        return;
+    }
+    
+    // Confirmation for courses starting soon
+    const today = new Date();
+    const startDate = new Date(start_date);
+    const daysUntilStart = Math.ceil((startDate - today) / (1000 * 60 * 60 * 24));
+    
+    if (daysUntilStart < 30) {
+        const confirmed = confirm(
+            `Warning: This course starts in ${daysUntilStart} days. ` +
+            'Starting a course with less than a month notice may not give enough time for student enrollment and preparation. ' +
+            'Do you want to continue?'
+        );
+        if (!confirmed) return;
+    }
+    
+    try {
+        // Prepare the course data
+        const courseData = {
+            name,
+            description,
+            image_url,
+            tags,
+            total_hours,
+            price,
+            schedule_type,
+            start_time: schedule_type === 'fixed' ? start_time : null,
+            end_time: schedule_type === 'fixed' ? end_time : null,
+            day_of_week: schedule_type === 'fixed' ? day_of_week : null,
+            schedule_notes,
+            start_date,
+            end_date,
+            instructors: JSON.stringify(instructors),
+            target_audience,
+            prerequisites,
+            min_age,
+            max_students,
+            certification,
+            difficulty,
+            constraints,
+            notes
+        };
+        
+        console.log('Submitting course data:', courseData);
+        
+        const res = await fetch('/api/courses', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(courseData)
+        });
+        
+        if (res.ok) {
+            const result = await res.json();
+            alert('✅ Course created successfully!\n\nCourse ID: ' + result.id + '\nYou can now assign instructors and start accepting enrollments.');
+            closeModal('modal');
+            initializePage(); // Re-fetch all data and re-render
+        } else {
+            const errorText = await res.text();
+            console.error('Server error:', errorText);
+            alert('❌ Failed to create course: ' + errorText);
+        }
+    } catch (err) {
+        console.error('Error creating course:', err);
+        alert('❌ Error creating course: ' + err.message + '\n\nPlease check your internet connection and try again.');
+    }
+}
+
+async function deleteCourse(courseId) {
+    if (!confirm("Are you sure you want to delete this course? This action cannot be undone.")) return;
+
+    try {
+        const res = await fetch(`/api/courses/${courseId}`, { method: 'DELETE' });
+        if (res.ok) {
+            alert('Course deleted successfully!');
+            closeModal('modal');
+            initializePage(); // Re-fetch all data and re-render
+        } else {
+            const msg = await res.text();
+            alert('Failed to delete course: ' + msg);
+        }
+    } catch (err) {
+        console.error('Error deleting course:', err);
+        alert('Error deleting course: ' + err.message);
+    }
+}
+
+async function autoAssign(courseId) {
+    try {
+        const res = await fetch(`/api/auto-assign/${courseId}`, { method: 'POST' });
+        if (res.ok) {
+            const data = await res.json();
+            alert(`✅ Course assigned successfully to: ${data.assigned_to}`);
+            closeModal('modal');
+            initializePage(); // Re-fetch to show updated teacher if needed
+        } else {
+            const msg = await res.text();
+            alert(`❌ Could not assign teacher: ${msg}`);
+        }
+    } catch (err) {
+        console.error('Error during auto-assignment:', err);
+        alert(`❌ Error during auto-assignment: ${err.message}`);
+    }
+}
+
+function openPurchaseForm(courseId) {
+    currentPurchaseCourseId = courseId; // Store the course ID globally
+    openModal('purchaseModal');
+}
+
+async function submitPurchase() {
+    const name = document.getElementById('buyerName').value.trim();
+    const email = document.getElementById('buyerEmail').value.trim();
+    const phone = document.getElementById('buyerPhone').value.trim();
+    const message = document.getElementById('buyerMsg').value.trim();
+
+    if (!name || !email || !phone) {
+        alert('Please fill in your name, email, and phone number to enroll.');
+        return;
+    }
+
+    // Basic email validation
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+        alert('Please enter a valid email address.');
+        return;
+    }
+
+    try {
+        const res = await fetch('/api/purchase', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ course_id: currentPurchaseCourseId, name, email, phone, message })
+        });
+        if (res.ok) {
+            alert('Enrollment request submitted successfully! We will contact you soon.');
+            closeModal('purchaseModal');
+            // Clear form
+            document.getElementById('buyerName').value = '';
+            document.getElementById('buyerEmail').value = '';
+            document.getElementById('buyerPhone').value = '';
+            document.getElementById('buyerMsg').value = '';
+        } else {
+            const msg = await res.text();
+            alert('Failed to submit enrollment request: ' + msg);
+        }
+    } catch (err) {
+        console.error('Error submitting purchase:', err);
+        alert('Error submitting enrollment request: ' + err.message);
+    }
+}
+
+function signOut() {
+    fetch('/api/logout', { method: 'POST' })
+        .then(res => res.ok ? window.location.href = 'login.html' : alert('Sign out failed'))
+        .catch(err => alert('Error signing out: ' + err.message));
+}
+
+// Utility for escaping strings for JS
+function escapeJS(str) {
+    // Handle null/undefined case for string methods
+    if (str === null || str === undefined) return ''; 
+    return String(str).replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '\\"').replace(/\n/g, '\\n');
+}
+
+const weekdays = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+// Initialize the page when the DOM is ready
+document.addEventListener('DOMContentLoaded', initializePage);
+</script>
+</body>
+</html>

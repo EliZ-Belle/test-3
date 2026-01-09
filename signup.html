@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Sign Up</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="user-area">
+  <span id="userText">Loading...</span>
+  <button class="signout-btn-small" onclick="signOut()">Sign Out</button>
+  <button class="home-btn" onclick="window.location.href='home.html'">Home</button>
+</div>
+
+
+
+  <div class="section">
+    <h3>Create Your Account</h3>
+    <form id="signupForm">
+      <input type="text" placeholder="Full Name" name="name" required><br><br>
+      <input type="email" placeholder="Email" name="email" required><br><br>
+      <input type="password" placeholder="Password" name="password" required><br><br>
+      <select name="role" required>
+  <option value="" disabled selected>Select Role</option>
+  <option value="student">Student</option>
+  <option value="teacher">Teacher</option>
+  <option value="school_representative">School Representative</option>
+</select><br><br>
+      <button type="submit" class="add-btn">Sign Up</button>
+    </form>
+  </div>
+
+  <script>
+    document.getElementById('signupForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const form = new FormData(e.target);
+      const payload = Object.fromEntries(form.entries());
+
+      const res = await fetch('/api/signup', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(payload)
+      });
+
+      if (res.ok) {
+        alert('Signup successful!');
+        window.location.href = '/home.html';
+      } else {
+        alert('Signup failed.');
+      }
+    });
+  </script>
+
+<script>
+  function signOut() {
+    fetch('/api/logout', {
+      method: 'POST'
+    })
+    .then(res => {
+      if (res.ok) {
+        window.location.href = 'index.html';
+      } else {
+        alert('Sign out failed');
+      }
+    })
+    .catch(err => {
+      console.error('Error signing out:', err);
+      alert('Error signing out');
+    });
+  }
+
+  fetch('/api/current-user')
+    .then(res => res.ok ? res.json() : Promise.reject())
+    .then(user => {
+      const userText = document.getElementById('userText');
+userText.innerHTML = `${user.name} (<a href="#" id="roleLink" style="color:#2f56f7; text-decoration:underline;">${user.role}</a>)`;
+
+document.getElementById('roleLink').onclick = () => {
+  if (user.role === 'manager') {
+    window.location.href = 'manager.html';
+  } else if (user.role === 'teacher') {
+    window.location.href = 'teacher.html';
+  } else if (user.role === 'school_representative') {
+    window.location.href = 'school-representative.html';
+  }
+};
+
+      if (document.getElementById('teacherName')) {
+        document.getElementById('teacherName').textContent = user.name;
+      }
+      if (document.getElementById('managerName')) {
+        document.getElementById('managerName').textContent = user.name;
+      }
+    })
+    .catch(() => {
+      document.getElementById('userText').textContent = 'Guest';
+    });
+</script>
+
+
+</body>
+</html>
